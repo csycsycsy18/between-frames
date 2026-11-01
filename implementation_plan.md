@@ -121,13 +121,13 @@
   /* 3. 文字与建筑结构色（高可读性对比度） */
   --text-charcoal: #2F3440;        /* 主标题与核心正文 (对比度 > 10.5:1) */
   --text-warm-gray: #5E6573;       /* 副标题与导览说明 (对比度 > 5.2:1，较原 #6B7280 微调加深以确保奶油底色上 WCAG AA 达标) */
-  --text-stone-muted: #8E97A4;     /* 作品编号、尺寸与辅助铭牌 */
+  --text-stone-muted: #6B7280;     /* 作品编号、尺寸与辅助铭牌（小字号辅助文字需满足相应背景上 WCAG AA 对比度要求） */
   --line-architectural: rgba(47, 52, 64, 0.09); /* 极简建筑分界与拱廊细线 */
 
-  /* 4. 少量克制强调色 */
-  --accent-silver-blue: #9DB8D3;   /* AI Art 展区标识与焦点环 */
-  --accent-pale-gold: #D8C7A6;     /* Photography 展区标识与画框内衬微光 */
-  --accent-active-ink: #3B495E;    /* 交互主按钮深雾蓝墨色 */
+  /* 4. 少量克制强调色与高对比焦点色 */
+  --accent-silver-blue: #9DB8D3;   /* AI Art 展区装饰标识与柔和环境光晕 */
+  --accent-pale-gold: #D8C7A6;     /* Photography 展区装饰标识与画框内衬微光 */
+  --accent-active-ink: #3B495E;    /* 交互主按钮深雾蓝墨色与高对比度键盘焦点轮廓 (:focus-visible) */
 }
 ```
 
@@ -499,7 +499,7 @@ flowchart LR
 | **Stage 1.0**<br/>工程基线与依赖准备 | 建立可回滚 Git 仓库，安装 GSAP 依赖，清理模板冗余 | 用户批准本计划 | `.git` 初始提交、更新后的 `package.json`、GSAP 插件注册入口 | 1. `git status` 干净且有 baseline commit<br/>2. `npm run build` 与 `npm run lint` 零错误<br/>3. `npm audit --omit=dev` 为 0 漏洞 |
 | **Stage 1.1**<br/>视觉系统、背景建筑与数据层 | 落地奶油白/雾蓝设计令牌、字体排版、空间背景与作品/个人数据结构 | Stage 1.0 | `tokens.css`、`gallery.ts`、`artworks.ts`、`profile.ts`、`AmbientArchitecture`、`GalleryHeader` | 1. 页面呈现柔和晨光奶油白+雾蓝建筑透视背景，无任何暗黑/紫蓝残留<br/>2. 顶栏导航与 Reduced Motion 开关可正常切换状态 |
 | **Stage 1.2**<br/>珍珠白画框、Entrance 首屏与 Atrium 展厅 | 完成核心 `ArtworkFrame` 组件，实现首屏入场动画、鼠标多层视差与步入中央展厅的滚动推进 | Stage 1.1 | `ArtworkFrame`、`EntranceHero`、`AtriumHall`、`usePointerParallax` | 1. 首屏加载呈现晨雾渐显入场，滚动或点击可立即跳过<br/>2. 鼠标移动时远景、建筑层与画框产生自然景深视差，文字稳定不动<br/>3. 向下滚动平滑推进至 Atrium 两个展区门户 |
-| **Stage 1.3**<br/>AI Art 与 Photography 双展区实现 | 实现 AI Art 错落沙龙画廊与 Photography 杂志式横向长廊/留白浏览 | Stage 1.2 | `AiArtWing`、`PhotographyWing`、响应式画幅与悬停微交互 | 1. AI Art 呈现非对称错落画框、悬停抬升倾角与光晕反馈<br/>2. Photography 桌面端支持横向平滑浏览，移动端自然切换为纵向大画幅流<br/>3. 所有图片预留精确宽高比，CLS = 0 |
+| **Stage 1.3**<br/>AI Art 与 Photography 双展区实现 | 实现 AI Art 错落沙龙画廊与 Photography 杂志式横向长廊/留白浏览 | Stage 1.2 | `AiArtWing`、`PhotographyWing`、响应式画幅与悬停微交互 | 1. AI Art 呈现非对称错落画框、悬停抬升倾角与光晕反馈<br/>2. Photography 桌面端支持横向平滑浏览，移动端自然切换为纵向大画幅流<br/>3. 所有图片预留精确宽高比，目标 CLS ≤ 0.02 |
 | **Stage 1.4**<br/>Artwork Viewer 无缝展开与 About 空间 | 实现点击画框 FLIP 无缝放大检视器与策展人风格 About 页面 | Stage 1.3 | `ArtworkViewer`、`useArtworkNavigation`、`AboutSpace` | 1. 点击任意画框从原位置自然放大为详情页，显示标题/年份/分类/描述与上/下一张<br/>2. 支持 `Esc`、`←`/`→` 键盘操作与手机触控，关闭后精确回到原画廊滚动位置<br/>3. About 自然融入展馆风格，展示个人介绍、技术栈与 GitHub/联系方式 |
 | **Stage 1.5**<br/>全链路质量保障与性能优化 | 完成桌面/移动端响应式、可访问性、60 FPS 动画性能与构建产物校验 | Stage 1.4 | 生产构建包 `dist/`、性能与无障碍自检报告 | 1. `tsc -b && vite build` 及 `eslint` 100% 通过<br/>2. 开启 `prefers-reduced-motion` 后所有复杂位移/视差优雅降级<br/>3. 桌面端滚动与悬停稳定 60 FPS，无未清理的 ScrollTrigger 内存泄漏 |
 | **Stage 1.6**<br/>Azure Nginx 静态发布 | 将本地 `dist/` 安全发布至 Azure 80 端口，严格隔离 443 `sing-box` | Stage 1.5 + 远程配置只读核实 | 线上可访问的 HTTP 站点、备份与一键回滚机制 | 1. 80 端口正常返回网站首页及静态资源<br/>2. `sing-box` 服务与 TCP 443 端口零中断、零配置变更 |
@@ -533,7 +533,7 @@ npm audit --omit=dev
 | :--- | :--- | :--- |
 | **桌面端动画帧率 (FPS)** | **稳定 60 FPS**（单帧耗时 `< 16.6ms`，无超过 `50ms` 的 Long Task） | Chrome DevTools → Performance 面板录制「首屏鼠标视差 → 滚动经过 Atrium → 横向浏览 Photography → 点击展开/关闭作品详情」全流程，检查 Frames 轨无红色掉帧块。 |
 | **首屏最大内容绘制 (LCP)** | 本地/高速网络 **`< 1.5s`**，模拟 4G **`< 2.5s`** | 首屏主画框图片带 `fetchpriority="high"` 且禁用首屏主图的 `loading="lazy"`；通过 Lighthouse 面板验证。 |
-| **累积布局偏移 (CLS)** | **`0.00`**（严格小于 `0.02`） | 所有 `ArtworkFrame` 容器均通过元数据中的 `width/height` 预设 CSS `aspect-ratio`；在 Network 面板开启 `Slow 3G` 限速滚动全页，验证图片加载前后排版纹丝不动。 |
+| **累积布局偏移 (CLS)** | **目标 `≤ 0.02`** | 所有 `ArtworkFrame` 容器均通过元数据中的 `width/height` 预设 CSS `aspect-ratio`；在 Network 面板开启 `Slow 3G` 限速滚动全页，验证图片加载前后排版稳定无跳动。 |
 | **首屏 JS 包体积 (Gzip)** | **`< 95 KB`**（React 19 + GSAP Core/ScrollTrigger/Flip） | 检查 `vite build` 终端输出的 gzip 体积统计，确保静态图片不内联进 JS bundle。 |
 | **内存与监听清理** | 反复打开/关闭详情页 20 次无内存增长或残留 Tween | 所有 GSAP 动画均包裹在 `useGSAP(..., { scope })` 内；在 DevTools Memory 面板检查无游离 DOM 节点。 |
 
@@ -547,7 +547,7 @@ npm audit --omit=dev
    - 确认 `< 768px` 下无横向溢出滚动条（`overflow-x` 正常），导航栏可单手点击，作品详情页图片完整保持原宽高比且不超出视口。
    - 确认图片断链兜底：临时将一个作品图片 URL 改为不存在的路径，验证画框内优雅显示晨雾几何典藏占位牌而非裂图图标。
 3. **无障碍与减少动画偏好验收（Accessibility & Reduced Motion）**：
-   - 全程仅用键盘 `Tab` / `Shift+Tab` / `Enter` / `Esc` 浏览全站：验证所有导航项、展厅入口、画框卡片均具备清晰的雾蓝焦点轮廓（`:focus-visible`），打开 `ArtworkViewer` 时焦点自动移入弹窗内部，关闭后焦点归还至原画框按钮。
+   - 全程仅用键盘 `Tab` / `Shift+Tab` / `Enter` / `Esc` 浏览全站：验证所有导航项、展厅入口、画框卡片均具备高对比度深色焦点轮廓（`:focus-visible`），打开 `ArtworkViewer` 时焦点自动移入弹窗内部，关闭后焦点归还至原画框按钮。
    - 在 Chrome Rendering 面板勾选 `Emulate CSS media feature prefers-reduced-motion: reduce`（或点击顶栏动效开关），验证所有视差、3D 倾角、横向固定滚动锁止均立即停用，网站变为安静、克制、流畅的标准画册布局。
 
 ---
@@ -578,8 +578,8 @@ sudo ufw status verbose
 ```
 *(同时在 Azure Portal 虚拟机的 **Networking / Network Security Group (NSG)** 中确认 Inbound Rule 已放行 `TCP 80`)*。
 
-### 10.3 原子化目录结构与 Nginx 站点配置
-采用**时间戳版本目录 + 软链接（Symlink）**结构，实现零停机更新与 10 秒极速回滚：
+### 10.3 版本化目录结构与 Nginx 站点配置
+采用**时间戳版本目录 + 软链接（Symlink）**结构，配合配置校验与重载实现可验证的静态版本发布与回滚流程：
 
 ```text
 /var/www/between-frames/
@@ -644,10 +644,11 @@ server {
    # 仅测试并平滑重载 Nginx 80 端口配置，完全不触碰 sing-box
    sudo nginx -t && sudo systemctl reload nginx
    ```
-3. **10 秒紧急回滚方案（Rollback）**：
-   若新版本发现任何视觉或资源异常，只需将软链接指回上一个时间戳目录并执行 `sudo systemctl reload nginx`（甚至无需 reload Nginx，因为 Nginx 实时读取软链接目标）：
+3. **软链接版本回滚方案（Rollback）**：
+   若新版本发现任何视觉或资源异常，将 `current` 软链接切回上一个已验证的时间戳目录，并执行 `sudo nginx -t && sudo systemctl reload nginx` 及 HTTP 状态核验：
    ```bash
    sudo ln -sfn /var/www/between-frames/releases/$PREV_TAG /var/www/between-frames/current
+   sudo nginx -t && sudo systemctl reload nginx
    ```
 4. **后期域名与 HTTPS 演进路径**：
    待购买域名后，由于 `TCP 443` 已被 `sing-box` Reality 占用，推荐采用 **Cloudflare Tunnel (`cloudflared`)** 或 **Cloudflare Flexible/Origin Rule 转发至本地 80 端口**（或利用 `sing-box` Reality 的 `fallback` 回落机制将非代理流量回落至本地 `127.0.0.1:80`），无需改动前端代码即可平滑升级全站 HTTPS。
@@ -684,7 +685,7 @@ server {
 | **Task 1.2** | 晨雾艺术馆设计令牌与排版基线 | `index.html`、`src/styles/tokens.css`、`src/styles/animations.css`、`src/index.css` | 1. 在 `index.html` 配置标题与 `Cormorant Garamond` + `Plus Jakarta Sans` 字体<br/>2. 编写完整 CSS 变量（奶油白 `#F7F3EC`、雾蓝 `#DCE7F2`、珍珠白 `#F8F9FB`、暖炭黑 `#2F3440` 等）<br/>3. 重写 `src/index.css`，彻底移除 Vite 窄框与深色/紫色样式 | 浏览器打开呈全屏奶油白柔和质感，字体层级清晰，无暗色模式反色问题 |
 | **Task 1.3** | 作品元数据模型与晨雾艺术占位图库 | `src/types/gallery.ts`、`src/data/artworks.ts`、`src/data/profile.ts`、`public/artworks/placeholders/*` | 1. 使用 `as const` 定义作品与分类类型（兼容 `erasableSyntaxOnly`）<br/>2. 生成 12 幅具有晨雾建筑/光影意境的高清 SVG 占位艺术图<br/>3. 编写 6 幅 AI Art + 6 幅 Photography 元数据与个人档案配置 | `npx tsc -b` 零错误；所有占位图片路径在浏览器中可正常访问且含精确宽高比 |
 | **Task 1.4** | 环境建筑光影层与常驻毛玻璃顶栏 | `src/hooks/useReducedMotion.ts`、`src/components/layout/AmbientArchitecture.tsx`、`GalleryHeader.tsx` | 1. 实现系统 `prefers-reduced-motion` + 手动切换 Hook<br/>2. 实现包含雾蓝天光晕染、极简拱廊细线与晨雾层的 `AmbientArchitecture`<br/>3. 实现顶部 `BETWEEN FRAMES` 标识、四区域平滑导航与动效偏好按钮 | 顶栏导航点击可平滑定位；点击动效开关可在根元素切换 `data-motion="reduced"` |
-| **Task 1.5** | 珍珠白立体画框组件 (`ArtworkFrame`) | `src/components/frame/ArtworkFrame.tsx`、`ArtworkFrame.module.css` | 1. 实现三层画框结构（珍珠白斜面外框 + 象牙白卡纸内衬 + 玻璃微折射高光）<br/>2. 使用 `gsap.quickTo` 实现悬停微抬升、框内 `±4deg` 3D 倾角与柔和灰蓝阴影变化<br/>3. 实现 `aspect-ratio` 预留、懒加载渐显与 `onError` 典藏版画兜底 | 画框悬停细腻跟手、离开平滑回正；断链图片自动显示优雅占位牌；CLS 为 0 |
+| **Task 1.5** | 珍珠白立体画框组件 (`ArtworkFrame`) | `src/components/frame/ArtworkFrame.tsx`、`ArtworkFrame.module.css` | 1. 实现三层画框结构（珍珠白斜面外框 + 象牙白卡纸内衬 + 玻璃微折射高光）<br/>2. 使用 `gsap.quickTo` 实现悬停微抬升、框内 `±4deg` 3D 倾角与柔和灰蓝阴影变化<br/>3. 实现 `aspect-ratio` 预留、懒加载渐显与 `onError` 典藏版画兜底 | 画框悬停细腻跟手、离开平滑回正；断链图片自动显示优雅占位牌；预留宽高比且 CLS ≤ 0.02 |
 | **Task 1.6** | Entrance 沉浸式首页与鼠标多层视差 | `src/hooks/usePointerParallax.ts`、`src/components/sections/EntranceHero.tsx` | 1. 实现首屏主标题 `Between Frames`、副标题、介绍文案、悬浮代表作画框与 `Enter Gallery` / `Scroll to Explore`<br/>2. 实现 1.35s 晨雾揭幕入场时间轴（滚动或点击立即跳过）<br/>3. 实现远景、中景建筑与主画框的鼠标阻尼视差（文字层固定不动） | 首屏仪式感鲜明，鼠标移动空间纵深自然，滚动时无任何卡滞 |
 | **Task 1.7** | Atrium 中央展厅与滚动空间推进 | `src/components/sections/AtriumHall.tsx` | 1. 实现连接首屏与两大展区的 CSS 3D 拱廊空间<br/>2. 使用 `ScrollTrigger` 实现从首屏向下滚动时的透视推进过渡<br/>3. 构建 **AI Art** 与 **Photography** 两个立体门户画框，支持点击直达对应展区 | 向下滚动具有自然步入展厅的空间推进感，点击门户或顶栏均可直达目标展翼 |
 | **Task 1.8** | AI Art 沙龙展区与 Photography 摄影长廊 | `src/components/sections/AiArtWing.tsx`、`PhotographyWing.tsx` | 1. **AI Art**：实现 12 列非对称错落画框网格，支持画幅交错、悬停微形变与环境色晕<br/>2. **Photography**：桌面端通过 `ScrollTrigger` 实现杂志式横向平滑长廊（配进度指示与充裕留白），移动端通过 `gsap.matchMedia()` 自动切换为纵向大画幅画册流 | 两个展区既保持统一的奶油白/雾蓝设计语言，又呈现出鲜明的气质差异（AI Art 灵动、Photography 克制） |
@@ -773,4 +774,4 @@ flowchart LR
    - [`docs/progress.md`](file:///home/csy/projects/personal_website/docs/progress.md)：实时维护的阶段进度、已完成任务、阶段交付报告、待解决问题、最近 Git 提交与下一步计划。
 2. **强制交接纪律**：
    - **Gemini 开发 Agent**：每完成一个交付批次（`交付 A` – `交付 F`）或审查修复后，必须将最新状态与交付报告写入 `docs/progress.md`，严禁未获批准提前进入下一阶段。
-   - **Claude Opus 审查 Agent (`between-frames-reviewer`)**：每次审查前优先读取 `AGENTS.md`、`docs/progress.md`、`implementation_plan.md` 与实际源码/Git diff，不依赖 Gemini 的聊天记忆。
+   - **Claude Opus 审查 Agent (`between-frames-reviewer`)**：每次审查前必须读取 `AGENTS.md` 与 `docs/progress.md`，对 `implementation_plan.md` 优先读取当前阶段相关章节（必要时才读全文），并结合实际源码/Git diff 审查，不依赖 Gemini 的聊天记忆。

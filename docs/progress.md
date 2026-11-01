@@ -1,6 +1,6 @@
 # Between Frames — 项目进度与多 Agent 交接主控台 (`docs/progress.md`)
 
-> **文档职责**：本文件是 **Gemini 开发 Agent** 与 **Claude Opus 审查 Agent (`between-frames-reviewer`)** 协同工作的实时进度与交付证据中心。每次完成一个交付批次（或完成审查修复）必须同步更新本文件；审查 Agent 每次审查前优先读取 [`AGENTS.md`](file:///home/csy/projects/personal_website/AGENTS.md)、本文件与 [`implementation_plan.md`](file:///home/csy/projects/personal_website/implementation_plan.md)，无需依赖任何聊天上下文记忆。
+> **文档职责**：本文件是 **Gemini 开发 Agent** 与 **Claude Opus 审查 Agent (`between-frames-reviewer`)** 协同工作的实时进度与交付证据中心。每次完成一个交付批次（或完成审查修复）必须同步更新本文件；审查 Agent 每次审查前必须读取 [`AGENTS.md`](file:///home/csy/projects/personal_website/AGENTS.md) 与本文件，对 [`implementation_plan.md`](file:///home/csy/projects/personal_website/implementation_plan.md) 优先读取当前阶段相关章节（必要时才读全文），无需依赖任何聊天上下文记忆。
 
 ---
 
@@ -56,7 +56,7 @@
 - [x] **三层物理结构珍珠白画框（[`src/components/frame/ArtworkFrame.tsx`](file:///home/csy/projects/personal_website/src/components/frame/ArtworkFrame.tsx)）**：
   - 实现外层珍珠白斜面边框 + 中层象牙白卡纸内衬（`compact` / `generous` / `hero` 三种规格）+ 内层玻璃晨光微折射层。
   - 基于 `useGSAP` + `gsap.quickTo()` 实现悬停微抬升与 `±3.6°` 3D 倾角，离开时平滑回正。
-  - 绑定内联 `aspect-ratio: ${width} / ${height}` 保证 `CLS = 0`；区分首屏 `priority`（`fetchPriority="high"` + `loading="eager"`）与普通画框（`loading="lazy"` + `decoding="async"`）；内置 `onError` 典藏版画兜底。
+  - 绑定内联 `aspect-ratio: ${width} / ${height}` 防止布局跳动（优化目标 `CLS <= 0.02`）；区分首屏 `priority`（`fetchPriority="high"` + `loading="eager"`）与普通画框（`loading="lazy"` + `decoding="async"`）；内置 `onError` 典藏版画兜底。
 - [x] **可视化设计系统与画框材质样板页（[`src/components/atelier/DesignSystemShowcase.tsx`](file:///home/csy/projects/personal_website/src/components/atelier/DesignSystemShowcase.tsx)）**：
   - 在 [`src/App.tsx`](file:///home/csy/projects/personal_website/src/App.tsx) 挂载样板间，提供背景光影强度切换、11 色色板展示、排版字阶标本、多画幅画框悬停实测与断链兜底模拟开关。
 
@@ -124,6 +124,7 @@
 
 | Commit SHA | 提交时间 | Commit Message | 变更规模 | 阶段角色 |
 | :--- | :--- | :--- | :--- | :--- |
+| `d12c15e` | `2026-11-01 20:05:41 +0800` | `docs(handoff): establish AGENTS.md, docs/progress.md, and multi-agent collaboration protocol` | `4 files changed, 1203 insertions(+)` | **协作与交接文档基线** |
 | `8b53880` | `2026-11-01 19:40:06 +0800` | `feat(batch-a): establish design tokens, pearl frame component, and visual system showcase` | `28 files changed, 2844 insertions(+), 394 deletions(-)` | **交付 A 主提交** |
 | `37cd7b8` | `2026-11-01 19:31:34 +0800` | `chore: initial Vite + React + TypeScript project baseline` | `31 files changed, 5450 insertions(+)` | **初始工程基线** |
 
@@ -137,7 +138,7 @@
 ## 7. 下一步计划（Next Steps）
 
 1. **Claude Opus Reviewer 独立审查交付 A**：
-   - Reviewer 读取 [`AGENTS.md`](file:///home/csy/projects/personal_website/AGENTS.md)、本文件 [`docs/progress.md`](file:///home/csy/projects/personal_website/docs/progress.md)、[`implementation_plan.md`](file:///home/csy/projects/personal_website/implementation_plan.md) 及 Commit `8b53880` 源码，结合浏览器预览截图输出交付 A 审查报告。
+   - Reviewer 读取 [`AGENTS.md`](file:///home/csy/projects/personal_website/AGENTS.md)、本文件 [`docs/progress.md`](file:///home/csy/projects/personal_website/docs/progress.md) 以及 [`implementation_plan.md`](file:///home/csy/projects/personal_website/implementation_plan.md) 当前阶段相关章节与 Commit `8b53880` 源码，结合浏览器预览截图输出交付 A 审查报告。
 2. **交付 A 审查反馈闭环（如有）**：
    - 若审查提出 P0/P1 修复项，Gemini 开发 Agent 在交付 A 边界内完成定向修复、重新通过全部验证命令并更新本进度文档。
 3. **等待用户批准解锁交付 B（Batch B — Stage 1.2）**：

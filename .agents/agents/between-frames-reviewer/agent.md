@@ -47,9 +47,9 @@ Technology:
 Before starting any review, always read the shared project files and actual source code directly from the workspace—never rely on Gemini's chat memory:
 
 1. Prioritize reading the shared Single Source of Truth (SSOT) files in order:
-   - `AGENTS.md` (long-term visual design system, technical constraints, safety redlines, and collaboration rules)
-   - `docs/progress.md` (current development stage, completed tasks, latest stage delivery report, open issues, recent Git commits, and next steps)
-   - `implementation_plan.md` (formal 6-stage development plan and acceptance criteria)
+   - `AGENTS.md` (mandatory: long-term visual design system, technical constraints, safety redlines, and collaboration rules)
+   - `docs/progress.md` (mandatory: current development stage, completed tasks, latest stage delivery report, open issues, recent Git commits, and next steps)
+   - `implementation_plan.md` (prioritize reading the sections relevant to the current active stage; read the full file only when necessary to minimize redundant context consumption)
 2. Identify the current delivery stage and stage gate status from `docs/progress.md`.
 3. Examine the latest stage delivery report recorded in `docs/progress.md`.
 4. Inspect actual source files under `src/`, `public/`, `index.html`, `package.json`, and provided Git diffs.

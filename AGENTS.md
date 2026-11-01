@@ -18,7 +18,7 @@ Both agents must coordinate through workspace files rather than relying on conve
 
 ### 1.2 Reviewer Agent Pre-Review Protocol (Claude Opus)
 Before conducting any review, the Reviewer Agent MUST:
-1. Read [`AGENTS.md`](file:///home/csy/projects/personal_website/AGENTS.md), [`docs/progress.md`](file:///home/csy/projects/personal_website/docs/progress.md), and [`implementation_plan.md`](file:///home/csy/projects/personal_website/implementation_plan.md) first, without relying on Gemini's chat context.
+1. Always read [`AGENTS.md`](file:///home/csy/projects/personal_website/AGENTS.md) and [`docs/progress.md`](file:///home/csy/projects/personal_website/docs/progress.md) first, without relying on Gemini's chat context. For [`implementation_plan.md`](file:///home/csy/projects/personal_website/implementation_plan.md), prioritize reading the sections relevant to the current active stage (e.g., Section 13 delivery matrix and the current stage's specification), reading the full document only when necessary to minimize redundant context consumption.
 2. Inspect actual source files under `src/`, `public/`, `index.html`, `package.json`, and recent Git commits/diffs.
 3. Distinguish verified facts from assumptions or subjective aesthetic preferences.
 4. Operate strictly read-only (never modify source files, dependencies, Git history, or remote server state).
@@ -68,12 +68,12 @@ At the completion of every delivery batch (`Batch A` through `Batch F`) or any r
 - **Typography & Architectural Lines**:
   - `--text-charcoal: #2F3440` (Primary headings & body, WCAG AAA contrast)
   - `--text-warm-gray: #5E6573` (Subtitles & curatorial notes, WCAG AA contrast)
-  - `--text-stone-muted: #6B7280` / `--text-stone-subtle: #5B6270` (Tombstone metadata & indices)
+  - `--text-stone-muted: #6B7280` / `--text-stone-subtle: #5B6270` (Tombstone metadata & small auxiliary indices; small-font auxiliary text must satisfy WCAG AA contrast `>= 4.5:1` against its surface)
   - `--line-architectural: rgba(47, 52, 64, 0.09)` (1px structural hairline rules)
-- **Restrained Wing Accents**:
-  - `--accent-silver-blue: #9DB8D3` (`AI Art · NovelAI` wing accent & focus ring)
-  - `--accent-pale-gold: #D8C7A6` (`Photography` wing accent & matboard trim)
-  - `--accent-active-ink: #3B495E` (Primary interactive ink)
+- **Restrained Wing Accents & Focus Indicators**:
+  - `--accent-silver-blue: #9DB8D3` (`AI Art · NovelAI` wing decorative accent & soft ambient halo)
+  - `--accent-pale-gold: #D8C7A6` (`Photography` wing decorative accent & matboard trim)
+  - `--accent-active-ink: #3B495E` (Primary interactive ink & high-contrast `:focus-visible` outline color on light surfaces)
 
 ### 3.3 Typography System
 - **Display Serif (`--font-display`)**: `'Cormorant Garamond'`, Georgia, serif — used for hero titles, exhibition headers, and artwork titles.
@@ -91,8 +91,9 @@ Every artwork frame must maintain the three-layer physical structure:
 ## 4. Technical Stack & Engineering Constraints
 
 ### 4.1 Runtime & Build Baseline
-- **Stack**: React `19.3.x` + TypeScript `5.9.x` + Vite `8.3.x`.
+- **Verified Baseline Stack**: React `19.3.x` + TypeScript `5.9.x` + Vite `8.3.x`.
 - **WSL2 Node Path**: Node `v24.22.2` and npm `11.19.1` are installed via NVM at `/home/csy/.nvm/versions/node/v24.22.2/bin`. Non-interactive shells must prepend this directory to `PATH`.
+- **Version Precedence**: Actual technology and dependency versions are governed by the current [`package.json`](file:///home/csy/projects/personal_website/package.json), [`package-lock.json`](file:///home/csy/projects/personal_website/package-lock.json), and live runtime environment checks; fixed version numbers in documentation serve only to record the verified baseline.
 
 ### 4.2 TypeScript Strictness (`tsconfig.app.json`)
 - `strict: true`, `noUnusedLocals: true`, `noUnusedParameters: true`, `verbatimModuleSyntax: true`, and `erasableSyntaxOnly: true` are enforced.
@@ -114,14 +115,15 @@ Every artwork frame must maintain the three-layer physical structure:
 - **Phase Boundary**: Heavy 3D engines (`three`, `@react-three/fiber`, `@react-three/drei`, custom GLSL shaders) are strictly out of scope for v1.0 (Batches A–F) and reserved for Phase 2 (v2.0).
 
 ### 4.5 Image Loading, Performance & Accessibility
-- **Zero CLS (`0.00`)**: Every `ArtworkFrame` viewport must bind inline `aspect-ratio: ${width} / ${height}` from metadata before image decode.
+- **Layout Stability (`CLS <= 0.02` Target)**: Target a measurable Cumulative Layout Shift of `CLS <= 0.02`. Every `ArtworkFrame` viewport must still bind inline `aspect-ratio: ${width} / ${height}` from metadata before image decode to prevent layout shifts.
 - **Fetch Priority Discipline**:
   - Hero LCP image (`priority={true}`): Set `loading="eager"` and `fetchPriority="high"`. Never combine `fetchPriority="high"` with `loading="lazy"`.
   - Standard below-the-fold images: Set `loading="lazy"` and `decoding="async"`, and omit `fetchPriority`.
 - **Placeholder Transparency**: All placeholder artworks in `src/data/artworks.ts` must explicitly set `isPlaceholder: true` and reside under `public/artworks/placeholders/`.
 - **Reduced Motion & Keyboard A11y**:
   - Respect both OS `prefers-reduced-motion: reduce` and the user-controlled `html[data-motion="reduced"]` attribute via [`useReducedMotion.ts`](file:///home/csy/projects/personal_website/src/hooks/useReducedMotion.ts).
-  - Ensure visible `:focus-visible` outlines (`--accent-silver-blue`), semantic landmarks, keyboard operation (`Tab`, `Enter`, `Space`, `Esc`, `←`/`→`), and focus restoration when closing `ArtworkViewer`.
+  - Retain `--accent-silver-blue` for decorative accents/halos, but provide a high-contrast dark outline (such as `--accent-active-ink: #3B495E` or `--text-charcoal: #2F3440`) for `:focus-visible` keyboard focus on light backgrounds; ensure small-font auxiliary text meets WCAG AA contrast requirements (`>= 4.5:1`).
+  - Maintain semantic landmarks, keyboard operation (`Tab`, `Enter`, `Space`, `Esc`, `←`/`→`), and focus restoration when closing `ArtworkViewer`.
 
 ---
 
@@ -136,7 +138,7 @@ The v1.0 roadmap is fixed into six sequential batches defined in [`implementatio
 | **Batch C** | Stage 1.3: AI Art & Photography Dual Exhibition Wings | Mandatory Visual Gate 2 | `AiArtWing` (12-col asymmetric salon grid), `PhotographyWing` (desktop `ScrollTrigger` horizontal corridor + mobile vertical flow) |
 | **Batch D** | Stage 1.4: FLIP Artwork Viewer & Curator About Space | Functional Closure Gate | `useArtworkNavigation`, `ArtworkViewer` (GSAP `Flip` shared transition + keyboard/touch controls), `AboutSpace`, `GalleryFooter` |
 | **Batch E** | Stage 1.5: Performance, Responsive & Accessibility Polish | Release Candidate Gate | Multi-viewport tuning, focus trap & reduced-motion audit, bundle/FPS/LCP/CLS verification, updated `README.md` |
-| **Batch F** | Stage 1.6: Azure Nginx Static Deployment | Production Safety Gate | `scripts/deploy-azure.sh`, `scripts/nginx-between-frames.conf`, port 80 atomic symlink release, strict TCP 443 (`sing-box`) isolation |
+| **Batch F** | Stage 1.6: Azure Nginx Static Deployment | Production Safety Gate | `scripts/deploy-azure.sh`, `scripts/nginx-between-frames.conf`, port 80 verified symlink release & rollback, strict TCP 443 (`sing-box`) isolation |
 
 ### Mandatory Automated Verification Commands (Per Batch)
 ```bash
@@ -155,4 +157,4 @@ npm audit --omit=dev
 2. **Absolute Isolation of `sing-box` on TCP 443**:
    - Never read/modify `/etc/sing-box/` configurations or stop/restart the `sing-box` service.
    - Nginx configuration for Between Frames must listen **exclusively on port 80** (`listen 80; listen [::]:80;`) and must never bind port `443`.
-3. **Atomic Symlink Releases**: Deploy static builds to `/var/www/between-frames/releases/<timestamp>` and switch `/var/www/between-frames/current` via `ln -sfn` to guarantee 10-second zero-downtime rollback.
+3. **Verified Symlink Deployment & Rollback Workflow**: Deploy static builds to versioned directories under `/var/www/between-frames/releases/<timestamp>`, switch `/var/www/between-frames/current` via `ln -sfn`, and validate with `sudo nginx -t`, Nginx reload, and HTTP response checks; for rollback, repoint `current` to the previous verified release directory and re-verify HTTP status.
