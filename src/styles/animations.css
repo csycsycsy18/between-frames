@@ -1,0 +1,57 @@
+/* ==========================================================================
+   Ambient Atmospheric Keyframes & Reduced Motion Safeguards
+   ========================================================================== */
+
+@keyframes mistDriftPrimary {
+  0% {
+    transform: translate3d(-2%, -1%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(2.5%, 1.5%, 0) scale(1.04);
+  }
+  100% {
+    transform: translate3d(-2%, -1%, 0) scale(1);
+  }
+}
+
+@keyframes mistDriftSecondary {
+  0% {
+    transform: translate3d(2%, 1%, 0) scale(1.02);
+  }
+  50% {
+    transform: translate3d(-2.5%, -1.5%, 0) scale(0.98);
+  }
+  100% {
+    transform: translate3d(2%, 1%, 0) scale(1.02);
+  }
+}
+
+@keyframes gentlePulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+/* Global Reduced Motion Support (OS preference OR manual user toggle) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html[data-motion='reduced'] *,
+html[data-motion='reduced'] *::before,
+html[data-motion='reduced'] *::after {
+  animation-play-state: paused !important;
+  transition-duration: 0.05s !important;
+  scroll-behavior: auto !important;
+}

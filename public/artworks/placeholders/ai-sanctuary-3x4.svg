@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200" fill="none">
+  <defs>
+    <linearGradient id="sky01" x1="0" y1="0" x2="900" y2="1200" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EAF2F8"/>
+      <stop offset="48%" stop-color="#DCE7F2"/>
+      <stop offset="100%" stop-color="#F7F3EC"/>
+    </linearGradient>
+    <radialGradient id="sun01" cx="52%" cy="34%" r="44%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="55%" stop-color="#F8F9FB" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#DCE7F2" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="arch01" x1="450" y1="180" x2="450" y2="1080" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#F3EEE6" stop-opacity="0.96"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="1200" fill="url(#sky01)"/>
+  <circle cx="468" cy="410" r="360" fill="url(#sun01)"/>
+  <!-- Outer Architectural Arch -->
+  <path d="M140 1120V470C140 298.792 278.792 160 450 160C621.208 160 760 298.792 760 470V1120" stroke="#FFFFFF" stroke-width="3" fill="url(#arch01)" fill-opacity="0.42"/>
+  <path d="M230 1120V500C230 378.497 328.497 280 450 280C571.503 280 670 378.497 670 500V1120" fill="#DCE7F2" fill-opacity="0.58" stroke="#9DB8D3" stroke-width="1.5"/>
+  <!-- Floating Luminous Sphere & Horizon -->
+  <circle cx="450" cy="490" r="96" fill="#F8F9FB" stroke="#D8C7A6" stroke-width="2"/>
+  <path d="M120 840Q450 780 780 840" stroke="#9DB8D3" stroke-width="1.5" fill="none"/>
+  <path d="M180 920Q450 880 720 920" stroke="#2F3440" stroke-opacity="0.22" stroke-width="1.2" fill="none"/>
+  <!-- Vertical Perspective Lines -->
+  <line x1="450" y1="160" x2="450" y2="1060" stroke="#2F3440" stroke-opacity="0.14" stroke-dasharray="6 8"/>
+  <text x="64" y="1144" fill="#6B7280" font-family="sans-serif" font-size="16" letter-spacing="4">PLACEHOLDER ARCHIVE PLATE · AI-01 (3:4)</text>
+</svg>

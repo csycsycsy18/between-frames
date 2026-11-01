@@ -1,0 +1,108 @@
+.ambientRoot {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-ambient);
+  pointer-events: none;
+  overflow: hidden;
+  user-select: none;
+}
+
+.baseCanvas {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      110% 85% at 50% 0%,
+      var(--color-pearl-white) 0%,
+      var(--color-cream-white) 58%,
+      var(--color-warm-ivory) 100%
+    );
+}
+
+.skylightLayer {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.5s var(--ease-out-quart);
+}
+
+.ambientRoot[data-intensity='subtle'] .skylightLayer {
+  opacity: 0.6;
+}
+
+.ambientRoot[data-intensity='balanced'] .skylightLayer {
+  opacity: 0.92;
+}
+
+.ambientRoot[data-intensity='luminous'] .skylightLayer {
+  opacity: 1;
+}
+
+.mistPlumePrimary {
+  position: absolute;
+  top: -14%;
+  left: 8%;
+  width: 62vw;
+  height: 58vh;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(220, 231, 242, 0.85) 0%,
+    rgba(234, 242, 248, 0.52) 45%,
+    rgba(247, 243, 236, 0) 75%
+  );
+  filter: blur(36px);
+  animation: mistDriftPrimary 22s var(--ease-in-out-sine) infinite;
+}
+
+.mistPlumeSecondary {
+  position: absolute;
+  top: 12%;
+  right: 4%;
+  width: 54vw;
+  height: 52vh;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(201, 215, 230, 0.58) 0%,
+    rgba(216, 199, 166, 0.22) 52%,
+    rgba(247, 243, 236, 0) 78%
+  );
+  filter: blur(42px);
+  animation: mistDriftSecondary 26s var(--ease-in-out-sine) infinite;
+}
+
+.skylightBeam {
+  position: absolute;
+  top: -20%;
+  left: 24%;
+  width: 52%;
+  height: 95%;
+  background: linear-gradient(
+    168deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(234, 242, 248, 0.34) 48%,
+    rgba(247, 243, 236, 0) 88%
+  );
+  transform: skewX(-12deg);
+  filter: blur(18px);
+}
+
+.architectureSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.9;
+}
+
+.pearlVignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(248, 249, 251, 0.28) 0%,
+    rgba(247, 243, 236, 0) 24%,
+    rgba(247, 243, 236, 0) 78%,
+    rgba(243, 238, 230, 0.65) 100%
+  );
+}

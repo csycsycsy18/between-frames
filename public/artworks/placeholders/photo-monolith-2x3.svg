@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1200" fill="none">
+  <defs>
+    <linearGradient id="vert06" x1="400" y1="0" x2="400" y2="1200" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EAF2F8"/>
+      <stop offset="50%" stop-color="#F8F9FB"/>
+      <stop offset="100%" stop-color="#F3EEE6"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1200" fill="url(#vert06)"/>
+  <rect x="140" y="140" width="520" height="860" fill="#DCE7F2" fill-opacity="0.45" stroke="#FFFFFF" stroke-width="2.5"/>
+  <path d="M220 1000V420C220 320.589 300.589 240 400 240C499.411 240 580 320.589 580 420V1000" fill="#F7F3EC" stroke="#9DB8D3" stroke-width="1.5"/>
+  <circle cx="400" cy="430" r="54" fill="#FFFFFF" stroke="#D8C7A6" stroke-width="2"/>
+  <line x1="400" y1="484" x2="400" y2="1000" stroke="#2F3440" stroke-opacity="0.2" stroke-width="1.5"/>
+  <text x="64" y="1144" fill="#6B7280" font-family="sans-serif" font-size="15" letter-spacing="4">PLACEHOLDER ARCHIVE PLATE · PHOTO-03 (2:3)</text>
+</svg>

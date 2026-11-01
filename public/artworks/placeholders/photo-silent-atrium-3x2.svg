@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" fill="none">
+  <defs>
+    <linearGradient id="wall05" x1="0" y1="0" x2="1200" y2="800" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8F9FB"/>
+      <stop offset="60%" stop-color="#F3EEE6"/>
+      <stop offset="100%" stop-color="#DCE7F2"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#wall05)"/>
+  <!-- Diagonal Morning Sunlight Cast on Museum Wall -->
+  <polygon points="180,0 680,0 1040,800 540,800" fill="#FFFFFF" fill-opacity="0.65"/>
+  <polygon points="740,0 920,0 1200,620 1200,800 1100,800" fill="#EAF2F8" fill-opacity="0.52"/>
+  <!-- Minimalist Window Mullions -->
+  <line x1="420" y1="0" x2="420" y2="800" stroke="#2F3440" stroke-opacity="0.12" stroke-width="2"/>
+  <line x1="780" y1="0" x2="780" y2="800" stroke="#2F3440" stroke-opacity="0.12" stroke-width="2"/>
+  <line x1="0" y1="440" x2="1200" y2="440" stroke="#2F3440" stroke-opacity="0.12" stroke-width="2"/>
+  <circle cx="600" cy="360" r="64" fill="#D8C7A6" fill-opacity="0.38" stroke="#FFFFFF" stroke-width="2"/>
+  <text x="72" y="748" fill="#6B7280" font-family="sans-serif" font-size="16" letter-spacing="4">PLACEHOLDER ARCHIVE PLATE · PHOTO-02 (3:2)</text>
+</svg>
