@@ -13,7 +13,7 @@
 | **审查状态 (`between-frames-reviewer`)** | **待审查（Pending Claude Opus Review）** |
 | **用户验收状态** | **待用户审阅与批准（Pending User Approval）** |
 | **阶段门禁（Stage Gate）** | 🔒 **LOCKED — 未获用户明确批准前，严禁提前进入交付 C（Batch C）** |
-| **最近更新日期** | `2026-11-01` |
+| **最近更新日期** | `2026-11-02` |
 
 ---
 
@@ -23,7 +23,7 @@
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **基线** | Pre-Stage 1.0 | 初始 Vite + React 19 + TS 5.9 模板与技能库归档 | ✅ 已完成 | `37cd7b8` | N/A |
 | **交付 A** | Stage 1.0 + 1.1 | 工程基础、标准设计令牌、字体排版、空间光影背景、顶栏、珍珠白立体画框 `ArtworkFrame`、12 幅占位作品与视觉设计系统样板页 | ✅ **已完成（用户验收通过）** | `8b53880`, `3161d61`, `3b0bc30` | 已通过 |
-| **交付 B** | Stage 1.2 | 沉浸式首页 `EntranceHero`（入场仪式+跳过机制）、鼠标多层视差 `usePointerParallax` 与中央展厅 `AtriumHall`（强制视觉关卡 1） | 🟡 **开发与导航修复完成 / 待审查验收** | `9ed75a6` + `HEAD` (`fix(batch-b)`) | 待审查 |
+| **交付 B** | Stage 1.2 | 沉浸式首页 `EntranceHero`（入场仪式+跳过机制）、鼠标多层视差 `usePointerParallax` 与中央展厅 `AtriumHall`（强制视觉关卡 1） | 🟡 **审查收口微调完成 / 待批准进入 Batch C** | `9ed75a6`, `83f18ad` | 已收口微调 |
 | **交付 C** | Stage 1.3 | `AiArtWing`（12 列非对称沙龙画廊）与 `PhotographyWing`（桌面端横向长廊 + 移动端纵向画册流）（强制视觉关卡 2） | ⏳ 未开始（门禁锁定） | — | — |
 | **交付 D** | Stage 1.4 | `ArtworkViewer`（GSAP `Flip` 原位无缝放大/缩回检视器、键盘/触控导航）与 `AboutSpace` 策展人空间 | ⏳ 未开始（门禁锁定） | — | — |
 | **交付 E** | Stage 1.5 | 全站多视口响应式校准、无障碍焦点环与 `prefers-reduced-motion` 全面核验、性能实测与 `README.md` | ⏳ 未开始（门禁锁定） | — | — |
@@ -64,7 +64,7 @@
 - [x] **环境层省电暂停与主空间流整合（[`AmbientArchitecture.tsx`](file:///home/csy/projects/personal_website/src/components/layout/AmbientArchitecture.tsx)、[`GalleryHeader.tsx`](file:///home/csy/projects/personal_website/src/components/layout/GalleryHeader.tsx)、[`src/App.tsx`](file:///home/csy/projects/personal_website/src/App.tsx)）**：
   - 在 `AmbientArchitecture` 中补充独立的滚动推进层（`data-ambient-scroll-vault`）与鼠标视差层（`data-parallax-layer="distant" | "mid-arch"`），并监听 `visibilitychange` 在标签页后台隐藏时自动暂停环境漂移动画（6.7 规范）。
   - 在 `GalleryHeader` 与 `App` 中默认呈现 **Batch B 空间展厅主流程（Entrance + Atrium）**，采用 GSAP `ScrollToPlugin` 实现平滑巡航定位，并在顶栏提供 `Design Atelier` 按钮可随时一键切换回交付 A 视觉系统样板间。
-  - **修复 `Motion: Active` 模式下滚动导航冲突**：移除 `src/index.css` 中 `html { scroll-behavior: smooth }`（改为 `auto`），消除原生 CSS 平滑滚动延迟触发 `ScrollToPlugin` `autoKillThreshold (7px)` 误杀补间的冲突；改用不受 `ScrollTrigger` 临时 `transform`（`scale` / `translateY`）影响的 `offsetTop` 链计算精确文档坐标，预留 Sticky Header 高度偏移，并支持用户真实滚轮/触控打断与连续快速切换。
+  - **修复 `Motion: Active` 模式下滚动导航冲突与连续点击监听器清理**：移除 `src/index.css` 中 `html { scroll-behavior: smooth }`（改为 `auto`），消除原生 CSS 平滑滚动延迟触发 `ScrollToPlugin` `autoKillThreshold (7px)` 误杀补间的冲突；改用不受 `ScrollTrigger` 临时 `transform`（`scale` / `translateY`）影响的 `offsetTop` 链计算精确文档坐标，预留 Sticky Header 高度偏移；通过 `abortCleanupRef` 确保在 `0.85s` 滚动途中连续快速点击导航按钮、切换样板间或组件卸载时立即移除上一次绑定的 `wheel` / `touchmove` 监听器，零监听器泄漏。
 
 ---
 
@@ -74,7 +74,7 @@
 - **工作目录**：`/home/csy/projects/personal_website`
 - **前置交付 A 验收完成 Commit**：`3b0bc30` (`style(batch-a): tune ArtworkFrame hover 3D tilt to ±4.8deg per user feedback`)
 - **交付 B 功能主 Commit**：`9ed75a6` (`feat(batch-b): implement Entrance hero ritual, layered pointer parallax, and Atrium spatial hall`)
-- **交付 B 导航滚动修复 Commit**：见第 6 节最新提交（`fix(batch-b): resolve Active mode scroll navigation autoKill conflict and transform offset`）
+- **交付 B 导航滚动修复 Commit**：`83f18ad` (`fix(batch-b): resolve Active mode scroll navigation autoKill conflict and transform offset`)
 - **实际安装依赖版本**：
   - 生产依赖：`react@19.3.1`、`react-dom@19.3.1`、`gsap@3.15.0`、`@gsap/react@2.1.2`
   - 开发依赖：`vite@8.3.5`、`typescript@5.9.3`、`eslint@10.14.0`、`typescript-eslint@8.72.1`
@@ -104,10 +104,10 @@
 ### 4.4 自动化验证真实结果
 - **TypeScript 类型检查 (`npx tsc -b`)**：通过（`0 errors`，零输出）。
 - **ESLint 静态检查 (`npm run lint`)**：通过（`0 errors, 0 warnings`）。
-- **生产构建 (`npm run build`)**：通过（耗时 `207ms`）：
-  - `dist/index.html`：`1.12 kB` (`gzip: 0.59 kB`)
+- **生产构建 (`npm run build`)**：通过（耗时 `217ms`）：
+  - `dist/index.html`：`1.12 kB` (`gzip: 0.60 kB`)
   - `dist/assets/index-Dc49uXja.css`：`41.16 kB` (`gzip: 8.57 kB`)
-  - `dist/assets/index-Clgesisn.js`：`423.20 kB` (`gzip: 141.18 kB` — 列入第 5 节包体积优化跟踪项)
+  - `dist/assets/index-B-PKXgTB.js`：`423.41 kB` (`gzip: 141.22 kB` — 列入第 5 节包体积优化跟踪项)
 - **生产依赖安全审计 (`npm audit --omit=dev`)**：通过（`found 0 vulnerabilities`）。
 
 ---
@@ -116,8 +116,8 @@
 
 1. **WSL2 浏览器截图与真实 CLS 实测限制（需用户或宿主浏览器配合）**：
    - **现状**：WSL2 命令行环境无浏览器二进制文件，无法自动生成 `1440×900` 与 `375×812` 截图或运行浏览器内 CLS 测量。代码层面所有 `ArtworkFrame` 均通过元数据 `width / height` 锁定内联 `aspect-ratio`，请用户通过 `http://localhost:5173` 预览并在需要时提供视口截图。
-2. **首屏 JS 包体积待优化跟踪（`gzip: 140.89 kB` vs 目标 `< 95 KB`）**：
-   - **现状**：当前单入口包 `dist/assets/index-B7q_u2kF.js` 的 gzip 体积为 **`140.89 kB`**（包含 React 19、GSAP Core、`ScrollTrigger`、`Flip`、`ScrollToPlugin`、主展厅组件与 `DesignSystemShowcase` 样板间）。
+2. **首屏 JS 包体积待优化跟踪（`gzip: 141.22 kB` vs 目标 `< 95 KB`）**：
+   - **现状**：当前单入口包 `dist/assets/index-B-PKXgTB.js` 的 gzip 体积为 **`141.22 kB`**（未压缩 `423.41 kB`，包含 React 19、GSAP Core、`ScrollTrigger`、`Flip`、`ScrollToPlugin`、主展厅组件与 `DesignSystemShowcase` 样板间）。
    - **解决路径**：在后续批次及交付 E（Stage 1.5 性能调优）中通过 `React.lazy` 按需动态导入（拆分 `DesignSystemShowcase` 与 `ArtworkViewer`）及 Vite `manualChunks` 策略将首屏主包降至目标区间。
 3. **开发依赖 `minimatch` 低危告警（零生产影响）**：
    - **现状**：全量 `npm audit` 存在开发期 ESLint 传递依赖 `minimatch` 告警；生产环境审计 `npm audit --omit=dev` 实测为 `0 vulnerabilities`。
@@ -130,7 +130,7 @@
 
 | Commit SHA | 提交时间 | Commit Message | 变更规模 | 阶段角色 |
 | :--- | :--- | :--- | :--- | :--- |
-| `HEAD` (本提交) | `2026-11-01` | `docs(rules): require step-by-step manual verification guide after every stage delivery` | `2 files changed` | **协作规范补充：强制附带人工验收指南** |
+| `c75413f` | `2026-11-01 21:47:02 +0800` | `docs(rules): require step-by-step manual verification guide after every stage delivery` | `2 files changed, 4 insertions(+), 2 deletions(-)` | **协作规范补充：强制附带人工验收指南** |
 | `83f18ad` | `2026-11-01 21:43:11 +0800` | `fix(batch-b): resolve Active mode scroll navigation autoKill conflict and transform offset` | `3 files changed, 133 insertions(+), 34 deletions(-)` | **交付 B 导航滚动冲突定点修复** |
 | `9ed75a6` | `2026-11-01 21:27:49 +0800` | `feat(batch-b): implement Entrance hero ritual, layered pointer parallax, and Atrium spatial hall` | `14 files changed, 2470 insertions(+), 128 deletions(-)` | **交付 B 功能主提交** |
 | `3b0bc30` | `2026-11-01 21:15:29 +0800` | `style(batch-a): tune ArtworkFrame hover 3D tilt to ±4.8deg per user feedback` | `5 files changed, 36 insertions(+), 36 deletions(-)` | **交付 A 画框 `±4.8°` 倾角微调提交** |
@@ -143,13 +143,13 @@
 
 - **安全回滚说明（避免使用破坏性的 `git reset --hard`）**：
   1. **前置检查**：执行任何回滚前，先运行 `git status` 确认工作区无未保存更改（如有未提交修改，先执行 `git stash push -u -m "wip-backup"`）。
-  2. **方式一：仅撤销本次交付 B 提交并退回交付 A 终态（保留历史）**：
-     ```bash
-     git revert --no-edit HEAD
-     ```
-  3. **方式二：基于交付 A 验收基线切出独立恢复分支**：
+  2. **方式一：基于交付 A 验收基线（`3b0bc30`）切出独立恢复分支（推荐，完整退回交付 A 终态）**：
      ```bash
      git switch -c rollback/batch-b 3b0bc30
+     ```
+  3. **方式二：在当前分支反向撤销交付 B 全部功能/修复提交（保留协作文档提交历史）**：
+     ```bash
+     git revert --no-edit 83f18ad 9ed75a6
      ```
 
 ---

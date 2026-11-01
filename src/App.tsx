@@ -45,6 +45,15 @@ export function App() {
   >('balanced');
 
   const isProgrammaticScrollRef = useRef<boolean>(false);
+  const abortCleanupRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    return () => {
+      abortCleanupRef.current?.();
+      abortCleanupRef.current = null;
+      gsap.killTweensOf(window);
+    };
+  }, []);
 
   const entranceArtwork = useMemo(
     () =>
@@ -90,6 +99,10 @@ export function App() {
         return;
       }
 
+      // Immediately remove any previous wheel/touchmove abort listeners before killing tweens
+      abortCleanupRef.current?.();
+      abortCleanupRef.current = null;
+
       // Kill any in-flight window scroll tween before computing or starting a new one
       gsap.killTweensOf(window);
 
@@ -127,8 +140,12 @@ export function App() {
       function cleanupUserAbortListeners() {
         window.removeEventListener('wheel', abortOnUserWheelOrTouch);
         window.removeEventListener('touchmove', abortOnUserWheelOrTouch);
+        if (abortCleanupRef.current === cleanupUserAbortListeners) {
+          abortCleanupRef.current = null;
+        }
       }
 
+      abortCleanupRef.current = cleanupUserAbortListeners;
       window.addEventListener('wheel', abortOnUserWheelOrTouch, {
         passive: true,
       });
@@ -170,6 +187,8 @@ export function App() {
   );
 
   const handleToggleAtelier = () => {
+    abortCleanupRef.current?.();
+    abortCleanupRef.current = null;
     gsap.killTweensOf(window);
     isProgrammaticScrollRef.current = false;
     setIsAtelierOpen((prev) => {
