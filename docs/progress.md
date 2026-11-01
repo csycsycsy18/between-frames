@@ -9,9 +9,9 @@
 | 维度 | 当前状态 |
 | :--- | :--- |
 | **当前所处批次** | **交付 A（Batch A：工程基础与视觉设计系统 / Stage 1.0 + Stage 1.1）** |
-| **开发状态** | **已完成交付 A 编码、审查定点修复与本地自动化验证** |
-| **审查状态 (`between-frames-reviewer`)** | **已完成首轮审查定点修复，待复核（Pending Re-Review）** |
-| **用户验收状态** | **待用户审阅、提供视口截图与批准（Pending User Approval）** |
+| **开发状态** | **已完成交付 A 编码、审查定点修复与画框 `±4.8°` 倾角微调** |
+| **审查状态 (`between-frames-reviewer`)** | **已完成审查定点修复与倾角微调，待最终复核（Pending Final Review）** |
+| **用户验收状态** | **整体色调、排版与按钮交互已验收满意，待确认 `±4.8°` 倾角手感并正式批准进入 Batch B** |
 | **阶段门禁（Stage Gate）** | 🔒 **LOCKED — 未获用户明确批准前，严禁提前进入交付 B（Batch B）** |
 | **最近更新日期** | `2026-11-01` |
 
@@ -22,7 +22,7 @@
 | 批次 | 对应阶段 | 核心范围 | 状态 | 对应 Git Commit | 审查结论 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **基线** | Pre-Stage 1.0 | 初始 Vite + React 19 + TS 5.9 模板与技能库归档 | ✅ 已完成 | `37cd7b8` | N/A |
-| **交付 A** | Stage 1.0 + 1.1 | 工程基础、标准设计令牌、字体排版、空间光影背景、顶栏、珍珠白立体画框 `ArtworkFrame`、12 幅占位作品与视觉设计系统样板页 | 🟡 **审查修复完成 / 待复核验收** | `8b53880` + `HEAD` (`fix(batch-a)`) | 待复核 |
+| **交付 A** | Stage 1.0 + 1.1 | 工程基础、标准设计令牌、字体排版、空间光影背景、顶栏、珍珠白立体画框 `ArtworkFrame`、12 幅占位作品与视觉设计系统样板页 | 🟡 **视觉验收微调完成 / 待确认手感** | `8b53880` + `3161d61` + `HEAD` | 待确认 |
 | **交付 B** | Stage 1.2 | 沉浸式首页 `EntranceHero`（入场仪式+跳过机制）、鼠标多层视差 `usePointerParallax` 与中央展厅 `AtriumHall`（强制视觉关卡 1） | ⏳ 未开始（门禁锁定） | — | — |
 | **交付 C** | Stage 1.3 | `AiArtWing`（12 列非对称沙龙画廊）与 `PhotographyWing`（桌面端横向长廊 + 移动端纵向画册流）（强制视觉关卡 2） | ⏳ 未开始（门禁锁定） | — | — |
 | **交付 D** | Stage 1.4 | `ArtworkViewer`（GSAP `Flip` 原位无缝放大/缩回检视器、键盘/触控导航）与 `AboutSpace` 策展人空间 | ⏳ 未开始（门禁锁定） | — | — |
@@ -59,26 +59,27 @@
 - [x] **三层物理结构珍珠白画框（[`src/components/frame/ArtworkFrame.tsx`](file:///home/csy/projects/personal_website/src/components/frame/ArtworkFrame.tsx)）**：
   - 实现外层珍珠白斜面边框 + 中层象牙白卡纸内衬（`compact` / `generous` / `hero` 三种规格）+ 内层玻璃晨光微折射层。
   - 使用 `gsap.matchMedia()` 将 3D 倾角严格限定在 `'(min-width: 1024px) and (prefers-reduced-motion: no-preference)'` 且 `isReducedMotion === false` 时才启用。
-  - 在 `pointerenter` 时读取并缓存静止外层容器 `perspectiveStage` 的尺寸（`DOMRect`），不在 `pointermove` 中对正在旋转的画框元素反复测量；画框旋转、位移、图片 `scale` 以及光泽层 `glazeEl`（`xPercent`, `yPercent`, `opacity`）全部使用 `gsap.quickTo()` 驱动。
+  - 在 `pointerenter` 时读取并缓存静止外层容器 `perspectiveStage` 的尺寸（`DOMRect`），不在 `pointermove` 中对正在旋转的画框元素反复测量；画框旋转（系数 `9.6`，最大倾角 `±4.8°`，上限约束 `±5°`）、抬升位移 `y: -7px`、图片反向视差 `-relX * 8` / `-relY * 8` 与 `scale: 1.032` 以及光泽层 `glazeEl`（`xPercent`, `yPercent`, `opacity`）全部使用 `gsap.quickTo()` 驱动。
   - 首屏 `priority={true}` 分支显式设置 `loading="eager"` 与 `fetchPriority="high"`；普通画框设置 `loading="lazy"` 与 `decoding="async"`。
   - 断链兜底提示文案统一为 `"Archive Plate Preparing"`。
 - [x] **可视化设计系统与画框材质样板页（[`src/components/atelier/DesignSystemShowcase.tsx`](file:///home/csy/projects/personal_website/src/components/atelier/DesignSystemShowcase.tsx)）**：
-  - 在 [`src/App.tsx`](file:///home/csy/projects/personal_website/src/App.tsx) 挂载样板间，提供背景光影强度切换、11 色标准令牌色板展示、排版字阶标本、多画幅画框悬停实测（文案已校准为 `±3.6°`）与断链兜底模拟开关。
+  - 在 [`src/App.tsx`](file:///home/csy/projects/personal_website/src/App.tsx) 挂载样板间，提供背景光影强度切换、11 色标准令牌色板展示、排版字阶标本、多画幅画框悬停实测（文案同步为 `±4.8°`）与断链兜底模拟开关。
 
 ---
 
-## 4. 当前批次阶段交付报告（【交付 A 审查修复完成报告】工程基础与视觉设计系统）
+## 4. 当前批次阶段交付报告（【交付 A 审查修复与倾角微调完成报告】工程基础与视觉设计系统）
 
 ### 4.1 仓库状态与前置核实
 - **工作目录**：`/home/csy/projects/personal_website`
 - **前置 Git 基线 Commit**：`37cd7b8` (`chore: initial Vite + React + TypeScript project baseline`)
 - **交付 A 初始功能 Commit**：`8b53880` (`feat(batch-a): establish design tokens, pearl frame component, and visual system showcase`)
-- **交付 A 审查定点修复 Commit**：见第 6 节最新提交（`fix(batch-a): resolve review findings for tokens, motion persistence, frame tilt, and 12 placeholders`）
+- **交付 A 审查定点修复 Commit**：`3161d61` (`fix(batch-a): resolve review findings for tokens, motion persistence, frame tilt, and 12 placeholders`)
+- **交付 A 画框 `±4.8°` 倾角微调 Commit**：见第 6 节最新提交（`style(batch-a): tune ArtworkFrame hover 3D tilt to ±4.8deg per user feedback`）
 - **实际安装依赖版本**：
   - 生产依赖：`react@19.3.1`、`react-dom@19.3.1`、`gsap@3.15.0`、`@gsap/react@2.1.2`
   - 开发依赖：`vite@8.3.5`、`typescript@5.9.3`、`eslint@10.14.0`、`typescript-eslint@8.72.1`
 
-### 4.2 交付 A 审查修复实际修改 / 新增文件清单
+### 4.2 交付 A 审查修复与倾角微调实际修改 / 新增文件清单
 | 操作 | 文件路径 | 核心职责与变更说明 |
 | :--- | :--- | :--- |
 | `MODIFY` | [`src/styles/tokens.css`](file:///home/csy/projects/personal_website/src/styles/tokens.css) | 补齐/改名为 `AGENTS.md` 3.2 节标准令牌，补充 `--font-sans` 中的 `'Noto Sans SC'` |
@@ -86,24 +87,24 @@
 | `MODIFY` | [`src/index.css`](file:///home/csy/projects/personal_website/src/index.css) | 将 `:focus-visible` 改为 `outline: 2px solid var(--accent-active-ink)` 并同步标准令牌名 |
 | `MODIFY` | [`src/components/layout/AmbientArchitecture.module.css`](file:///home/csy/projects/personal_website/src/components/layout/AmbientArchitecture.module.css), [`GalleryHeader.module.css`](file:///home/csy/projects/personal_website/src/components/layout/GalleryHeader.module.css), [`ArtworkFrame.module.css`](file:///home/csy/projects/personal_website/src/components/frame/ArtworkFrame.module.css), [`DesignSystemShowcase.module.css`](file:///home/csy/projects/personal_website/src/components/atelier/DesignSystemShowcase.module.css) | 全部替换为标准令牌名；奶油白底上的辅助小字改用 `--text-stone-subtle` (`#5B6270`) 或 `--text-warm-gray` (`#5E6573`) |
 | `MODIFY` | [`src/hooks/useReducedMotion.ts`](file:///home/csy/projects/personal_website/src/hooks/useReducedMotion.ts), [`src/App.tsx`](file:///home/csy/projects/personal_website/src/App.tsx) | 持久化手动选择到 `localStorage` (`key: 'bf-motion'`)；区分环境漂移状态 `isAmbientReduced` 与画框倾角禁用状态 `isReducedMotion` |
-| `MODIFY` | [`src/components/frame/ArtworkFrame.tsx`](file:///home/csy/projects/personal_website/src/components/frame/ArtworkFrame.tsx) | `gsap.matchMedia()` 限定桌面端无减少动画、缓存 `perspectiveStage` 尺寸、`scale` 与光泽层改用 `quickTo`、`priority` 显式加 `loading="eager"`、兜底文案改为 `"Archive Plate Preparing"` |
+| `MODIFY` | [`src/components/frame/ArtworkFrame.tsx`](file:///home/csy/projects/personal_website/src/components/frame/ArtworkFrame.tsx) | `gsap.matchMedia()` 限定桌面端无减少动画、缓存 `perspectiveStage` 尺寸、`scale` 与光泽层改用 `quickTo`、`priority` 显式加 `loading="eager"`、兜底文案改为 `"Archive Plate Preparing"`；按用户反馈将倾角系数调为 `9.6` (`±4.8°`)、`frameYTo(-7)`、内图反向位移 `-relX * 8` / `-relY * 8` |
 | `MODIFY` | [`src/components/layout/AmbientArchitecture.tsx`](file:///home/csy/projects/personal_website/src/components/layout/AmbientArchitecture.tsx) | SVG `stopColor` 与 `stroke` 改为 `style={{ stopColor: 'var(--...)' }}` 引用标准令牌 |
-| `MODIFY` | [`src/components/atelier/DesignSystemShowcase.tsx`](file:///home/csy/projects/personal_website/src/components/atelier/DesignSystemShowcase.tsx) | 将画框微倾角说明文案从 `"±3.8°"` 修正为 `"±3.6°"` |
+| `MODIFY` | [`src/components/atelier/DesignSystemShowcase.tsx`](file:///home/csy/projects/personal_website/src/components/atelier/DesignSystemShowcase.tsx) | 将画框微倾角说明文案更新为 `"±4.8°"` |
 | `MODIFY` | [`src/data/artworks.ts`](file:///home/csy/projects/personal_website/src/data/artworks.ts) | 补齐 12 幅占位作品元数据（6 AI Art + 6 Photography，全部 `isPlaceholder: true`），同步色板标准令牌名 |
 | `MODIFY` | `public/artworks/placeholders/*.svg` (原有 6 幅) | 将 SVG 内小字颜色从 `#6B7280` 更新为 `#5B6270` |
 | `NEW` | `public/artworks/placeholders/ai-vesper-16x9.svg`, `ai-cloister-2x3.svg`, `ai-celadon-3x4.svg`, `photo-courtyard-4x5.svg`, `photo-tide-1x1.svg`, `photo-veranda-16x9.svg` | 新增 6 幅多宽高比 SVG 占位作品（共凑齐 12 幅：6 AI Art + 6 Photography） |
+| `MODIFY` | [`AGENTS.md`](file:///home/csy/projects/personal_website/AGENTS.md), [`implementation_plan.md`](file:///home/csy/projects/personal_website/implementation_plan.md) | 同步更新画框 3D 倾角约束（上限放宽至 `±5deg`，标准值 `±4.8deg`） |
 
 ### 4.3 自动化验证真实结果
 - **TypeScript 类型检查 (`npx tsc -b`)**：通过（`0 errors`，零输出）。
 - **ESLint 静态检查 (`npm run lint`)**：通过（`0 errors, 0 warnings`）。
-- **生产构建 (`npm run build`)**：通过（耗时 `184ms`）：
-  - `dist/index.html`：`1.12 kB` (`gzip: 0.60 kB`)
+- **生产构建 (`npm run build`)**：通过（耗时 `176ms`）：
+  - `dist/index.html`：`1.12 kB` (`gzip: 0.59 kB`)
   - `dist/assets/index-CrDUiGIn.css`：`22.12 kB` (`gzip: 5.52 kB`)
-  - `dist/assets/index-B3F3xW30.js`：`398.87 kB` (`gzip: 134.70 kB` — 超出计划第 9.2 节 `< 95 KB` 目标，列入第 5 节待跟踪优化指标)
+  - `dist/assets/index-CBOkRdrn.js`：`398.87 kB` (`gzip: 134.70 kB` — 超出计划第 9.2 节 `< 95 KB` 目标，列入第 5 节待跟踪优化指标)
 - **生产依赖安全审计 (`npm audit --omit=dev`)**：通过（`found 0 vulnerabilities`）。
-- **视口截图说明（`1440×900` 桌面端 & `375×812` 移动端）**：
-  - 当前 WSL2 环境中未安装 `google-chrome`、`chromium` 或 `playwright` 等无头浏览器二进制程序，无法由命令行自动截取页面图像。
-  - 本地开发服务器已在 `http://localhost:5173` 持续运行，**需请用户在宿主浏览器中协助截取并提供 `1440×900`（桌面端）与 `375×812`（移动端）视口截图**以完成视觉审查闭环。
+- **用户浏览器视觉验收结果**：
+  - 用户已完成 Batch A 浏览器视觉验收，确认整体色调、排版与按钮交互均满意，并要求将 `ArtworkFrame` 悬停 3D 倾角从 `±3.6°` 微调至 `±4.8°`（已完成调整，待用户确认最终手感）。
 
 ---
 
@@ -114,17 +115,15 @@
 - [x] **已解决：`useReducedMotion.ts` 的 `localStorage` 持久化与系统 `reduce` 优先级规则**：已实现 `localStorage` (`bf-motion`) 读写，并在系统 `prefers-reduced-motion: reduce` 时保证手动 `Active` 仅恢复背景漂移而不启用画框 3D 倾角。
 - [x] **已解决：`ArtworkFrame.tsx` 桌面端 `matchMedia` 守卫、尺寸缓存与 `quickTo` 性能**：已通过 `gsap.matchMedia()` 限定 `(min-width: 1024px) and (prefers-reduced-motion: no-preference)`，在 `pointerenter` 缓存 `perspectiveStage` 尺寸，`scale` 与光泽层改用 `quickTo`，`priority` 分支显式加上 `loading="eager"`，兜底文案改为 `"Archive Plate Preparing"`。
 - [x] **已解决：12 幅占位作品补齐（6 AI Art + 6 Photography）**：已新增 6 幅多宽高比 SVG 并补全 `src/data/artworks.ts` 至 12 幅（全部 `isPlaceholder: true`）。
-- [x] **已解决：`DesignSystemShowcase.tsx` 文案与 `AmbientArchitecture.tsx` SVG 令牌引用**：已将 `"±3.8°"` 改为 `"±3.6°"`，并将 SVG 的 `stopColor`/`stroke` 改为 `style={{ stopColor: 'var(--...)' }}` 引用标准令牌。
+- [x] **已解决：`DesignSystemShowcase.tsx` 文案与 `AmbientArchitecture.tsx` SVG 令牌引用**：已将画框倾角与说明文案按用户视觉验收反馈调整为 `"±4.8°"`（上限 `±5deg`），并将 SVG 的 `stopColor`/`stroke` 改为 `style={{ stopColor: 'var(--...)' }}` 引用标准令牌。
 
 ### 5.2 当前仍待跟踪事项（Active Open Items）
-1. **WSL2 浏览器截图（`1440×900` 与 `375×812`）及真实 CLS 实测限制（需用户提供截图）**：
-   - **现状**：WSL2 终端内无浏览器二进制文件，无法自动生成 `1440×900` 与 `375×812` 截图或运行浏览器内 CLS 测量。代码层面已在 `ArtworkFrame` 中通过元数据 `width / height` 预留精确 `aspect-ratio`，实际 CLS（目标 `≤ 0.02`）与视觉呈现需请用户通过 `http://localhost:5173` 预览并提供 `1440×900` 与 `375×812` 截图。
-2. **首屏 JS 包体积待优化跟踪（`gzip: 134.70 kB` vs 目标 `< 95 KB`）**：
-   - **现状**：当前生产构建单入口包 `dist/assets/index-B3F3xW30.js` 的 gzip 体积为 **`134.70 kB`**，超出 [`implementation_plan.md`](file:///home/csy/projects/personal_website/implementation_plan.md#L537) 第 9.2 节设定的首屏 `< 95 KB (gzip)` 目标约 `39.70 kB`。
+1. **首屏 JS 包体积待优化跟踪（`gzip: 134.70 kB` vs 目标 `< 95 KB`）**：
+   - **现状**：当前生产构建单入口包 `dist/assets/index-CBOkRdrn.js` 的 gzip 体积为 **`134.70 kB`**，超出 [`implementation_plan.md`](file:///home/csy/projects/personal_website/implementation_plan.md#L537) 第 9.2 节设定的首屏 `< 95 KB (gzip)` 目标约 `39.70 kB`。
    - **解决路径**：在后续批次及交付 E（Stage 1.5 性能调优）中通过按需动态导入（`React.lazy`）及 Vite `manualChunks` 拆分策略优化首屏加载体积。
-3. **开发依赖 `minimatch` 低危告警（零生产影响）**：
+2. **开发依赖 `minimatch` 低危告警（零生产影响）**：
    - **现状**：全量 `npm audit` 存在开发期 ESLint 传递依赖 `minimatch` 告警；生产环境审计 `npm audit --omit=dev` 实测为 `0 vulnerabilities`。
-4. **后续展厅组件尚未实现（严格遵守阶段边界）**：
+3. **后续展厅组件尚未实现（严格遵守阶段边界）**：
    - **现状**：交付 A 严格限定于工程基础、视觉设计系统、核心画框与样板间验证；`EntranceHero`、`AtriumHall`、`AiArtWing`、`PhotographyWing`、`ArtworkViewer`、`AboutSpace` 留待交付 B – D 实施。
 
 ---
@@ -133,7 +132,8 @@
 
 | Commit SHA | 提交时间 | Commit Message | 变更规模 | 阶段角色 |
 | :--- | :--- | :--- | :--- | :--- |
-| `HEAD` (本提交) | `2026-11-01` | `fix(batch-a): resolve review findings for tokens, motion persistence, frame tilt, and 12 placeholders` | `26 files changed` | **交付 A 审查定点修复原子提交** |
+| `HEAD` (本提交) | `2026-11-01` | `style(batch-a): tune ArtworkFrame hover 3D tilt to ±4.8deg per user feedback` | `5 files changed` | **交付 A 画框 `±4.8°` 倾角微调提交** |
+| `3161d61` | `2026-11-01 20:55:56 +0800` | `fix(batch-a): resolve review findings for tokens, motion persistence, frame tilt, and 12 placeholders` | `26 files changed, 754 insertions(+), 322 deletions(-)` | **交付 A 审查定点修复原子提交** |
 | `676faa0` | `2026-11-01 20:31:11 +0800` | `docs(progress): sync CLS wording, 6-vs-12 placeholder deviation, safe rollback, and bundle tracking` | `2 files changed, 40 insertions(+), 29 deletions(-)` | **进度文档事实同步提交** |
 | `5043f60` | `2026-11-01 20:24:55 +0800` | `docs(rules): refine AGENTS.md review context, a11y contrast, CLS target, and release rules` | `4 files changed, 35 insertions(+), 31 deletions(-)` | **规则与约束微调提交** |
 | `d12c15e` | `2026-11-01 20:05:43 +0800` | `docs(handoff): establish AGENTS.md, docs/progress.md, and multi-agent collaboration protocol` | `4 files changed, 1203 insertions(+)` | **协作与交接文档基线** |

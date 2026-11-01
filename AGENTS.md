@@ -110,7 +110,7 @@ Every artwork frame must maintain the three-layer physical structure:
 - **Pointer Performance**: Use `gsap.quickTo()` for pointer parallax and frame tilt; never update React state on `pointermove`.
 - **Motion Restraint**:
   - Keep all typography layers stationary (`0px` displacement) during mouse parallax.
-  - Clamp `ArtworkFrame` 3D tilt within `±4deg` (`±3.6deg` standard).
+  - Clamp `ArtworkFrame` 3D tilt within `±5deg` (`±4.8deg` standard).
   - Use `gsap.matchMedia()` to isolate desktop-only interactions (`min-width: 1024px` and `prefers-reduced-motion: no-preference`).
 - **Phase Boundary**: Heavy 3D engines (`three`, `@react-three/fiber`, `@react-three/drei`, custom GLSL shaders) are strictly out of scope for v1.0 (Batches A–F) and reserved for Phase 2 (v2.0).
 

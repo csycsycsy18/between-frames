@@ -169,13 +169,13 @@ export function ArtworkFrame({
               (event.clientY - rect.top) / rect.height - 0.5
             );
 
-            // Subtle, controlled 3D tilt (clamped within ±3.6 deg to avoid dizziness)
-            rotYTo(relX * 7.2);
-            rotXTo(-relY * 7.2);
-            frameYTo(-6);
+            // Subtle, controlled 3D tilt (clamped within ±4.8 deg to avoid dizziness)
+            rotYTo(relX * 9.6);
+            rotXTo(-relY * 9.6);
+            frameYTo(-7);
 
-            imgXTo(-relX * 6);
-            imgYTo(-relY * 6);
+            imgXTo(-relX * 8);
+            imgYTo(-relY * 8);
             imgScaleTo(1.032);
 
             glazeXPercentTo?.(relX * 18);
