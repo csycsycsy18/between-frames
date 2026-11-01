@@ -130,7 +130,8 @@
 
 | Commit SHA | 提交时间 | Commit Message | 变更规模 | 阶段角色 |
 | :--- | :--- | :--- | :--- | :--- |
-| `HEAD` (本提交) | `2026-11-01` | `fix(batch-b): resolve Active mode scroll navigation autoKill conflict and transform offset` | `3 files changed` | **交付 B 导航滚动冲突定点修复** |
+| `HEAD` (本提交) | `2026-11-01` | `docs(rules): require step-by-step manual verification guide after every stage delivery` | `2 files changed` | **协作规范补充：强制附带人工验收指南** |
+| `83f18ad` | `2026-11-01 21:43:11 +0800` | `fix(batch-b): resolve Active mode scroll navigation autoKill conflict and transform offset` | `3 files changed, 133 insertions(+), 34 deletions(-)` | **交付 B 导航滚动冲突定点修复** |
 | `9ed75a6` | `2026-11-01 21:27:49 +0800` | `feat(batch-b): implement Entrance hero ritual, layered pointer parallax, and Atrium spatial hall` | `14 files changed, 2470 insertions(+), 128 deletions(-)` | **交付 B 功能主提交** |
 | `3b0bc30` | `2026-11-01 21:15:29 +0800` | `style(batch-a): tune ArtworkFrame hover 3D tilt to ±4.8deg per user feedback` | `5 files changed, 36 insertions(+), 36 deletions(-)` | **交付 A 画框 `±4.8°` 倾角微调提交** |
 | `3161d61` | `2026-11-01 20:55:56 +0800` | `fix(batch-a): resolve review findings for tokens, motion persistence, frame tilt, and 12 placeholders` | `26 files changed, 754 insertions(+), 322 deletions(-)` | **交付 A 审查定点修复原子提交** |

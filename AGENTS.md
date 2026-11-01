@@ -29,7 +29,8 @@ At the completion of every delivery batch (`Batch A` through `Batch F`) or any r
 1. Run all mandatory verification checks (`npx tsc -b`, `npm run lint`, `npm run build`, `npm audit --omit=dev`) and confirm zero errors.
 2. Create an atomic Git commit with a clear rollback boundary.
 3. **Update [`docs/progress.md`](file:///home/csy/projects/personal_website/docs/progress.md)** with the current stage status, completed tasks, verification outputs, latest Git commit SHA, open issues, next steps, and the full Stage Delivery Report.
-4. Present the Stage Delivery Report to the user and **halt immediately**. Never advance to the next batch without explicit user approval.
+4. **Provide a Step-by-Step Manual Verification & Feature Inspection Guide (`人工亲自验收与功能检测指南`)** in the response to the user, detailing the exact interactive actions (clicks, hovers, scrolls, keyboard shortcuts, viewport switches, and reduced-motion toggles) and expected visual/functional outcomes so the user can personally test every delivered capability.
+5. Present the Stage Delivery Report to the user and **halt immediately**. Never advance to the next batch without explicit user approval.
 
 ---
 
