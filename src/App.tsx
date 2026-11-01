@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ARTWORK_CATEGORIES, type ArtworkItem } from './types/gallery';
 import { ARTWORKS_COLLECTION } from './data/artworks';
 import { useReducedMotion } from './hooks/useReducedMotion';
@@ -9,6 +10,21 @@ import { EntranceHero } from './components/sections/EntranceHero';
 import { AtriumHall } from './components/sections/AtriumHall';
 import { DesignSystemShowcase } from './components/atelier/DesignSystemShowcase';
 import styles from './App.module.css';
+
+/**
+ * Compute layout-true document top offset by walking the offsetParent chain.
+ * Unlike getBoundingClientRect(), offsetTop is unaffected by transient
+ * GSAP ScrollTrigger scrub transforms (scale / translateY) on parent stages.
+ */
+function getLayoutOffsetTop(element: HTMLElement): number {
+  let top = 0;
+  let current: HTMLElement | null = element;
+  while (current) {
+    top += current.offsetTop;
+    current = current.offsetParent as HTMLElement | null;
+  }
+  return top;
+}
 
 export function App() {
   const { isReducedMotion, isAmbientReduced, toggleReducedMotion } =
@@ -27,6 +43,8 @@ export function App() {
   const [atmosphereIntensity, setAtmosphereIntensity] = useState<
     'subtle' | 'balanced' | 'luminous'
   >('balanced');
+
+  const isProgrammaticScrollRef = useRef<boolean>(false);
 
   const entranceArtwork = useMemo(
     () =>
@@ -65,34 +83,95 @@ export function App() {
     [photoArtworks]
   );
 
-  const scrollToElementById = (targetId: string) => {
-    const target = document.getElementById(targetId);
-    if (!target) {
-      return;
-    }
+  const scrollToElementById = useCallback(
+    (targetId: string) => {
+      const target = document.getElementById(targetId);
+      if (!target) {
+        return;
+      }
 
-    if (isReducedMotion) {
-      target.scrollIntoView({ behavior: 'auto', block: 'start' });
-      return;
-    }
+      // Kill any in-flight window scroll tween before computing or starting a new one
+      gsap.killTweensOf(window);
 
-    gsap.to(window, {
-      scrollTo: {
-        y: target,
-        offsetY: 68,
-        autoKill: true,
-      },
-      duration: 0.85,
-      ease: 'power3.inOut',
-    });
-  };
+      // Top sections return cleanly to y = 0; deeper sections clear the sticky header
+      const isTopSection = targetId === 'entrance' || targetId === 'overview';
+      const headerEl = document.querySelector('header');
+      const headerOffset = (headerEl?.offsetHeight ?? 68) + 16;
 
-  const handleSelectZone = (zoneId: string) => {
-    setActiveZone(zoneId);
-    scrollToElementById(zoneId);
-  };
+      const rawTargetY = isTopSection
+        ? 0
+        : Math.max(0, getLayoutOffsetTop(target) - headerOffset);
+      const maxScrollY = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      const destinationY = Math.min(rawTargetY, maxScrollY);
+
+      if (isReducedMotion) {
+        isProgrammaticScrollRef.current = false;
+        window.scrollTo({ top: destinationY, behavior: 'auto' });
+        ScrollTrigger.update();
+        return;
+      }
+
+      isProgrammaticScrollRef.current = true;
+
+      const abortOnUserWheelOrTouch = () => {
+        if (isProgrammaticScrollRef.current) {
+          isProgrammaticScrollRef.current = false;
+          gsap.killTweensOf(window);
+        }
+        cleanupUserAbortListeners();
+      };
+
+      function cleanupUserAbortListeners() {
+        window.removeEventListener('wheel', abortOnUserWheelOrTouch);
+        window.removeEventListener('touchmove', abortOnUserWheelOrTouch);
+      }
+
+      window.addEventListener('wheel', abortOnUserWheelOrTouch, {
+        passive: true,
+      });
+      window.addEventListener('touchmove', abortOnUserWheelOrTouch, {
+        passive: true,
+      });
+
+      gsap.to(window, {
+        scrollTo: {
+          y: destinationY,
+          autoKill: false,
+        },
+        duration: 0.85,
+        ease: 'power3.inOut',
+        overwrite: 'auto',
+        onUpdate: () => {
+          ScrollTrigger.update();
+        },
+        onComplete: () => {
+          isProgrammaticScrollRef.current = false;
+          cleanupUserAbortListeners();
+          ScrollTrigger.update();
+        },
+        onInterrupt: () => {
+          isProgrammaticScrollRef.current = false;
+          cleanupUserAbortListeners();
+        },
+      });
+    },
+    [isReducedMotion]
+  );
+
+  const handleSelectZone = useCallback(
+    (zoneId: string) => {
+      setActiveZone(zoneId);
+      scrollToElementById(zoneId);
+    },
+    [scrollToElementById]
+  );
 
   const handleToggleAtelier = () => {
+    gsap.killTweensOf(window);
+    isProgrammaticScrollRef.current = false;
     setIsAtelierOpen((prev) => {
       const next = !prev;
       setActiveZone(next ? 'overview' : 'entrance');
@@ -113,19 +192,31 @@ export function App() {
     setSelectedArtwork(artwork);
   };
 
-  // Track active spatial section on scroll when in Gallery mode
+  // Track active spatial section on manual scroll when in Gallery mode
   useEffect(() => {
     if (isAtelierOpen) {
       return undefined;
     }
 
     const handleScrollSpy = () => {
+      if (isProgrammaticScrollRef.current) {
+        return;
+      }
+
       const scrollY = window.scrollY;
       const viewportH = window.innerHeight || 900;
       const atriumEl = document.getElementById('atrium');
+      const portalsEl = document.getElementById('wing-portal-ai');
 
-      if (!atriumEl || scrollY < atriumEl.offsetTop - viewportH * 0.45) {
+      if (!atriumEl || scrollY < getLayoutOffsetTop(atriumEl) - viewportH * 0.45) {
         setActiveZone('entrance');
+      } else if (
+        portalsEl &&
+        scrollY >= getLayoutOffsetTop(portalsEl) - viewportH * 0.32
+      ) {
+        setActiveZone((prev) =>
+          prev === 'wing-portal-photo' ? 'wing-portal-photo' : 'wing-portal-ai'
+        );
       } else {
         setActiveZone('atrium');
       }

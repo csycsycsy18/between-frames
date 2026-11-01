@@ -23,7 +23,7 @@
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **基线** | Pre-Stage 1.0 | 初始 Vite + React 19 + TS 5.9 模板与技能库归档 | ✅ 已完成 | `37cd7b8` | N/A |
 | **交付 A** | Stage 1.0 + 1.1 | 工程基础、标准设计令牌、字体排版、空间光影背景、顶栏、珍珠白立体画框 `ArtworkFrame`、12 幅占位作品与视觉设计系统样板页 | ✅ **已完成（用户验收通过）** | `8b53880`, `3161d61`, `3b0bc30` | 已通过 |
-| **交付 B** | Stage 1.2 | 沉浸式首页 `EntranceHero`（入场仪式+跳过机制）、鼠标多层视差 `usePointerParallax` 与中央展厅 `AtriumHall`（强制视觉关卡 1） | 🟡 **开发完成 / 待审查验收** | `HEAD` (`feat(batch-b)`) | 待审查 |
+| **交付 B** | Stage 1.2 | 沉浸式首页 `EntranceHero`（入场仪式+跳过机制）、鼠标多层视差 `usePointerParallax` 与中央展厅 `AtriumHall`（强制视觉关卡 1） | 🟡 **开发与导航修复完成 / 待审查验收** | `9ed75a6` + `HEAD` (`fix(batch-b)`) | 待审查 |
 | **交付 C** | Stage 1.3 | `AiArtWing`（12 列非对称沙龙画廊）与 `PhotographyWing`（桌面端横向长廊 + 移动端纵向画册流）（强制视觉关卡 2） | ⏳ 未开始（门禁锁定） | — | — |
 | **交付 D** | Stage 1.4 | `ArtworkViewer`（GSAP `Flip` 原位无缝放大/缩回检视器、键盘/触控导航）与 `AboutSpace` 策展人空间 | ⏳ 未开始（门禁锁定） | — | — |
 | **交付 E** | Stage 1.5 | 全站多视口响应式校准、无障碍焦点环与 `prefers-reduced-motion` 全面核验、性能实测与 `README.md` | ⏳ 未开始（门禁锁定） | — | — |
@@ -64,6 +64,7 @@
 - [x] **环境层省电暂停与主空间流整合（[`AmbientArchitecture.tsx`](file:///home/csy/projects/personal_website/src/components/layout/AmbientArchitecture.tsx)、[`GalleryHeader.tsx`](file:///home/csy/projects/personal_website/src/components/layout/GalleryHeader.tsx)、[`src/App.tsx`](file:///home/csy/projects/personal_website/src/App.tsx)）**：
   - 在 `AmbientArchitecture` 中补充独立的滚动推进层（`data-ambient-scroll-vault`）与鼠标视差层（`data-parallax-layer="distant" | "mid-arch"`），并监听 `visibilitychange` 在标签页后台隐藏时自动暂停环境漂移动画（6.7 规范）。
   - 在 `GalleryHeader` 与 `App` 中默认呈现 **Batch B 空间展厅主流程（Entrance + Atrium）**，采用 GSAP `ScrollToPlugin` 实现平滑巡航定位，并在顶栏提供 `Design Atelier` 按钮可随时一键切换回交付 A 视觉系统样板间。
+  - **修复 `Motion: Active` 模式下滚动导航冲突**：移除 `src/index.css` 中 `html { scroll-behavior: smooth }`（改为 `auto`），消除原生 CSS 平滑滚动延迟触发 `ScrollToPlugin` `autoKillThreshold (7px)` 误杀补间的冲突；改用不受 `ScrollTrigger` 临时 `transform`（`scale` / `translateY`）影响的 `offsetTop` 链计算精确文档坐标，预留 Sticky Header 高度偏移，并支持用户真实滚轮/触控打断与连续快速切换。
 
 ---
 
@@ -72,7 +73,8 @@
 ### 4.1 仓库状态与前置核实
 - **工作目录**：`/home/csy/projects/personal_website`
 - **前置交付 A 验收完成 Commit**：`3b0bc30` (`style(batch-a): tune ArtworkFrame hover 3D tilt to ±4.8deg per user feedback`)
-- **本批交付 B 功能 Commit**：见第 6 节最新提交（`feat(batch-b): implement Entrance hero ritual, layered pointer parallax, and Atrium spatial hall`）
+- **交付 B 功能主 Commit**：`9ed75a6` (`feat(batch-b): implement Entrance hero ritual, layered pointer parallax, and Atrium spatial hall`)
+- **交付 B 导航滚动修复 Commit**：见第 6 节最新提交（`fix(batch-b): resolve Active mode scroll navigation autoKill conflict and transform offset`）
 - **实际安装依赖版本**：
   - 生产依赖：`react@19.3.1`、`react-dom@19.3.1`、`gsap@3.15.0`、`@gsap/react@2.1.2`
   - 开发依赖：`vite@8.3.5`、`typescript@5.9.3`、`eslint@10.14.0`、`typescript-eslint@8.72.1`
@@ -102,10 +104,10 @@
 ### 4.4 自动化验证真实结果
 - **TypeScript 类型检查 (`npx tsc -b`)**：通过（`0 errors`，零输出）。
 - **ESLint 静态检查 (`npm run lint`)**：通过（`0 errors, 0 warnings`）。
-- **生产构建 (`npm run build`)**：通过（耗时 `214ms`）：
-  - `dist/index.html`：`1.12 kB` (`gzip: 0.60 kB`)
-  - `dist/assets/index-BNTXGmsb.css`：`41.09 kB` (`gzip: 8.55 kB`)
-  - `dist/assets/index-B7q_u2kF.js`：`422.23 kB` (`gzip: 140.89 kB` — 列入第 5 节包体积优化跟踪项)
+- **生产构建 (`npm run build`)**：通过（耗时 `207ms`）：
+  - `dist/index.html`：`1.12 kB` (`gzip: 0.59 kB`)
+  - `dist/assets/index-Dc49uXja.css`：`41.16 kB` (`gzip: 8.57 kB`)
+  - `dist/assets/index-Clgesisn.js`：`423.20 kB` (`gzip: 141.18 kB` — 列入第 5 节包体积优化跟踪项)
 - **生产依赖安全审计 (`npm audit --omit=dev`)**：通过（`found 0 vulnerabilities`）。
 
 ---
@@ -128,7 +130,8 @@
 
 | Commit SHA | 提交时间 | Commit Message | 变更规模 | 阶段角色 |
 | :--- | :--- | :--- | :--- | :--- |
-| `HEAD` (本提交) | `2026-11-01` | `feat(batch-b): implement Entrance hero ritual, layered pointer parallax, and Atrium spatial hall` | `12 files changed` | **交付 B 功能主提交** |
+| `HEAD` (本提交) | `2026-11-01` | `fix(batch-b): resolve Active mode scroll navigation autoKill conflict and transform offset` | `3 files changed` | **交付 B 导航滚动冲突定点修复** |
+| `9ed75a6` | `2026-11-01 21:27:49 +0800` | `feat(batch-b): implement Entrance hero ritual, layered pointer parallax, and Atrium spatial hall` | `14 files changed, 2470 insertions(+), 128 deletions(-)` | **交付 B 功能主提交** |
 | `3b0bc30` | `2026-11-01 21:15:29 +0800` | `style(batch-a): tune ArtworkFrame hover 3D tilt to ±4.8deg per user feedback` | `5 files changed, 36 insertions(+), 36 deletions(-)` | **交付 A 画框 `±4.8°` 倾角微调提交** |
 | `3161d61` | `2026-11-01 20:55:56 +0800` | `fix(batch-a): resolve review findings for tokens, motion persistence, frame tilt, and 12 placeholders` | `26 files changed, 754 insertions(+), 322 deletions(-)` | **交付 A 审查定点修复原子提交** |
 | `676faa0` | `2026-11-01 20:31:11 +0800` | `docs(progress): sync CLS wording, 6-vs-12 placeholder deviation, safe rollback, and bundle tracking` | `2 files changed, 40 insertions(+), 29 deletions(-)` | **进度文档事实同步提交** |

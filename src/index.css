@@ -14,11 +14,16 @@ html {
   color: var(--text-charcoal);
   background-color: var(--bg-cream-canvas);
   color-scheme: light;
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+section[id],
+article[id] {
+  scroll-margin-top: calc(var(--header-height) + 1rem);
 }
 
 body {
