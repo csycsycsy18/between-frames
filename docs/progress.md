@@ -49,14 +49,14 @@
   - 清除 Vite 默认 `1126px` 窄容器、紫色强调色 `#aa3bff` 与深色模式反色逻辑，删除冗余 `src/App.css`。
 - [x] **严格类型模型与结构化作品/档案数据（[`src/types/gallery.ts`](file:///home/csy/projects/personal_website/src/types/gallery.ts)、[`src/data/artworks.ts`](file:///home/csy/projects/personal_website/src/data/artworks.ts)、[`src/data/profile.ts`](file:///home/csy/projects/personal_website/src/data/profile.ts)）**：
   - 遵循 `erasableSyntaxOnly: true`（使用 `as const` 字面量与联合类型，零 `enum`）。
-  - 提供 6 幅初始藏品元数据（3 幅 AI Art + 3 幅 Photography，涵盖 `3:4`、`4:5`、`1:1`、`16:9`、`3:2`、`2:3` 画幅，全部显式标记 `isPlaceholder: true`）与 6 幅晨雾建筑/光影 SVG 占位版画（`public/artworks/placeholders/*.svg`）。
+  - 当前已提供 6 幅初始藏品元数据（3 幅 AI Art + 3 幅 Photography，涵盖 `3:4`、`4:5`、`1:1`、`16:9`、`3:2`、`2:3` 画幅，全部显式标记 `isPlaceholder: true`）与 6 幅晨雾建筑/光影 SVG 占位版画（`public/artworks/placeholders/*.svg`）。*（注：相较于 `implementation_plan.md` 规定的 12 幅占位作品存在数量偏差，详见第 5 节待解决问题 #2）*
 - [x] **减少动画偏好 Hook 与布局底座（[`src/hooks/useReducedMotion.ts`](file:///home/csy/projects/personal_website/src/hooks/useReducedMotion.ts)、[`AmbientArchitecture.tsx`](file:///home/csy/projects/personal_website/src/components/layout/AmbientArchitecture.tsx)、[`GalleryHeader.tsx`](file:///home/csy/projects/personal_website/src/components/layout/GalleryHeader.tsx)）**：
   - 支持系统 `prefers-reduced-motion: reduce` 监听与顶栏 `Motion: Active / Reduced` 手动切换（同步更新 `<html data-motion="...">` 与 `localStorage`）。
   - 实现雾蓝晨光漫射层与极简建筑透视拱廊背景 `AmbientArchitecture`。
 - [x] **三层物理结构珍珠白画框（[`src/components/frame/ArtworkFrame.tsx`](file:///home/csy/projects/personal_website/src/components/frame/ArtworkFrame.tsx)）**：
   - 实现外层珍珠白斜面边框 + 中层象牙白卡纸内衬（`compact` / `generous` / `hero` 三种规格）+ 内层玻璃晨光微折射层。
   - 基于 `useGSAP` + `gsap.quickTo()` 实现悬停微抬升与 `±3.6°` 3D 倾角，离开时平滑回正。
-  - 绑定内联 `aspect-ratio: ${width} / ${height}` 防止布局跳动（优化目标 `CLS <= 0.02`）；区分首屏 `priority`（`fetchPriority="high"` + `loading="eager"`）与普通画框（`loading="lazy"` + `decoding="async"`）；内置 `onError` 典藏版画兜底。
+  - 设计上通过绑定内联 `aspect-ratio: ${width} / ${height}` 预留精确宽高比以防止布局跳动（实际 CLS 待浏览器环境实测验证）；区分首屏 `priority`（`fetchPriority="high"` + `loading="eager"`）与普通画框（`loading="lazy"` + `decoding="async"`）；内置 `onError` 典藏版画兜底。
 - [x] **可视化设计系统与画框材质样板页（[`src/components/atelier/DesignSystemShowcase.tsx`](file:///home/csy/projects/personal_website/src/components/atelier/DesignSystemShowcase.tsx)）**：
   - 在 [`src/App.tsx`](file:///home/csy/projects/personal_website/src/App.tsx) 挂载样板间，提供背景光影强度切换、11 色色板展示、排版字阶标本、多画幅画框悬停实测与断链兜底模拟开关。
 
@@ -99,39 +99,50 @@
 - **生产构建 (`npm run build`)**：通过（耗时 `186ms`）：
   - `dist/index.html`：`1.12 kB` (`gzip: 0.59 kB`)
   - `dist/assets/index-BFwuPhF-.css`：`22.42 kB` (`gzip: 5.49 kB`)
-  - `dist/assets/index-ClSpd8pG.js`：`393.14 kB` (`gzip: 133.36 kB`)
+  - `dist/assets/index-ClSpd8pG.js`：`393.14 kB` (`gzip: 133.36 kB` — 超出计划第 9.2 节 `< 95 KB` 目标，已列入第 5 节待跟踪优化指标)
 - **生产依赖安全审计 (`npm audit --omit=dev`)**：通过（`found 0 vulnerabilities`）。
-- **本地开发服状态**：`http://localhost:5173` 返回 `HTTP/1.1 200 OK`。
+- **本地开发服状态**：`http://localhost:5173` 返回 `HTTP/1.1 200 OK`（设计上已通过 `aspect-ratio` 预留图片宽高比，实际 CLS 与 LCP 待真实浏览器环境实测）。
 
 ---
 
 ## 5. 待解决问题与已知限制（Open Issues & Known Limitations）
 
-1. **WSL2 浏览器截图采集限制（需用户或宿主浏览器配合）**：
-   - **现状**：当前 WSL2 命令行环境中未安装 `google-chrome`、`chromium` 或 `playwright` 浏览器二进制文件，因此无法在终端内自动生成渲染截图。
+1. **WSL2 浏览器截图与真实 CLS/性能实测限制（需用户或宿主浏览器配合）**：
+   - **现状**：当前 WSL2 命令行环境中未安装 `google-chrome`、`chromium` 或 `playwright` 浏览器二进制文件，无法在终端内自动生成渲染截图或运行真实浏览器 CLS 测量。代码层面已在 `ArtworkFrame` 中通过元数据 `width / height` 预留精确 `aspect-ratio`，实际 CLS（目标 `≤ 0.02`）待浏览器实测。
    - **解决路径**：本地开发服务器已在 `http://localhost:5173` 运行，用户可在 Windows 浏览器直接访问预览，或提供页面截图供 Claude Opus Reviewer 完成视觉证据核验。
-2. **作品素材当前为 SVG 占位版画（符合阶段规划）**：
-   - **现状**：`public/artworks/placeholders/*.svg` 中的 6 幅图像均为第一阶段内置的晨雾几何/光影占位作品，已在 [`src/data/artworks.ts`](file:///home/csy/projects/personal_website/src/data/artworks.ts) 中全部标记 `isPlaceholder: true` 并在画框铭牌显示 `Placeholder`。
-   - **解决路径**：真实 NovelAI 插画与个人摄影原图可在后续任意时刻放入 `public/artworks/ai-art/` 与 `public/artworks/photography/` 并更新路径。
-3. **开发依赖 `minimatch` 低危告警（零生产影响）**：
+2. **占位作品数量偏差：当前已实现 6 幅 vs 计划规定 12 幅（未经批准的范围缩减，待补齐）**：
+   - **核实事实**：[`implementation_plan.md`](file:///home/csy/projects/personal_website/implementation_plan.md)（Open Questions #1、Proposed Changes、Task 1.3 及第 13.1 节交付 A）明确要求建立 **12 幅** SVG 占位艺术图及作品元数据（**6 幅 AI Art + 6 幅 Photography**）。而交付 A（Commit `8b53880`）在 [`public/artworks/placeholders/`](file:///home/csy/projects/personal_website/public/artworks/placeholders) 与 [`src/data/artworks.ts`](file:///home/csy/projects/personal_website/src/data/artworks.ts) 中仅创建了 **6 幅**（3 幅 AI Art + 3 幅 Photography，全部标记 `isPlaceholder: true`）。
+   - **性质认定**：该 `6 幅 vs 12 幅` 差异**不属于**已获批准的范围调整，属于交付 A 相对于正式开发计划的**未完成数量偏差（当前完成 6/12，尚缺 3 幅 AI Art 与 3 幅 Photography 占位作品）**。
+   - **解决路径**：严格遵守不擅自修改业务代码的约束，在此如实记录偏差，待 Claude Opus Reviewer 审查后按修复指令补齐剩余 6 幅占位作品（或替换为用户真实作品）。
+3. **首屏 JS 包体积待优化跟踪（`gzip: 133.36 kB` vs 目标 `< 95 KB`）**：
+   - **现状**：当前生产构建单入口包 `dist/assets/index-ClSpd8pG.js` 的 gzip 体积为 **`133.36 kB`**，超出 [`implementation_plan.md`](file:///home/csy/projects/personal_website/implementation_plan.md#L537) 第 9.2 节设定的首屏 `< 95 KB (gzip)` 目标约 `38.36 kB`（主要因为 React 19 + GSAP Core + `ScrollTrigger` + `Flip` + `ScrollToPlugin` 及样板页代码全部打包在单一入口 chunk 中）。
+   - **解决路径**：作为后续性能优化待跟踪指标，在后续批次及交付 E（Stage 1.5 性能调优）中通过路由/组件按需动态导入（`React.lazy` 拆分 `ArtworkViewer` / `Flip` 与样板间）及 Vite `manualChunks` 拆分策略优化首屏加载体积。
+4. **开发依赖 `minimatch` 低危告警（零生产影响）**：
    - **现状**：运行全量 `npm audit` 会显示 `eslint` / `typescript-eslint` 传递依赖的 `minimatch < 11.0.1` 告警；但生产环境审计 `npm audit --omit=dev` 实测为 `0 vulnerabilities`，绝不进入 `dist/` 产物。
-4. **后续展厅组件尚未实现（严格遵守阶段边界）**：
-   - **现状**：交付 A 仅聚焦工程基础、视觉设计系统、核心画框与样板间验证；`EntranceHero`（完整揭幕时间轴与鼠标多层视差）、`AtriumHall`、`AiArtWing`、`PhotographyWing`、`ArtworkViewer`、`AboutSpace` 严格按计划留待交付 B – D 实施。
+5. **后续展厅组件尚未实现（严格遵守阶段边界）**：
+   - **现状**：交付 A 仅聚焦工程基础、视觉设计系统、核心画框与样板间验证；`EntranceHero`、`AtriumHall`、`AiArtWing`、`PhotographyWing`、`ArtworkViewer`、`AboutSpace` 严格按计划留待交付 B – D 实施。
 
 ---
 
-## 6. 最近 Git 提交记录与回滚边界（Recent Git Commits）
+## 6. 最近 Git 提交记录与安全回滚说明（Recent Git Commits & Safe Rollback）
 
 | Commit SHA | 提交时间 | Commit Message | 变更规模 | 阶段角色 |
 | :--- | :--- | :--- | :--- | :--- |
+| `5043f60` | `2026-11-01 20:24:55 +0800` | `docs(rules): refine AGENTS.md review context, a11y contrast, CLS target, and release rules` | `4 files changed, 35 insertions(+), 31 deletions(-)` | **规则与约束微调提交** |
 | `d12c15e` | `2026-11-01 20:05:41 +0800` | `docs(handoff): establish AGENTS.md, docs/progress.md, and multi-agent collaboration protocol` | `4 files changed, 1203 insertions(+)` | **协作与交接文档基线** |
-| `8b53880` | `2026-11-01 19:40:06 +0800` | `feat(batch-a): establish design tokens, pearl frame component, and visual system showcase` | `28 files changed, 2844 insertions(+), 394 deletions(-)` | **交付 A 主提交** |
+| `8b53880` | `2026-11-01 19:40:06 +0800` | `feat(batch-a): establish design tokens, pearl frame component, and visual system showcase` | `28 files changed, 2844 insertions(+), 394 deletions(-)` | **交付 A 功能主提交** |
 | `37cd7b8` | `2026-11-01 19:31:34 +0800` | `chore: initial Vite + React + TypeScript project baseline` | `31 files changed, 5450 insertions(+)` | **初始工程基线** |
 
-- **回滚至交付 A 之前（初始基线）命令**：
-  ```bash
-  git reset --hard 37cd7b8
-  ```
+- **安全回滚说明（避免使用破坏性的 `git reset --hard`）**：
+  1. **前置检查**：执行任何回滚前，先运行 `git status` 确认工作区无未保存更改（如有未提交修改，先执行 `git stash push -u -m "wip-backup"`）。
+  2. **方式一：保留历史的反向撤销（推荐，不丢失协作文档提交）**：
+     ```bash
+     git revert --no-edit 8b53880
+     ```
+  3. **方式二：基于目标基线切出独立恢复分支**：
+     ```bash
+     git switch -c rollback/pre-batch-a 37cd7b8
+     ```
 
 ---
 
@@ -139,8 +150,8 @@
 
 1. **Claude Opus Reviewer 独立审查交付 A**：
    - Reviewer 读取 [`AGENTS.md`](file:///home/csy/projects/personal_website/AGENTS.md)、本文件 [`docs/progress.md`](file:///home/csy/projects/personal_website/docs/progress.md) 以及 [`implementation_plan.md`](file:///home/csy/projects/personal_website/implementation_plan.md) 当前阶段相关章节与 Commit `8b53880` 源码，结合浏览器预览截图输出交付 A 审查报告。
-2. **交付 A 审查反馈闭环（如有）**：
-   - 若审查提出 P0/P1 修复项，Gemini 开发 Agent 在交付 A 边界内完成定向修复、重新通过全部验证命令并更新本进度文档。
+2. **交付 A 审查反馈与偏差修复闭环**：
+   - 根据 Claude Opus Reviewer 审查报告与用户指令，在交付 A 边界内完成定点修复（包括确认是否补齐剩余 6 幅占位作品及审查指出的 P0/P1 项），重新执行全部验证命令并更新本进度文档。
 3. **等待用户批准解锁交付 B（Batch B — Stage 1.2）**：
    - 在用户正式确认并批准交付 A 后，启动 **交付 B：沉浸式首页（`EntranceHero`）+ 桌面端多层阻尼鼠标视差（`usePointerParallax`）+ 中央展厅（`AtriumHall`）** 开发。
 
@@ -152,6 +163,6 @@
 1. [ ] 更新本文件 **第 1 节（当前开发阶段与门禁状态）** 与 **第 2 节（六阶段全局开发进度矩阵）**。
 2. [ ] 在 **第 3 节（已完成任务清单）** 勾选并补充本批次实际完成的任务项与关键文件链接。
 3. [ ] 在 **第 4 节（当前批次阶段交付报告）** 写入最新批次的完整交付报告（含真实文件变更表、`tsc` / `lint` / `build` / `audit` 实测数据、本地预览与验收路径）。
-4. [ ] 在 **第 5 节（待解决问题与已知限制）** 如实更新已关闭的问题、新发现的问题或 Claude Opus Reviewer 指出的待修复项。
-5. [ ] 在 **第 6 节（最近 Git 提交记录）** 记录最新 Commit SHA、Commit Message 与一键回滚命令。
+4. [ ] 在 **第 5 节（待解决问题与已知限制）** 如实更新已关闭的问题、范围/数量偏差、性能待跟踪指标或 Claude Opus Reviewer 指出的待修复项。
+5. [ ] 在 **第 6 节（最近 Git 提交记录与安全回滚说明）** 记录最新 Commit SHA、Commit Message 与非破坏性安全回滚方式（`git revert` 或分支恢复）。
 6. [ ] 在 **第 7 节（下一步计划）** 明确下一阶段目标，并保持阶段门禁为 `LOCKED` 直至用户明确批准。
