@@ -93,6 +93,44 @@
   gap: 0.65rem;
 }
 
+.atelierToggleBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-architectural-strong);
+  background: rgba(248, 249, 251, 0.72);
+  color: var(--text-warm-gray);
+  font-size: var(--text-caption);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    color 0.25s var(--ease-out-quart),
+    background-color 0.25s var(--ease-out-quart),
+    border-color 0.25s var(--ease-out-quart),
+    transform 0.25s var(--ease-out-quart);
+}
+
+.atelierToggleBtn:hover {
+  color: var(--text-charcoal);
+  background: var(--bg-pearl-surface);
+  border-color: var(--accent-silver-blue);
+  transform: translateY(-1px);
+}
+
+.atelierToggleBtnActive {
+  background: var(--text-charcoal);
+  color: var(--bg-pearl-surface);
+  border-color: var(--text-charcoal);
+}
+
+.atelierToggleBtnActive:hover {
+  background: var(--accent-active-ink);
+  color: var(--bg-pearl-surface);
+  border-color: var(--accent-active-ink);
+}
+
 .motionToggleBtn {
   display: inline-flex;
   align-items: center;

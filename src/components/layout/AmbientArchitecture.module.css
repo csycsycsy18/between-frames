@@ -21,8 +21,13 @@
 
 .skylightLayer {
   position: absolute;
-  inset: 0;
+  inset: -18px;
   transition: opacity 0.5s var(--ease-out-quart);
+}
+
+.ambientRoot[data-page-hidden='true'] .mistPlumePrimary,
+.ambientRoot[data-page-hidden='true'] .mistPlumeSecondary {
+  animation-play-state: paused !important;
 }
 
 .ambientRoot[data-intensity='subtle'] .skylightLayer {
@@ -85,6 +90,17 @@
   );
   transform: skewX(-12deg);
   filter: blur(18px);
+}
+
+.archScrollVault {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 42%;
+}
+
+.archParallaxStage {
+  position: absolute;
+  inset: -24px;
 }
 
 .architectureSvg {

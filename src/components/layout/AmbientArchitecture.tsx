@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import styles from './AmbientArchitecture.module.css';
 
 export interface AmbientArchitectureProps {
@@ -11,32 +12,62 @@ export function AmbientArchitecture({
   showMistLight = true,
   atmosphereIntensity = 'balanced',
 }: AmbientArchitectureProps) {
+  const [isPageHidden, setIsPageHidden] = useState<boolean>(() =>
+    typeof document !== 'undefined'
+      ? document.visibilityState === 'hidden'
+      : false
+  );
+
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      setIsPageHidden(document.visibilityState === 'hidden');
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, []);
+
   return (
     <div
       className={styles.ambientRoot}
       data-intensity={atmosphereIntensity}
+      data-page-hidden={isPageHidden ? 'true' : 'false'}
       aria-hidden="true"
     >
       {/* Layer 1: Cream White & Warm Ivory Architectural Base */}
       <div className={styles.baseCanvas} />
 
-      {/* Layer 2: Morning Mist Blue Skylight & Floating Diffusion Plumes */}
+      {/* Layer 2: Morning Mist Blue Skylight & Floating Diffusion Plumes (Distant Parallax ±8px) */}
       {showMistLight && (
-        <div className={styles.skylightLayer}>
+        <div
+          className={styles.skylightLayer}
+          data-parallax-layer="distant"
+          data-morning-mist="true"
+        >
           <div className={styles.mistPlumePrimary} />
           <div className={styles.mistPlumeSecondary} />
           <div className={styles.skylightBeam} />
         </div>
       )}
 
-      {/* Layer 3: Minimalist Architectural Arches & Perspective Grid */}
+      {/* Layer 3: Minimalist Architectural Arches & Perspective Grid (Scroll Scrub + Mid Parallax ±16px) */}
       {showArchLines && (
-        <svg
-          className={styles.architectureSvg}
-          viewBox="0 0 1600 1000"
-          preserveAspectRatio="xMidYMid slice"
-          fill="none"
+        <div
+          className={styles.archScrollVault}
+          data-ambient-scroll-vault="true"
         >
+          <div
+            className={styles.archParallaxStage}
+            data-parallax-layer="mid-arch"
+          >
+            <svg
+              className={styles.architectureSvg}
+              viewBox="0 0 1600 1000"
+              preserveAspectRatio="xMidYMid slice"
+              fill="none"
+            >
           <defs>
             <linearGradient
               id="archStrokeGrad"
@@ -129,16 +160,18 @@ export function AmbientArchitecture({
             strokeOpacity="0.06"
             strokeWidth="1"
           />
-          <line
-            x1="800"
-            y1="40"
-            x2="800"
-            y2="980"
-            style={{ stroke: 'var(--text-charcoal)' }}
-            strokeOpacity="0.05"
-            strokeDasharray="4 10"
-          />
-        </svg>
+              <line
+                x1="800"
+                y1="40"
+                x2="800"
+                y2="980"
+                style={{ stroke: 'var(--text-charcoal)' }}
+                strokeOpacity="0.05"
+                strokeDasharray="4 10"
+              />
+            </svg>
+          </div>
+        </div>
       )}
 
       {/* Layer 4: Subtle Pearl Vignette & Floor Horizon Softener */}

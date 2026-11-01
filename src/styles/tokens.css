@@ -32,6 +32,8 @@
   --border-pearl-spec: rgba(255, 255, 255, 0.92);
   --border-mist-subtle: rgba(157, 184, 211, 0.34);
   --border-arch-strong: rgba(47, 52, 64, 0.16);
+  --surface-glass-border: var(--border-mist-subtle);
+  --line-architectural-strong: var(--border-arch-strong);
 
   /* ==========================================================================
      2. Frame Materiality & Ambient Shadows
@@ -83,13 +85,26 @@
      ========================================================================== */
   --container-max: 1480px;
   --gutter-page: clamp(1.25rem, 4.5vw, 4.5rem);
+  --space-gutter: var(--gutter-page);
   --header-height: 4.5rem;
 
+  --space-2xs: 0.375rem;
+  --space-xs: 0.625rem;
+  --space-sm: 0.875rem;
+  --space-md: 1.25rem;
+  --space-lg: 1.75rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+
+  --radius-sm: 6px;
   --radius-frame-outer: 6px;
   --radius-frame-inner: 2px;
   --radius-pill: 999px;
   --radius-panel: 12px;
 
+  --duration-fast: 0.25s;
+  --duration-base: 0.45s;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
   --ease-in-out-sine: cubic-bezier(0.37, 0, 0.63, 1);

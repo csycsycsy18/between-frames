@@ -5,7 +5,16 @@ export interface GalleryHeaderProps {
   onToggleReducedMotion: () => void;
   activeZone: string;
   onSelectZone: (zoneId: string) => void;
+  isAtelierOpen?: boolean;
+  onToggleAtelier?: () => void;
 }
+
+const GALLERY_ZONES = [
+  { id: 'entrance', label: 'Entrance' },
+  { id: 'atrium', label: 'Atrium Hall' },
+  { id: 'wing-portal-ai', label: 'Wing I · AI Art' },
+  { id: 'wing-portal-photo', label: 'Wing II · Photography' },
+] as const;
 
 const ATELIER_ZONES = [
   { id: 'overview', label: '00 · Overview' },
@@ -20,25 +29,39 @@ export function GalleryHeader({
   onToggleReducedMotion,
   activeZone,
   onSelectZone,
+  isAtelierOpen = false,
+  onToggleAtelier,
 }: GalleryHeaderProps) {
+  const navItems = isAtelierOpen ? ATELIER_ZONES : GALLERY_ZONES;
+  const homeZoneId = isAtelierOpen ? 'overview' : 'entrance';
+
   return (
     <header className={styles.headerRoot}>
       <div className={styles.headerInner}>
         <a
-          href="#overview"
+          href={`#${homeZoneId}`}
           className={styles.brandGroup}
           onClick={(e) => {
             e.preventDefault();
-            onSelectZone('overview');
+            onSelectZone(homeZoneId);
           }}
         >
           <span className={styles.brandFrameMark} aria-hidden="true" />
           <span className={styles.brandWordmark}>BETWEEN FRAMES</span>
-          <span className={styles.batchTag}>Batch A · Visual System</span>
+          <span className={styles.batchTag}>
+            {isAtelierOpen ? 'Design System Atelier' : 'Spatial Exhibition'}
+          </span>
         </a>
 
-        <nav className={styles.navLinks} aria-label="Visual System Sections">
-          {ATELIER_ZONES.map((zone) => (
+        <nav
+          className={styles.navLinks}
+          aria-label={
+            isAtelierOpen
+              ? 'Visual System Sections'
+              : 'Museum Spatial Navigation'
+          }
+        >
+          {navItems.map((zone) => (
             <a
               key={zone.id}
               href={`#${zone.id}`}
@@ -56,6 +79,22 @@ export function GalleryHeader({
         </nav>
 
         <div className={styles.controlsGroup}>
+          {onToggleAtelier && (
+            <button
+              type="button"
+              className={`${styles.atelierToggleBtn} ${
+                isAtelierOpen ? styles.atelierToggleBtnActive : ''
+              }`}
+              onClick={onToggleAtelier}
+              aria-pressed={isAtelierOpen}
+              title="在空间展厅与视觉系统样板间之间切换 (Switch between Gallery & Design System Atelier)"
+            >
+              <span>
+                {isAtelierOpen ? '← Return to Gallery' : 'Design Atelier'}
+              </span>
+            </button>
+          )}
+
           <button
             type="button"
             className={styles.motionToggleBtn}

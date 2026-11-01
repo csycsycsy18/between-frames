@@ -27,7 +27,6 @@ export const ARTWORKS_COLLECTION: ArtworkItem[] = [
     isPlaceholder: true,
     placeholderNote: 'Replace via public/artworks/ai-art/ (3:4 Portrait)',
     featuredInEntrance: true,
-    featuredInAtrium: true,
     spatialLayout: {
       colSpan: 'hero',
       offsetY: 'none',
@@ -60,6 +59,7 @@ export const ARTWORKS_COLLECTION: ArtworkItem[] = [
       'Layered frosted glass panes casting warm ivory and pale gold silhouettes across a suspended botanical study.',
     isPlaceholder: true,
     placeholderNote: 'Replace via public/artworks/ai-art/ (4:5 Vertical)',
+    featuredInAtrium: true,
     spatialLayout: {
       colSpan: 'medium',
       offsetY: 'down-sm',
