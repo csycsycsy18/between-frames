@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1200" fill="none">
+  <defs>
+    <linearGradient id="courtBg" x1="0" y1="0" x2="960" y2="1200" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8F9FB"/>
+      <stop offset="55%" stop-color="#F3EEE6"/>
+      <stop offset="100%" stop-color="#DCE7F2"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="1200" fill="url(#courtBg)"/>
+  <!-- Courtyard Shadow Geometry -->
+  <polygon points="120,140 840,140 840,680 120,920" fill="#FFFFFF" fill-opacity="0.72"/>
+  <rect x="120" y="140" width="720" height="920" stroke="#FFFFFF" stroke-width="2.5"/>
+  <line x1="480" y1="140" x2="480" y2="1060" stroke="#2F3440" stroke-opacity="0.14" stroke-width="1.5"/>
+  <line x1="120" y1="600" x2="840" y2="600" stroke="#2F3440" stroke-opacity="0.14" stroke-width="1.5"/>
+  <circle cx="480" cy="430" r="76" fill="#EAF2F8" stroke="#D8C7A6" stroke-width="2"/>
+  <text x="64" y="1144" fill="#5B6270" font-family="sans-serif" font-size="16" letter-spacing="4">PLACEHOLDER ARCHIVE PLATE · PHOTO-04 (4:5)</text>
+</svg>

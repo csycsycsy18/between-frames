@@ -5,7 +5,8 @@ import { GalleryHeader } from './components/layout/GalleryHeader';
 import { DesignSystemShowcase } from './components/atelier/DesignSystemShowcase';
 
 export function App() {
-  const { isReducedMotion, toggleReducedMotion } = useReducedMotion();
+  const { isReducedMotion, isAmbientReduced, toggleReducedMotion } =
+    useReducedMotion();
   const [activeZone, setActiveZone] = useState<string>('overview');
   const [showArchLines, setShowArchLines] = useState<boolean>(true);
   const [showMistLight, setShowMistLight] = useState<boolean>(true);
@@ -32,7 +33,7 @@ export function App() {
         atmosphereIntensity={atmosphereIntensity}
       />
       <GalleryHeader
-        isReducedMotion={isReducedMotion}
+        isReducedMotion={isAmbientReduced}
         onToggleReducedMotion={toggleReducedMotion}
         activeZone={activeZone}
         onSelectZone={handleSelectZone}

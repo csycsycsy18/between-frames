@@ -13,9 +13,9 @@
   background:
     radial-gradient(
       110% 85% at 50% 0%,
-      var(--color-pearl-white) 0%,
-      var(--color-cream-white) 58%,
-      var(--color-warm-ivory) 100%
+      var(--bg-pearl-surface) 0%,
+      var(--bg-cream-canvas) 58%,
+      var(--bg-warm-ivory) 100%
     );
 }
 

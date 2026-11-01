@@ -1,29 +1,29 @@
 :root {
   /* ==========================================================================
-     1. Color System — Cream White Museum + Mist Blue Glass + Pearl White
+     1. Canonical Color Tokens (AGENTS.md Section 3.2)
      ========================================================================== */
 
-  /* Primary Backgrounds */
-  --color-cream-white: #F7F3EC;
-  --color-warm-ivory: #F3EEE6;
-  --color-pearl-white: #F8F9FB;
-  --color-pure-highlight: #FFFFFF;
+  /* Canvas & Surfaces */
+  --bg-cream-canvas: #F7F3EC;
+  --bg-warm-ivory: #F3EEE6;
+  --bg-pearl-surface: #F8F9FB;
 
-  /* Spatial & Atmospheric Mist Blues */
-  --color-mist-blue: #DCE7F2;
-  --color-pale-sky: #EAF2F8;
-  --color-soft-fog: #C9D7E6;
+  /* Atmospheric Mist & Glass */
+  --space-mist-blue: #DCE7F2;
+  --space-pale-sky: #EAF2F8;
+  --space-soft-fog: #C9D7E6;
 
-  /* Typography & Architectural Structure */
-  --color-soft-charcoal: #2F3440;
-  --color-warm-gray: #6B7280;
-  --color-warm-gray-accessible: #5B6270;
-  --color-stone-gray: #A8B0BA;
+  /* Typography & Architectural Lines */
+  --text-charcoal: #2F3440;
+  --text-warm-gray: #5E6573;
+  --text-stone-muted: #6B7280;
+  --text-stone-subtle: #5B6270;
+  --line-architectural: rgba(47, 52, 64, 0.09);
 
-  /* Restrained Accents */
-  --color-silver-blue: #9DB8D3;
-  --color-pale-gold: #D8C7A6;
-  --color-gallery-ink: #384354;
+  /* Restrained Wing Accents & Focus Indicators */
+  --accent-silver-blue: #9DB8D3;
+  --accent-pale-gold: #D8C7A6;
+  --accent-active-ink: #3B495E;
 
   /* Translucent Surfaces & Architectural Hairlines */
   --surface-glass-header: rgba(248, 249, 251, 0.78);
@@ -31,7 +31,6 @@
   --surface-ivory-card: rgba(243, 238, 230, 0.72);
   --border-pearl-spec: rgba(255, 255, 255, 0.92);
   --border-mist-subtle: rgba(157, 184, 211, 0.34);
-  --border-arch-line: rgba(47, 52, 64, 0.09);
   --border-arch-strong: rgba(47, 52, 64, 0.16);
 
   /* ==========================================================================
@@ -66,7 +65,7 @@
      3. Typography System
      ========================================================================== */
   --font-display: 'Cormorant Garamond', 'Songti SC', 'Noto Serif SC', Georgia, serif;
-  --font-sans: 'Plus Jakarta Sans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
 
   /* Fluid Type Scale */
   --text-wordmark: 0.78rem;

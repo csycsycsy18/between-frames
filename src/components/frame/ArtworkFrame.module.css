@@ -37,7 +37,7 @@
   inset: 8%;
   z-index: -1;
   border-radius: 16px;
-  background: var(--artwork-tint, var(--color-mist-blue));
+  background: var(--artwork-tint, var(--space-mist-blue));
   filter: blur(28px);
   opacity: 0.32;
   transition: opacity 0.45s var(--ease-out-quart);
@@ -82,7 +82,7 @@
   aspect-ratio: var(--artwork-aspect, 3 / 4);
   border-radius: var(--radius-frame-inner);
   overflow: hidden;
-  background-color: var(--color-pale-sky);
+  background-color: var(--space-pale-sky);
   box-shadow: var(--frame-inner-cut);
 }
 
@@ -135,7 +135,7 @@
   font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--color-warm-gray-accessible);
+  color: var(--text-stone-subtle);
 }
 
 /* Graceful Missing/Error Image Archive Plate */
@@ -151,18 +151,18 @@
   gap: 0.55rem;
   background: linear-gradient(
     155deg,
-    var(--color-pale-sky) 0%,
-    var(--color-cream-white) 55%,
-    var(--color-warm-ivory) 100%
+    var(--space-pale-sky) 0%,
+    var(--bg-cream-canvas) 55%,
+    var(--bg-warm-ivory) 100%
   );
-  color: var(--color-soft-charcoal);
+  color: var(--text-charcoal);
 }
 
 .fallbackArchGraphic {
   width: 54px;
   height: 72px;
   border-radius: 28px 28px 2px 2px;
-  border: 1.5px solid var(--color-silver-blue);
+  border: 1.5px solid var(--accent-silver-blue);
   background: rgba(255, 255, 255, 0.65);
   margin-bottom: 0.25rem;
 }
@@ -171,7 +171,7 @@
   font-size: var(--text-micro);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--color-warm-gray-accessible);
+  color: var(--text-stone-subtle);
 }
 
 .fallbackTitle {
@@ -182,7 +182,7 @@
 
 .fallbackHint {
   font-size: 0.75rem;
-  color: var(--color-warm-gray-accessible);
+  color: var(--text-stone-subtle);
   max-width: 26ch;
 }
 
@@ -205,7 +205,7 @@
   font-size: var(--text-micro);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.12em;
-  color: var(--color-warm-gray-accessible);
+  color: var(--text-stone-subtle);
 }
 
 .categoryPill {
@@ -218,13 +218,13 @@
 
 .categoryPillAi {
   background: rgba(157, 184, 211, 0.22);
-  color: var(--color-gallery-ink);
+  color: var(--accent-active-ink);
   border: 1px solid rgba(157, 184, 211, 0.45);
 }
 
 .categoryPillPhoto {
   background: rgba(216, 199, 166, 0.26);
-  color: var(--color-soft-charcoal);
+  color: var(--text-charcoal);
   border: 1px solid rgba(216, 199, 166, 0.55);
 }
 
@@ -240,26 +240,26 @@
   font-size: var(--text-artwork-title);
   font-weight: 500;
   line-height: 1.22;
-  color: var(--color-soft-charcoal);
+  color: var(--text-charcoal);
 }
 
 .artworkDate {
   font-size: var(--text-caption);
   font-variant-numeric: tabular-nums;
-  color: var(--color-warm-gray-accessible);
+  color: var(--text-stone-subtle);
   flex-shrink: 0;
 }
 
 .artworkSubtitle {
   font-size: var(--text-caption);
-  color: var(--color-warm-gray-accessible);
+  color: var(--text-warm-gray);
 }
 
 .captionMetaRow {
   margin-top: 0.15rem;
   padding-top: 0.35rem;
-  border-top: 1px solid var(--border-arch-line);
+  border-top: 1px solid var(--line-architectural);
   font-size: var(--text-micro);
   font-variant-numeric: tabular-nums;
-  color: var(--color-warm-gray-accessible);
+  color: var(--text-stone-subtle);
 }

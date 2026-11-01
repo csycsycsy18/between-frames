@@ -11,8 +11,8 @@ html {
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.6;
-  color: var(--color-soft-charcoal);
-  background-color: var(--color-cream-white);
+  color: var(--text-charcoal);
+  background-color: var(--bg-cream-canvas);
   color-scheme: light;
   scroll-behavior: smooth;
   font-synthesis: none;
@@ -24,8 +24,8 @@ html {
 body {
   margin: 0;
   min-height: 100svh;
-  background-color: var(--color-cream-white);
-  color: var(--color-soft-charcoal);
+  background-color: var(--bg-cream-canvas);
+  color: var(--text-charcoal);
   overflow-x: hidden;
 }
 
@@ -43,7 +43,7 @@ h4 {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 400;
-  color: var(--color-soft-charcoal);
+  color: var(--text-charcoal);
   letter-spacing: -0.015em;
 }
 
@@ -61,13 +61,13 @@ button {
   cursor: pointer;
 }
 
-/* Accessible keyboard focus ring in Mist/Silver Blue */
+/* High-contrast keyboard focus ring on light surfaces */
 :focus-visible {
-  outline: 2px solid var(--color-silver-blue);
+  outline: 2px solid var(--accent-active-ink);
   outline-offset: 3px;
 }
 
 ::selection {
-  background-color: var(--color-mist-blue);
-  color: var(--color-soft-charcoal);
+  background-color: var(--space-mist-blue);
+  color: var(--text-charcoal);
 }

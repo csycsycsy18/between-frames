@@ -305,7 +305,7 @@ export function DesignSystemShowcase({
           </div>
           <div className={styles.frameToolbar}>
             <p className={styles.zoneSummary}>
-              将鼠标悬停于画框之上，检验轻微抬升、<code>±3.8°</code> 3D 倾角、玻璃微折射与灰蓝环境阴影变化。
+              将鼠标悬停于画框之上，检验轻微抬升、<code>±3.6°</code> 3D 倾角、玻璃微折射与灰蓝环境阴影变化。
             </p>
             <button
               type="button"

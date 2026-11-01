@@ -1,11 +1,36 @@
 import { useCallback, useEffect, useState } from 'react';
 
+const MOTION_STORAGE_KEY = 'bf-motion';
+
+function readStoredMotionOverride(): 'full' | 'reduced' | null {
+  if (typeof window === 'undefined') {
+    return null;
+  }
+  try {
+    const raw = window.localStorage.getItem(MOTION_STORAGE_KEY);
+    if (raw === 'full' || raw === 'reduced') {
+      return raw;
+    }
+  } catch {
+    // Ignore storage access errors in restricted environments
+  }
+  return null;
+}
+
 export interface MotionPreferenceState {
-  /** Whether animations should be reduced (either via OS setting or manual user toggle) */
+  /**
+   * Effective motion reduction flag for interactive 3D tilt / parallax.
+   * Rule: When OS prefers-reduced-motion is 'reduce', interactive tilt remains
+   * disabled even if the user manually selects 'Active' ('full').
+   */
   isReducedMotion: boolean;
-  /** Whether the user has manually overridden the motion mode in the header */
+  /** Whether ambient background drift is currently paused/reduced */
+  isAmbientReduced: boolean;
+  /** Raw OS prefers-reduced-motion: reduce state */
+  osPrefersReduced: boolean;
+  /** User manual override persisted in localStorage ('bf-motion') */
   manualOverride: 'full' | 'reduced' | null;
-  /** Toggle between full gallery motion and reduced quiet mode */
+  /** Toggle between Active ('full') and Reduced ('reduced') motion mode */
   toggleReducedMotion: () => void;
 }
 
@@ -17,7 +42,9 @@ export function useReducedMotion(): MotionPreferenceState {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
 
-  const [manualOverride, setManualOverride] = useState<'full' | 'reduced' | null>(null);
+  const [manualOverride, setManualOverride] = useState<'full' | 'reduced' | null>(
+    () => readStoredMotionOverride()
+  );
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) {
@@ -32,26 +59,39 @@ export function useReducedMotion(): MotionPreferenceState {
     return () => mediaQuery.removeEventListener('change', handleChange);
   }, []);
 
-  const isReducedMotion =
+  // Manual 'full' unpauses ambient drift even when OS is 'reduce'
+  const isAmbientReduced =
     manualOverride !== null ? manualOverride === 'reduced' : osPrefersReduced;
+
+  // Interactive 3D frame tilt is ALWAYS disabled when OS is 'reduce'
+  const isReducedMotion = osPrefersReduced || isAmbientReduced;
 
   useEffect(() => {
     if (typeof document !== 'undefined') {
-      document.documentElement.dataset.motion = isReducedMotion
+      document.documentElement.dataset.motion = isAmbientReduced
         ? 'reduced'
         : 'full';
     }
-  }, [isReducedMotion]);
+  }, [isAmbientReduced]);
 
   const toggleReducedMotion = useCallback(() => {
     setManualOverride((prev) => {
-      const current = prev !== null ? prev === 'reduced' : osPrefersReduced;
-      return current ? 'full' : 'reduced';
+      const currentlyReduced =
+        prev !== null ? prev === 'reduced' : osPrefersReduced;
+      const nextValue: 'full' | 'reduced' = currentlyReduced ? 'full' : 'reduced';
+      try {
+        window.localStorage.setItem(MOTION_STORAGE_KEY, nextValue);
+      } catch {
+        // Ignore storage write errors
+      }
+      return nextValue;
     });
   }, [osPrefersReduced]);
 
   return {
     isReducedMotion,
+    isAmbientReduced,
+    osPrefersReduced,
     manualOverride,
     toggleReducedMotion,
   };

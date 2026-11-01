@@ -38,10 +38,10 @@
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--color-gallery-ink);
+  color: var(--accent-active-ink);
   padding: 0.24rem 0.68rem;
   border-radius: var(--radius-pill);
-  background: var(--color-mist-blue);
+  background: var(--space-mist-blue);
 }
 
 .eyebrowDivider {
@@ -52,7 +52,7 @@
 
 .eyebrowLabel {
   font-size: var(--text-caption);
-  color: var(--color-warm-gray-accessible);
+  color: var(--text-stone-subtle);
 }
 
 .heroDisplayTitle {
@@ -61,7 +61,7 @@
   font-weight: 300;
   line-height: 1.02;
   letter-spacing: -0.02em;
-  color: var(--color-soft-charcoal);
+  color: var(--text-charcoal);
 }
 
 .heroSubtitle {
@@ -69,13 +69,13 @@
   font-size: clamp(1.35rem, 2.2vw, 1.85rem);
   font-style: italic;
   font-weight: 400;
-  color: var(--color-warm-gray-accessible);
+  color: var(--text-warm-gray);
 }
 
 .heroDescription {
   font-size: var(--text-lead);
   line-height: 1.72;
-  color: var(--color-soft-charcoal);
+  color: var(--text-charcoal);
   max-width: 56ch;
 }
 
@@ -101,13 +101,13 @@
   font-size: var(--text-micro);
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  color: var(--color-warm-gray-accessible);
+  color: var(--text-stone-subtle);
 }
 
 .manifestoVal {
   font-size: var(--text-caption);
   font-weight: 500;
-  color: var(--color-soft-charcoal);
+  color: var(--text-charcoal);
 }
 
 .overviewHeroFrame {
@@ -124,7 +124,7 @@
   flex-direction: column;
   gap: 2rem;
   padding-top: 2.5rem;
-  border-top: 1px solid var(--border-arch-line);
+  border-top: 1px solid var(--line-architectural);
 }
 
 .zoneHeader {
@@ -141,7 +141,7 @@
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--color-warm-gray-accessible);
+  color: var(--text-stone-subtle);
   margin-bottom: 0.35rem;
 }
 
@@ -154,7 +154,7 @@
 
 .zoneSummary {
   font-size: var(--text-body);
-  color: var(--color-warm-gray-accessible);
+  color: var(--text-warm-gray);
   max-width: 56ch;
 }
 
@@ -183,12 +183,12 @@
 .controlLabel {
   font-weight: 600;
   font-size: 0.95rem;
-  color: var(--color-soft-charcoal);
+  color: var(--text-charcoal);
 }
 
 .controlDesc {
   font-size: var(--text-caption);
-  color: var(--color-warm-gray-accessible);
+  color: var(--text-stone-subtle);
 }
 
 .controlToggleBtn {
@@ -196,24 +196,24 @@
   padding: 0.45rem 0.95rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-mist-subtle);
-  background: var(--color-pearl-white);
-  color: var(--color-soft-charcoal);
+  background: var(--bg-pearl-surface);
+  color: var(--text-charcoal);
   font-size: var(--text-caption);
   font-weight: 500;
   transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .controlToggleBtn:hover {
-  border-color: var(--color-silver-blue);
-  background: var(--color-pale-sky);
+  border-color: var(--accent-silver-blue);
+  background: var(--space-pale-sky);
 }
 
 .segmentedGroup {
   display: inline-flex;
   padding: 0.2rem;
   border-radius: var(--radius-pill);
-  background: var(--color-warm-ivory);
-  border: 1px solid var(--border-arch-line);
+  background: var(--bg-warm-ivory);
+  border: 1px solid var(--line-architectural);
   align-self: flex-start;
 }
 
@@ -224,12 +224,12 @@
   background: transparent;
   font-size: var(--text-caption);
   text-transform: capitalize;
-  color: var(--color-warm-gray-accessible);
+  color: var(--text-stone-subtle);
 }
 
 .segmentBtnActive {
-  background: var(--color-pearl-white);
-  color: var(--color-soft-charcoal);
+  background: var(--bg-pearl-surface);
+  color: var(--text-charcoal);
   font-weight: 500;
   box-shadow: 0 2px 6px rgba(47, 52, 64, 0.08);
 }
@@ -246,7 +246,7 @@
 .swatchCard {
   border-radius: var(--radius-panel);
   overflow: hidden;
-  background: var(--color-pearl-white);
+  background: var(--bg-pearl-surface);
   border: 1px solid var(--border-pearl-spec);
   box-shadow: var(--shadow-glass-pill);
   display: flex;
@@ -259,21 +259,21 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  border-bottom: 1px solid var(--border-arch-line);
+  border-bottom: 1px solid var(--line-architectural);
 }
 
 .swatchHexOnLight {
   font-size: var(--text-caption);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--color-soft-charcoal);
+  color: var(--text-charcoal);
 }
 
 .swatchHexOnDark {
   font-size: var(--text-caption);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--color-pearl-white);
+  color: var(--bg-pearl-surface);
 }
 
 .swatchCatOnLight,
@@ -285,11 +285,11 @@
 }
 
 .swatchCatOnLight {
-  color: var(--color-soft-charcoal);
+  color: var(--text-charcoal);
 }
 
 .swatchCatOnDark {
-  color: var(--color-pearl-white);
+  color: var(--bg-pearl-surface);
 }
 
 .swatchMeta {
@@ -301,18 +301,18 @@
 
 .swatchName {
   font-size: 0.95rem;
-  color: var(--color-soft-charcoal);
+  color: var(--text-charcoal);
 }
 
 .swatchToken {
   font-size: 0.74rem;
-  color: var(--color-warm-gray-accessible);
+  color: var(--text-stone-subtle);
 }
 
 .swatchRole {
   margin-top: 0.2rem;
   font-size: var(--text-caption);
-  color: var(--color-warm-gray-accessible);
+  color: var(--text-stone-subtle);
 }
 
 /* ==========================================================================
@@ -335,7 +335,7 @@
   align-items: baseline;
   gap: 1.5rem;
   padding-bottom: 1.5rem;
-  border-bottom: 1px solid var(--border-arch-line);
+  border-bottom: 1px solid var(--line-architectural);
 }
 
 .typeRow:last-child {
@@ -349,12 +349,12 @@
   gap: 0.25rem;
   font-size: var(--text-caption);
   font-weight: 500;
-  color: var(--color-warm-gray-accessible);
+  color: var(--text-stone-subtle);
 }
 
 .typeSpecMeta code {
   font-size: var(--text-micro);
-  color: var(--color-warm-gray-accessible);
+  color: var(--text-stone-subtle);
 }
 
 .typePreviewWordmark {
@@ -387,7 +387,7 @@
 .typeLeadSample {
   font-size: var(--text-lead);
   font-weight: 300;
-  color: var(--color-warm-gray-accessible);
+  color: var(--text-warm-gray);
 }
 
 .typeParagraphSample {
@@ -401,7 +401,7 @@
   gap: 1.5rem;
   font-size: var(--text-caption);
   font-variant-numeric: tabular-nums;
-  color: var(--color-warm-gray-accessible);
+  color: var(--text-stone-subtle);
 }
 
 /* ==========================================================================
@@ -418,23 +418,23 @@
   padding: 0.45rem 0.95rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-mist-subtle);
-  background: var(--color-pearl-white);
-  color: var(--color-soft-charcoal);
+  background: var(--bg-pearl-surface);
+  color: var(--text-charcoal);
   font-size: var(--text-caption);
   font-weight: 500;
   box-shadow: var(--shadow-glass-pill);
 }
 
 .fallbackTestBtnActive {
-  background: var(--color-mist-blue);
-  border-color: var(--color-silver-blue);
+  background: var(--space-mist-blue);
+  border-color: var(--accent-silver-blue);
 }
 
 .selectionToast {
   padding: 0.85rem 1.15rem;
   border-radius: var(--radius-panel);
-  background: var(--color-pale-sky);
-  border: 1px solid var(--color-silver-blue);
+  background: var(--space-pale-sky);
+  border: 1px solid var(--accent-silver-blue);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -446,7 +446,7 @@
   padding: 0.25rem 0.65rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-mist-subtle);
-  background: var(--color-pearl-white);
+  background: var(--bg-pearl-surface);
   font-size: var(--text-micro);
 }
 
@@ -481,7 +481,7 @@
   align-items: center;
   justify-content: space-between;
   font-size: var(--text-micro);
-  color: var(--color-warm-gray-accessible);
+  color: var(--text-stone-subtle);
   padding: 0 0.2rem;
 }
 

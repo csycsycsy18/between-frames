@@ -46,9 +46,21 @@ export function AmbientArchitecture({
               y2="960"
               gradientUnits="userSpaceOnUse"
             >
-              <stop offset="0%" stopColor="#2F3440" stopOpacity="0.14" />
-              <stop offset="55%" stopColor="#9DB8D3" stopOpacity="0.22" />
-              <stop offset="100%" stopColor="#2F3440" stopOpacity="0.04" />
+              <stop
+                offset="0%"
+                style={{ stopColor: 'var(--text-charcoal)' }}
+                stopOpacity="0.14"
+              />
+              <stop
+                offset="55%"
+                style={{ stopColor: 'var(--accent-silver-blue)' }}
+                stopOpacity="0.22"
+              />
+              <stop
+                offset="100%"
+                style={{ stopColor: 'var(--text-charcoal)' }}
+                stopOpacity="0.04"
+              />
             </linearGradient>
             <linearGradient
               id="pearlArchFill"
@@ -58,9 +70,21 @@ export function AmbientArchitecture({
               y2="920"
               gradientUnits="userSpaceOnUse"
             >
-              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.52" />
-              <stop offset="60%" stopColor="#EAF2F8" stopOpacity="0.24" />
-              <stop offset="100%" stopColor="#F7F3EC" stopOpacity="0" />
+              <stop
+                offset="0%"
+                style={{ stopColor: 'var(--bg-pearl-surface)' }}
+                stopOpacity="0.52"
+              />
+              <stop
+                offset="60%"
+                style={{ stopColor: 'var(--space-pale-sky)' }}
+                stopOpacity="0.24"
+              />
+              <stop
+                offset="100%"
+                style={{ stopColor: 'var(--bg-cream-canvas)' }}
+                stopOpacity="0"
+              />
             </linearGradient>
           </defs>
 
@@ -90,7 +114,7 @@ export function AmbientArchitecture({
             cx="800"
             cy="210"
             r="44"
-            stroke="#D8C7A6"
+            style={{ stroke: 'var(--accent-pale-gold)' }}
             strokeOpacity="0.45"
             strokeWidth="1"
           />
@@ -101,7 +125,7 @@ export function AmbientArchitecture({
             y1="780"
             x2="1520"
             y2="780"
-            stroke="#2F3440"
+            style={{ stroke: 'var(--text-charcoal)' }}
             strokeOpacity="0.06"
             strokeWidth="1"
           />
@@ -110,7 +134,7 @@ export function AmbientArchitecture({
             y1="40"
             x2="800"
             y2="980"
-            stroke="#2F3440"
+            style={{ stroke: 'var(--text-charcoal)' }}
             strokeOpacity="0.05"
             strokeDasharray="4 10"
           />

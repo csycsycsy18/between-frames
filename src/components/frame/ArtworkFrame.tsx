@@ -27,6 +27,7 @@ export function ArtworkFrame({
   onSelect,
 }: ArtworkFrameProps) {
   const rootRef = useRef<HTMLElement>(null);
+  const perspectiveStageRef = useRef<HTMLDivElement>(null);
   const frameBodyRef = useRef<HTMLDivElement>(null);
   const imageWrapRef = useRef<HTMLDivElement>(null);
   const glazeRef = useRef<HTMLDivElement>(null);
@@ -44,16 +45,17 @@ export function ArtworkFrame({
   const showFallbackPlate = simulateImageError || imgFailed;
 
   useGSAP(
-    (_context, contextSafe) => {
+    () => {
+      const stageEl = perspectiveStageRef.current;
       const frameEl = frameBodyRef.current;
       const imageEl = imageWrapRef.current;
       const glazeEl = glazeRef.current;
 
-      if (!frameEl || !imageEl) {
+      if (!stageEl || !frameEl || !imageEl) {
         return undefined;
       }
 
-      if (isReducedMotion) {
+      const resetTransforms = () => {
         gsap.set(frameEl, {
           rotationX: 0,
           rotationY: 0,
@@ -66,101 +68,149 @@ export function ArtworkFrame({
           y: 0,
           clearProps: 'transform',
         });
-        return undefined;
-      }
-
-      // Reusable quickTo setters for 60fps pointer tracking
-      const rotYTo = gsap.quickTo(frameEl, 'rotationY', {
-        duration: 0.45,
-        ease: 'power2.out',
-      });
-      const rotXTo = gsap.quickTo(frameEl, 'rotationX', {
-        duration: 0.45,
-        ease: 'power2.out',
-      });
-      const frameYTo = gsap.quickTo(frameEl, 'y', {
-        duration: 0.45,
-        ease: 'power2.out',
-      });
-      const imgXTo = gsap.quickTo(imageEl, 'x', {
-        duration: 0.55,
-        ease: 'power2.out',
-      });
-      const imgYTo = gsap.quickTo(imageEl, 'y', {
-        duration: 0.55,
-        ease: 'power2.out',
-      });
-
-      if (!contextSafe) {
-        return undefined;
-      }
-
-      const onPointerMove = contextSafe((event: PointerEvent) => {
-        if (event.pointerType === 'touch') {
-          return;
-        }
-        const rect = frameEl.getBoundingClientRect();
-        const relX = (event.clientX - rect.left) / rect.width - 0.5;
-        const relY = (event.clientY - rect.top) / rect.height - 0.5;
-
-        // Subtle, controlled 3D tilt (clamped within ±3.6 deg to avoid dizziness)
-        rotYTo(relX * 7.2);
-        rotXTo(-relY * 7.2);
-        frameYTo(-6);
-
-        imgXTo(-relX * 6);
-        imgYTo(-relY * 6);
-        gsap.to(imageEl, {
-          scale: 1.032,
-          duration: 0.5,
-          ease: 'power2.out',
-          overwrite: 'auto',
-        });
-
         if (glazeEl) {
-          gsap.to(glazeEl, {
-            xPercent: relX * 18,
-            yPercent: relY * 18,
-            opacity: 0.92,
-            duration: 0.45,
-            ease: 'power2.out',
-            overwrite: 'auto',
-          });
-        }
-      });
-
-      const onPointerLeave = contextSafe(() => {
-        rotYTo(0);
-        rotXTo(0);
-        frameYTo(0);
-        imgXTo(0);
-        imgYTo(0);
-
-        gsap.to(imageEl, {
-          scale: 1,
-          duration: 0.6,
-          ease: 'power3.out',
-          overwrite: 'auto',
-        });
-
-        if (glazeEl) {
-          gsap.to(glazeEl, {
+          gsap.set(glazeEl, {
             xPercent: 0,
             yPercent: 0,
             opacity: 0.45,
-            duration: 0.6,
-            ease: 'power3.out',
-            overwrite: 'auto',
           });
         }
-      });
+      };
 
-      frameEl.addEventListener('pointermove', onPointerMove);
-      frameEl.addEventListener('pointerleave', onPointerLeave);
+      if (isReducedMotion) {
+        resetTransforms();
+        return undefined;
+      }
+
+      const mm = gsap.matchMedia();
+
+      mm.add(
+        '(min-width: 1024px) and (prefers-reduced-motion: no-preference)',
+        () => {
+          if (isReducedMotion) {
+            resetTransforms();
+            return undefined;
+          }
+
+          let cachedStageRect: DOMRect | null = null;
+
+          // Reusable quickTo setters for 60fps pointer tracking
+          const rotYTo = gsap.quickTo(frameEl, 'rotationY', {
+            duration: 0.45,
+            ease: 'power2.out',
+          });
+          const rotXTo = gsap.quickTo(frameEl, 'rotationX', {
+            duration: 0.45,
+            ease: 'power2.out',
+          });
+          const frameYTo = gsap.quickTo(frameEl, 'y', {
+            duration: 0.45,
+            ease: 'power2.out',
+          });
+          const imgXTo = gsap.quickTo(imageEl, 'x', {
+            duration: 0.55,
+            ease: 'power2.out',
+          });
+          const imgYTo = gsap.quickTo(imageEl, 'y', {
+            duration: 0.55,
+            ease: 'power2.out',
+          });
+          const imgScaleTo = gsap.quickTo(imageEl, 'scale', {
+            duration: 0.5,
+            ease: 'power2.out',
+          });
+
+          const glazeXPercentTo = glazeEl
+            ? gsap.quickTo(glazeEl, 'xPercent', {
+                duration: 0.45,
+                ease: 'power2.out',
+              })
+            : null;
+          const glazeYPercentTo = glazeEl
+            ? gsap.quickTo(glazeEl, 'yPercent', {
+                duration: 0.45,
+                ease: 'power2.out',
+              })
+            : null;
+          const glazeOpacityTo = glazeEl
+            ? gsap.quickTo(glazeEl, 'opacity', {
+                duration: 0.45,
+                ease: 'power2.out',
+              })
+            : null;
+
+          const onPointerEnter = (event: PointerEvent) => {
+            if (event.pointerType === 'touch') {
+              return;
+            }
+            // Cache stationary perspectiveStage dimensions on enter
+            cachedStageRect = stageEl.getBoundingClientRect();
+          };
+
+          const onPointerMove = (event: PointerEvent) => {
+            if (event.pointerType === 'touch') {
+              return;
+            }
+            const rect =
+              cachedStageRect ??
+              (cachedStageRect = stageEl.getBoundingClientRect());
+            if (rect.width === 0 || rect.height === 0) {
+              return;
+            }
+
+            const relX = gsap.utils.clamp(
+              -0.5,
+              0.5,
+              (event.clientX - rect.left) / rect.width - 0.5
+            );
+            const relY = gsap.utils.clamp(
+              -0.5,
+              0.5,
+              (event.clientY - rect.top) / rect.height - 0.5
+            );
+
+            // Subtle, controlled 3D tilt (clamped within ±3.6 deg to avoid dizziness)
+            rotYTo(relX * 7.2);
+            rotXTo(-relY * 7.2);
+            frameYTo(-6);
+
+            imgXTo(-relX * 6);
+            imgYTo(-relY * 6);
+            imgScaleTo(1.032);
+
+            glazeXPercentTo?.(relX * 18);
+            glazeYPercentTo?.(relY * 18);
+            glazeOpacityTo?.(0.92);
+          };
+
+          const onPointerLeave = () => {
+            cachedStageRect = null;
+            rotYTo(0);
+            rotXTo(0);
+            frameYTo(0);
+            imgXTo(0);
+            imgYTo(0);
+            imgScaleTo(1);
+
+            glazeXPercentTo?.(0);
+            glazeYPercentTo?.(0);
+            glazeOpacityTo?.(0.45);
+          };
+
+          frameEl.addEventListener('pointerenter', onPointerEnter);
+          frameEl.addEventListener('pointermove', onPointerMove);
+          frameEl.addEventListener('pointerleave', onPointerLeave);
+
+          return () => {
+            frameEl.removeEventListener('pointerenter', onPointerEnter);
+            frameEl.removeEventListener('pointermove', onPointerMove);
+            frameEl.removeEventListener('pointerleave', onPointerLeave);
+          };
+        }
+      );
 
       return () => {
-        frameEl.removeEventListener('pointermove', onPointerMove);
-        frameEl.removeEventListener('pointerleave', onPointerLeave);
+        mm.revert();
       };
     },
     { scope: rootRef, dependencies: [isReducedMotion] }
@@ -181,7 +231,7 @@ export function ArtworkFrame({
         } as React.CSSProperties
       }
     >
-      <div className={styles.perspectiveStage}>
+      <div ref={perspectiveStageRef} className={styles.perspectiveStage}>
         <div
           ref={frameBodyRef}
           role={onSelect ? 'button' : undefined}
@@ -212,7 +262,10 @@ export function ArtworkFrame({
                     height={artwork.image.height}
                     decoding="async"
                     {...(priority
-                      ? { fetchPriority: 'high' as const }
+                      ? {
+                          loading: 'eager' as const,
+                          fetchPriority: 'high' as const,
+                        }
                       : { loading: 'lazy' as const })}
                     className={`${styles.artworkImage} ${
                       imgLoaded ? styles.artworkImageLoaded : ''
@@ -234,7 +287,7 @@ export function ArtworkFrame({
                       {artwork.title}
                     </strong>
                     <span className={styles.fallbackHint}>
-                      Image resource offline or awaiting file in public/artworks/
+                      Archive Plate Preparing
                     </span>
                   </div>
                 )}

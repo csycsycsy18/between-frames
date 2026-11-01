@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1200" fill="none">
+  <defs>
+    <linearGradient id="cloisterBg" x1="400" y1="0" x2="400" y2="1200" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8F9FB"/>
+      <stop offset="54%" stop-color="#DCE7F2"/>
+      <stop offset="100%" stop-color="#F3EEE6"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1200" fill="url(#cloisterBg)"/>
+  <path d="M120 1100V430C120 275.36 245.36 150 400 150C554.64 150 680 275.36 680 430V1100" fill="#F7F3EC" fill-opacity="0.72" stroke="#FFFFFF" stroke-width="2.5"/>
+  <path d="M210 1100V460C210 355.066 295.066 270 400 270C504.934 270 590 355.066 590 460V1100" fill="#EAF2F8" fill-opacity="0.68" stroke="#9DB8D3" stroke-width="1.5"/>
+  <circle cx="400" cy="460" r="78" fill="#FFFFFF" stroke="#D8C7A6" stroke-width="2"/>
+  <path d="M260 760L400 620L540 760" stroke="#2F3440" stroke-opacity="0.24" stroke-width="1.5" fill="none"/>
+  <line x1="400" y1="150" x2="400" y2="1040" stroke="#2F3440" stroke-opacity="0.14" stroke-dasharray="5 9"/>
+  <text x="64" y="1144" fill="#5B6270" font-family="sans-serif" font-size="15" letter-spacing="4">PLACEHOLDER ARCHIVE PLATE · AI-05 (2:3)</text>
+</svg>
