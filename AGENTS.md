@@ -1,0 +1,158 @@
+# Between Frames — Project Agent Rules & Collaboration Protocol
+
+This file defines the long-term architectural constraints, visual design standards, engineering rules, and multi-agent collaboration protocol for **Between Frames** (`/home/csy/projects/personal_website`).
+
+---
+
+## 1. Multi-Agent Collaboration & Knowledge Handoff Protocol
+
+**Between Frames** is developed and audited through a structured two-agent workflow:
+- **Developer Agent (Gemini)**: Implements features strictly batch-by-batch (`Batch A` → `Batch F`), executes automated verification, commits atomic Git changes, and maintains shared project documentation.
+- **Reviewer Agent (Claude Opus / `between-frames-reviewer`)**: Independently audits visual design, React/TypeScript architecture, GSAP interactions, accessibility, performance, and delivery evidence in read-only mode after each batch.
+
+### 1.1 Shared Single Source of Truth (SSOT) Files
+Both agents must coordinate through workspace files rather than relying on conversational memory:
+1. **[`AGENTS.md`](file:///home/csy/projects/personal_website/AGENTS.md)**: Long-term design system standards, technical constraints, safety redlines, and stage gate rules.
+2. **[`implementation_plan.md`](file:///home/csy/projects/personal_website/implementation_plan.md)**: Official 6-stage (`Batch A` – `Batch F`) development plan, architecture specifications, and acceptance criteria.
+3. **[`docs/progress.md`](file:///home/csy/projects/personal_website/docs/progress.md)**: Live project progress tracker containing the current active stage, stage gate status, completed tasks, latest stage delivery report, open issues, recent Git commits, and next steps.
+
+### 1.2 Reviewer Agent Pre-Review Protocol (Claude Opus)
+Before conducting any review, the Reviewer Agent MUST:
+1. Read [`AGENTS.md`](file:///home/csy/projects/personal_website/AGENTS.md), [`docs/progress.md`](file:///home/csy/projects/personal_website/docs/progress.md), and [`implementation_plan.md`](file:///home/csy/projects/personal_website/implementation_plan.md) first, without relying on Gemini's chat context.
+2. Inspect actual source files under `src/`, `public/`, `index.html`, `package.json`, and recent Git commits/diffs.
+3. Distinguish verified facts from assumptions or subjective aesthetic preferences.
+4. Operate strictly read-only (never modify source files, dependencies, Git history, or remote server state).
+5. Never automatically approve or initiate the next development stage.
+
+### 1.3 Developer Agent Stage Delivery Requirements (Gemini)
+At the completion of every delivery batch (`Batch A` through `Batch F`) or any review repair pass, the Developer Agent MUST:
+1. Run all mandatory verification checks (`npx tsc -b`, `npm run lint`, `npm run build`, `npm audit --omit=dev`) and confirm zero errors.
+2. Create an atomic Git commit with a clear rollback boundary.
+3. **Update [`docs/progress.md`](file:///home/csy/projects/personal_website/docs/progress.md)** with the current stage status, completed tasks, verification outputs, latest Git commit SHA, open issues, next steps, and the full Stage Delivery Report.
+4. Present the Stage Delivery Report to the user and **halt immediately**. Never advance to the next batch without explicit user approval.
+
+---
+
+## 2. Rule Precedence & Conflict Resolution
+
+1. **Project Rules Override Generic Skill Templates**:
+   - The workspace `.agents/skills/` directory contains third-party/reference skills (`gsap-*`, `frontend-design`, `creative-webgl-shaders`, `spatial-camera-gallery`, `smooth-scroll-horizontal`, `seamless-shared-transitions`).
+   - Whenever code snippets in `.agents/skills/` show dark-mode backgrounds (`bg-neutral-950`), Tailwind utility classes, `framer-motion`, or `lenis` boilerplate that conflict with this document or `implementation_plan.md`, **`AGENTS.md` and `implementation_plan.md` strictly prevail**.
+2. **Documentation Hygiene**:
+   - Never write temporary debugging logs, unverified assumptions, or redundant chat transcripts into `AGENTS.md`.
+   - Stage-specific status, known limitations, and commit logs belong exclusively in [`docs/progress.md`](file:///home/csy/projects/personal_website/docs/progress.md).
+
+---
+
+## 3. Visual Design System & Aesthetic Standards
+
+### 3.1 Core Aesthetic Direction
+- **Identity**: *Warm Cream Art Museum + Mist Blue Glass Atrium + Tactile Pearl White Frames*.
+- **Inspirations**:
+  - **Tomasz Szmajda**: Spatial depth, architectural framing, and progressive scroll narrative (`Entrance` → `Atrium` → `AI Art` / `Photography` → `About`).
+  - **Justine Soulié**: Tactile, artwork-centered micro-interactions (subtle 3D frame tilt, morning glaze refraction, ambient color bleed).
+- **Strict Anti-Patterns**:
+  - No dark-mode/black gallery backgrounds or neon cyberpunk palettes.
+  - No generic SaaS card grids, uniform heavy drop shadows, or default Vite purple (`#aa3bff`) / terracotta (`#D97757`) accents.
+  - No scattered hardcoded hex colors in component styles; all colors, shadows, radii, and spacing scales must reference CSS custom properties defined in [`src/styles/tokens.css`](file:///home/csy/projects/personal_website/src/styles/tokens.css).
+
+### 3.2 Canonical Color Tokens (`src/styles/tokens.css`)
+- **Canvas & Surfaces**:
+  - `--bg-cream-canvas: #F7F3EC` (Primary museum ground)
+  - `--bg-warm-ivory: #F3EEE6` (Secondary architectural depth layer)
+  - `--bg-pearl-surface: #F8F9FB` (Frame matboard & highlight surface)
+- **Atmospheric Mist & Glass**:
+  - `--space-mist-blue: #DCE7F2` (Morning skylight mist)
+  - `--space-pale-sky: #EAF2F8` (Vault highlight & glass refraction)
+  - `--space-soft-fog: #C9D7E6` (Far architectural contour)
+- **Typography & Architectural Lines**:
+  - `--text-charcoal: #2F3440` (Primary headings & body, WCAG AAA contrast)
+  - `--text-warm-gray: #5E6573` (Subtitles & curatorial notes, WCAG AA contrast)
+  - `--text-stone-muted: #6B7280` / `--text-stone-subtle: #5B6270` (Tombstone metadata & indices)
+  - `--line-architectural: rgba(47, 52, 64, 0.09)` (1px structural hairline rules)
+- **Restrained Wing Accents**:
+  - `--accent-silver-blue: #9DB8D3` (`AI Art · NovelAI` wing accent & focus ring)
+  - `--accent-pale-gold: #D8C7A6` (`Photography` wing accent & matboard trim)
+  - `--accent-active-ink: #3B495E` (Primary interactive ink)
+
+### 3.3 Typography System
+- **Display Serif (`--font-display`)**: `'Cormorant Garamond'`, Georgia, serif — used for hero titles, exhibition headers, and artwork titles.
+- **Sans-serif (`--font-sans`)**: `'Plus Jakarta Sans'`, `'Noto Sans SC'`, `'PingFang SC'`, sans-serif — used for curatorial body text, navigation, and tombstone labels.
+- **Numeric Discipline**: Use `font-variant-numeric: tabular-nums` on `--font-sans` for catalog numbers, dates, and aspect ratios rather than raw code monospace fonts.
+
+### 3.4 Tactile Artwork Frame (`ArtworkFrame`)
+Every artwork frame must maintain the three-layer physical structure:
+1. **Outer Pearl Bevel**: Directional light gradient with top/left specular highlight and bottom/right mist-blue rim + multi-layer mist shadow.
+2. **Inner Ivory Matboard (Passepartout)**: Adaptive mat thickness (`compact` for AI Art, `generous` for Photography, `hero` for Entrance focal work) with subtle inset bevel shadow.
+3. **Canvas Viewport & Morning Glaze**: Exact `aspect-ratio` reservation, directional glaze overlay that shifts subtly on pointer hover, and archival SVG plate fallback on image load error.
+
+---
+
+## 4. Technical Stack & Engineering Constraints
+
+### 4.1 Runtime & Build Baseline
+- **Stack**: React `19.3.x` + TypeScript `5.9.x` + Vite `8.3.x`.
+- **WSL2 Node Path**: Node `v24.22.2` and npm `11.19.1` are installed via NVM at `/home/csy/.nvm/versions/node/v24.22.2/bin`. Non-interactive shells must prepend this directory to `PATH`.
+
+### 4.2 TypeScript Strictness (`tsconfig.app.json`)
+- `strict: true`, `noUnusedLocals: true`, `noUnusedParameters: true`, `verbatimModuleSyntax: true`, and `erasableSyntaxOnly: true` are enforced.
+- **Forbidden Syntax**: Never use TypeScript `enum` or namespaces. Use `as const` objects with derived union types.
+- **Type Imports**: Always use explicit `import type { ... }` for type-only imports.
+
+### 4.3 CSS Architecture
+- Use native **CSS Modules (`*.module.css`)** + global design tokens ([`src/styles/tokens.css`](file:///home/csy/projects/personal_website/src/styles/tokens.css)) and animation rules ([`src/styles/animations.css`](file:///home/csy/projects/personal_website/src/styles/animations.css)).
+- Do not install Tailwind CSS, styled-components, or Emotion.
+
+### 4.4 Animation & Interaction Rules (v1.0 MVP)
+- **Single Animation Engine**: Use **GSAP** (`gsap` + `@gsap/react` + `ScrollTrigger` + `Flip` + `ScrollToPlugin`) registered once in [`src/main.tsx`](file:///home/csy/projects/personal_website/src/main.tsx). Do not install or mix `framer-motion`.
+- **Lifecycle Safety**: Wrap component animations in `useGSAP(() => { ... }, { scope })` so all Tweens, Timelines, and ScrollTriggers are automatically reverted on unmount.
+- **Pointer Performance**: Use `gsap.quickTo()` for pointer parallax and frame tilt; never update React state on `pointermove`.
+- **Motion Restraint**:
+  - Keep all typography layers stationary (`0px` displacement) during mouse parallax.
+  - Clamp `ArtworkFrame` 3D tilt within `±4deg` (`±3.6deg` standard).
+  - Use `gsap.matchMedia()` to isolate desktop-only interactions (`min-width: 1024px` and `prefers-reduced-motion: no-preference`).
+- **Phase Boundary**: Heavy 3D engines (`three`, `@react-three/fiber`, `@react-three/drei`, custom GLSL shaders) are strictly out of scope for v1.0 (Batches A–F) and reserved for Phase 2 (v2.0).
+
+### 4.5 Image Loading, Performance & Accessibility
+- **Zero CLS (`0.00`)**: Every `ArtworkFrame` viewport must bind inline `aspect-ratio: ${width} / ${height}` from metadata before image decode.
+- **Fetch Priority Discipline**:
+  - Hero LCP image (`priority={true}`): Set `loading="eager"` and `fetchPriority="high"`. Never combine `fetchPriority="high"` with `loading="lazy"`.
+  - Standard below-the-fold images: Set `loading="lazy"` and `decoding="async"`, and omit `fetchPriority`.
+- **Placeholder Transparency**: All placeholder artworks in `src/data/artworks.ts` must explicitly set `isPlaceholder: true` and reside under `public/artworks/placeholders/`.
+- **Reduced Motion & Keyboard A11y**:
+  - Respect both OS `prefers-reduced-motion: reduce` and the user-controlled `html[data-motion="reduced"]` attribute via [`useReducedMotion.ts`](file:///home/csy/projects/personal_website/src/hooks/useReducedMotion.ts).
+  - Ensure visible `:focus-visible` outlines (`--accent-silver-blue`), semantic landmarks, keyboard operation (`Tab`, `Enter`, `Space`, `Esc`, `←`/`→`), and focus restoration when closing `ArtworkViewer`.
+
+---
+
+## 5. Six-Stage Development Plan & Stage Gates (Batch A – Batch F)
+
+The v1.0 roadmap is fixed into six sequential batches defined in [`implementation_plan.md`](file:///home/csy/projects/personal_website/implementation_plan.md):
+
+| Batch | Stage Scope | Gate Type | Key Deliverables |
+| :--- | :--- | :--- | :--- |
+| **Batch A** | Stage 1.0 + 1.1: Engineering Baseline & Visual Design System | Visual & Architecture Gate | Git baseline, GSAP setup, `tokens.css`, `gallery.ts`, `artworks.ts`, SVG placeholders, `AmbientArchitecture`, `GalleryHeader`, `ArtworkFrame`, `DesignSystemShowcase` |
+| **Batch B** | Stage 1.2: Immersive Entrance & Atrium Hall | Mandatory Visual Gate 1 | `usePointerParallax`, `EntranceHero` (morning reveal + skip on scroll/click), `AtriumHall` (CSS 3D spatial scrub + wing portals) |
+| **Batch C** | Stage 1.3: AI Art & Photography Dual Exhibition Wings | Mandatory Visual Gate 2 | `AiArtWing` (12-col asymmetric salon grid), `PhotographyWing` (desktop `ScrollTrigger` horizontal corridor + mobile vertical flow) |
+| **Batch D** | Stage 1.4: FLIP Artwork Viewer & Curator About Space | Functional Closure Gate | `useArtworkNavigation`, `ArtworkViewer` (GSAP `Flip` shared transition + keyboard/touch controls), `AboutSpace`, `GalleryFooter` |
+| **Batch E** | Stage 1.5: Performance, Responsive & Accessibility Polish | Release Candidate Gate | Multi-viewport tuning, focus trap & reduced-motion audit, bundle/FPS/LCP/CLS verification, updated `README.md` |
+| **Batch F** | Stage 1.6: Azure Nginx Static Deployment | Production Safety Gate | `scripts/deploy-azure.sh`, `scripts/nginx-between-frames.conf`, port 80 atomic symlink release, strict TCP 443 (`sing-box`) isolation |
+
+### Mandatory Automated Verification Commands (Per Batch)
+```bash
+export PATH="/home/csy/.nvm/versions/node/v24.22.2/bin:$PATH"
+npx tsc -b
+npm run lint
+npm run build
+npm audit --omit=dev
+```
+
+---
+
+## 6. Deployment & Server Safety Redlines (Azure Ubuntu 24.04)
+
+1. **Never Build on Azure**: The target Azure VM has only ~836 MiB physical RAM. All dependency installation, TypeScript compilation, and Vite bundling must execute locally in WSL2. Only compiled static files from `dist/` may be uploaded.
+2. **Absolute Isolation of `sing-box` on TCP 443**:
+   - Never read/modify `/etc/sing-box/` configurations or stop/restart the `sing-box` service.
+   - Nginx configuration for Between Frames must listen **exclusively on port 80** (`listen 80; listen [::]:80;`) and must never bind port `443`.
+3. **Atomic Symlink Releases**: Deploy static builds to `/var/www/between-frames/releases/<timestamp>` and switch `/var/www/between-frames/current` via `ln -sfn` to guarantee 10-second zero-downtime rollback.
