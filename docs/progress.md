@@ -9,8 +9,8 @@
 | 维度 | 当前状态 |
 | :--- | :--- |
 | **当前所处批次** | **交付 C（Batch C：AI 插画与个人摄影双展区画廊 / Stage 1.3 · 强制视觉关卡 2）** |
-| **开发状态** | **已完成交付 C 全部功能编码与自动化验证（Commit: `3565d7c`），等待独立审查与用户手动验收** |
-| **审查状态 (`between-frames-reviewer`)** | **待独立审查（Ready for Batch C Audit）** |
+| **开发状态** | **已完成交付 C 功能编码（`3565d7c`）与独立审查 4 项定点修复（`0271745`），等待复查与用户验收** |
+| **审查状态 (`between-frames-reviewer`)** | **已完成首轮独立审查并落实全部修复项（`P1-1`, `P1-2`, `P2-1`, `P2-2`），待复核确认** |
 | **用户验收状态** | **交付 A 已验收通过（`3b0bc30`，Tag: `batch-a-approved`）；交付 B 已验收通过（`c579364`，Tag: `batch-b-approved`）；交付 C 待用户亲自验收** |
 | **GitHub 私有仓库备份状态** | **已连接 `origin` (`https://github.com/csycsycsy18/between-frames`)；`batch-a-approved` 与 `batch-b-approved` 已同步；`batch-c-approved` 待用户验收批准后创建并推送** |
 | **阶段门禁（Stage Gate）** | 🔒 **LOCKED — 未获用户明确批准前，严禁提前进入交付 D（Batch D）** |
@@ -27,7 +27,7 @@
 | **基线** | Pre-Stage 1.0 | 初始 Vite + React 19 + TS 5.9 模板与技能库归档 | ✅ 已完成 | `37cd7b8` | N/A |
 | **交付 A** | Stage 1.0 + 1.1 | 工程基础、标准设计令牌、字体排版、空间光影背景、顶栏、珍珠白立体画框 `ArtworkFrame`、12 幅占位作品与视觉设计系统样板页 | ✅ **已完成（用户验收通过 · `batch-a-approved`）** | `8b53880`, `3161d61`, `3b0bc30` | 已通过 |
 | **交付 B** | Stage 1.2 | 沉浸式首页 `EntranceHero`（入场仪式+跳过机制）、鼠标多层视差 `usePointerParallax` 与中央展厅 `AtriumHall`（强制视觉关卡 1） | ✅ **已完成（用户验收通过 · `batch-b-approved`）** | `9ed75a6`, `83f18ad`, `c579364` | 已通过 |
-| **交付 C** | Stage 1.3 | **动态作品集合（增删/隐藏 `published`/排序 `order`）+ 背面元数据预留（`aiMeta`/`photoMeta`）**、`AiArtWing`（12 列非对称沙龙画廊）与 `PhotographyWing`（桌面端 `ScrollTrigger` 横向长廊 + **手机端横向触摸滑动 `scroll-snap-type: x mandatory` 摄影长廊**）（强制视觉关卡 2） | 🔍 **已交付待审（Awaiting Review & User Acceptance）** | `3565d7c` | 待审查 |
+| **交付 C** | Stage 1.3 | **动态作品集合（增删/隐藏 `published`/排序 `order`）+ 背面元数据预留（`aiMeta`/`photoMeta`）**、`AiArtWing`（12 列非对称沙龙画廊）与 `PhotographyWing`（桌面端 `ScrollTrigger` 横向长廊 + **手机端横向触摸滑动 `scroll-snap-type: x mandatory` 摄影长廊**）（强制视觉关卡 2） | 🔍 **已完成审查修复待复核（Review Fixes Applied）** | `3565d7c`, `0271745` | 审查修复已完成 |
 | **交付 D** | Stage 1.4 | **双面画框 3D 翻转（点击画框主体 `rotateY(180deg)` 查看背面档案卡）+ 专属放大按钮触发 `ArtworkViewer`（GSAP `Flip` 原位无缝放大/缩回检视器）** + `AboutSpace` 策展人空间与 `GalleryFooter` | ⏳ 未开始（门禁锁定） | — | — |
 | **交付 E** | Stage 1.5 | 全站多视口响应式校准、无障碍焦点环与 `prefers-reduced-motion` 全面核验、性能实测与 `README.md` | ⏳ 未开始（门禁锁定） | — | — |
 | **交付 F** | Stage 1.6 | Azure Ubuntu 24.04 Nginx 80 端口静态原子化发布、回滚脚本与 `sing-box` 443 严格隔离验证 | ⏳ 未开始（门禁锁定） | — | — |
@@ -46,7 +46,7 @@
 | **基线 (Baseline)** | `37cd7b8` | — | ✅ 已同步至 `origin/master` | ✅ 已确认 | `git switch -c rollback/baseline 37cd7b8` |
 | **交付 A (Batch A)** | `3b0bc30` | `batch-a-approved` *(✅ 已创建，指向 `3b0bc30`)* | ✅ Commit 与 `batch-a-approved` Tag 均已推送至 `origin` | ✅ 用户已验收通过并授权补建 Tag | `git switch -c rollback/batch-a batch-a-approved` |
 | **交付 B (Batch B)** | `c579364` | `batch-b-approved` *(✅ 已创建，指向 `c579364`)* | ✅ Commit 与 `batch-b-approved` Tag 均已推送至 `origin` | ✅ 用户已验收通过并授权补建 Tag | `git switch -c rollback/batch-b batch-b-approved` |
-| **交付 C (Batch C)** | `3565d7c` *(待验收)* | `batch-c-approved` *(未创建，待用户验收批准)* | ⏳ 本地已提交（待验收后推送） | 🔍 待用户手动验收与审查 | `git switch -c rollback/to-batch-b batch-b-approved` |
+| **交付 C (Batch C)** | `0271745` *(待最终验收)* | `batch-c-approved` *(未创建，待用户验收批准)* | ⏳ 本地已提交（待验收后推送） | 🔍 待用户手动验收与复查 | `git switch -c rollback/to-batch-b batch-b-approved` |
 | **交付 D (Batch D)** | — *(待开发)* | `batch-d-approved` *(未创建)* | ⏳ 未开始 | ⏳ 待开发与验收 | — |
 | **交付 E (Batch E)** | — *(待开发)* | `batch-e-approved` *(未创建)* | ⏳ 未开始 | ⏳ 待开发与验收 | — |
 | **交付 F (Batch F)** | — *(待开发)* | `batch-f-approved` *(未创建)* | ⏳ 未开始 | ⏳ 待开发与验收 | — |
@@ -89,6 +89,11 @@
   - **双向按钮与键盘巡航**：支持点击 `01..N` 页码胶囊、`← Prev` / `Next →` 按钮以及聚焦长廊后按键盘 `←` / `→` 方向键切换作品（桌面端平滑驱动 `ScrollTrigger` 窗口滚动进度，移动端/减弱动态模式直接平滑滚动横向轨道 `scrollerEl.scrollTo({ left })`，绝不引发页面纵向乱跳）。
 - [x] **全站空间流串联与导航同步（[`src/App.tsx`](file:///home/csy/projects/personal_website/src/App.tsx)、[`GalleryHeader.tsx`](file:///home/csy/projects/personal_website/src/components/layout/GalleryHeader.tsx)、[`EntranceHero.tsx`](file:///home/csy/projects/personal_website/src/components/sections/EntranceHero.tsx)、[`AtriumHall.tsx`](file:///home/csy/projects/personal_website/src/components/sections/AtriumHall.tsx)）**：
   - 顶栏导航、首屏展翼胶囊、中央展厅左右双门户按钮与滚动监听（Scroll Spy）全部精确接入 `#ai-art` 与 `#photography`。
+- [x] **交付 C 独立审查 4 项定点修复（Commit `0271745`）**：
+  - **[P1-1] 补齐 CSS 令牌（[`src/styles/tokens.css`](file:///home/csy/projects/personal_website/src/styles/tokens.css)）**：正式定义 `--glass-gallery-surface`、`--shadow-ambient-sm`、`--radius-md` (`10px`) 与 `--radius-lg` (`16px`)。
+  - **[P1-2] 绑定 `resolveArtworkSpatialLayout` 空间排布（[`AiArtWing.tsx`](file:///home/csy/projects/personal_website/src/components/sections/AiArtWing.tsx)、[`AiArtWing.module.css`](file:///home/csy/projects/personal_website/src/components/sections/AiArtWing.module.css)）**：在 `.salonGridItem` 上绑定 `data-col-span={layout.colSpan}`、`data-offset-y={layout.offsetY}` 与 `data-single-item`，由 `--pedestal-col-span`（`hero: 6`、`wide: 7`、`medium: 5`、`compact: 4`）与 `--pedestal-offset-y` 驱动网格跨度与垂直错位，同时保留 6 槽位左右交替韵律与比例筛选后的跨度适配。
+  - **[P2-1] 桌面端摄影轨道未溢出视口时跳过 Pin（[`PhotographyWing.tsx`](file:///home/csy/projects/personal_website/src/components/sections/PhotographyWing.tsx)）**：仅在 `artworks.length > 1 && getScrollDistance() > 0` 时启用横向 `ScrollTrigger` Pin，移除固定 `480px` 空滚下限。
+  - **[P2-2] 修正摄影底栏索引条 ARIA 角色（[`PhotographyWing.tsx`](file:///home/csy/projects/personal_website/src/components/sections/PhotographyWing.tsx)）**：将 `.hudIndexStrip` 的 `role="tablist"` 修正为 `role="group"`，与内部 `aria-current="true"` 按钮语义一致。
 
 ---
 
@@ -99,6 +104,7 @@
 - **前置交付 B 验收完成 Commit**：`c579364`（Tag: `batch-b-approved`）
 - **前置文档与标签同步 Commit**：`bac925f` (`docs(progress): record batch-a-approved and batch-b-approved tags and GitHub sync status`)
 - **交付 C 功能主 Commit**：`3565d7c` (`feat(batch-c): implement dynamic collection, AiArtWing salon, and PhotographyWing corridor`)
+- **交付 C 审查定点修复 Commit**：`0271745` (`fix(batch-c): define missing CSS tokens, bind spatialLayout in AiArtWing, and refine PhotographyWing pin/a11y`)
 - **实际安装依赖版本**：
   - 生产依赖：`react@19.3.1`、`react-dom@19.3.1`、`gsap@3.15.0`、`@gsap/react@2.1.2`
   - 开发依赖：`vite@8.3.5`、`typescript@5.9.3`、`eslint@10.14.0`、`typescript-eslint@8.72.1`
@@ -119,10 +125,10 @@
 ### 4.3 自动化验证真实结果
 - **TypeScript 类型检查 (`npx tsc -b`)**：通过（`0 errors`，零输出）。
 - **ESLint 静态检查 (`npm run lint`)**：通过（`0 errors, 0 warnings`）。
-- **生产构建 (`npm run build`)**：通过（耗时 `241ms`）：
+- **生产构建 (`npm run build`)**：通过（耗时 `202ms`）：
   - `dist/index.html`：`1.12 kB` (`gzip: 0.60 kB`)
-  - `dist/assets/index-D_M2qwqa.css`：`64.21 kB` (`gzip: 11.83 kB`)
-  - `dist/assets/index-CgqrzfdZ.js`：`449.17 kB` (`gzip: 148.77 kB` — 列入第 5 节包体积优化跟踪项)
+  - `dist/assets/index-Bfd7Lqfv.css`：`65.95 kB` (`gzip: 12.07 kB`)
+  - `dist/assets/index-CpoAfYze.js`：`449.44 kB` (`gzip: 148.85 kB` — 列入第 5 节包体积优化跟踪项)
 - **生产依赖安全审计 (`npm audit --omit=dev`)**：通过（`found 0 vulnerabilities`）。
 
 ---
@@ -131,8 +137,8 @@
 
 1. **WSL2 浏览器截图与真实 CLS 实测限制（需用户或宿主浏览器配合）**：
    - **现状**：WSL2 命令行环境无浏览器二进制文件，无法自动生成 `1440×900` 与 `375×812` 截图或运行浏览器内 CLS 测量。代码层面所有 `ArtworkFrame` 均通过元数据 `width / height` 锁定内联 `aspect-ratio`，请用户通过 `http://localhost:5173` 预览并在需要时提供视口截图。
-2. **首屏 JS 包体积待优化跟踪（`gzip: 148.77 kB` vs 目标 `< 95 KB`）**：
-   - **现状**：当前单入口包 `dist/assets/index-CgqrzfdZ.js` 的 gzip 体积为 **`148.77 kB`**（未压缩 `449.17 kB`，包含 React 19、GSAP Core、`ScrollTrigger`、`Flip`、`ScrollToPlugin`、四大展厅组件与 `DesignSystemShowcase` 样板间）。
+2. **首屏 JS 包体积待优化跟踪（`gzip: 148.85 kB` vs 目标 `< 95 KB`）**：
+   - **现状**：当前单入口包 `dist/assets/index-CpoAfYze.js` 的 gzip 体积为 **`148.85 kB`**（未压缩 `449.44 kB`，包含 React 19、GSAP Core、`ScrollTrigger`、`Flip`、`ScrollToPlugin`、四大展厅组件与 `DesignSystemShowcase` 样板间）。
    - **解决路径**：在交付 E（Stage 1.5 性能调优）中通过 `React.lazy` 按需动态导入（拆分 `DesignSystemShowcase` 与 `ArtworkViewer`）及 Vite `manualChunks` 策略将首屏主包降至目标区间。
 3. **开发依赖 `minimatch` 低危告警（零生产影响）**：
    - **现状**：全量 `npm audit` 存在开发期 ESLint 传递依赖 `minimatch` 告警；生产环境审计 `npm audit --omit=dev` 实测为 `0 vulnerabilities`。
@@ -145,6 +151,8 @@
 
 | Commit SHA | 提交时间 | Commit Message | 变更规模 | 阶段角色 |
 | :--- | :--- | :--- | :--- | :--- |
+| `0271745` | `2026-11-02 15:58:39 +0800` | `fix(batch-c): define missing CSS tokens, bind spatialLayout in AiArtWing, and refine PhotographyWing pin/a11y` | `4 files changed, 95 insertions(+), 20 deletions(-)` | **交付 C 审查定点修复（`P1-1`, `P1-2`, `P2-1`, `P2-2`）** |
+| `446e008` | `2026-11-02 13:38:17 +0800` | `docs(progress): record Batch C stage delivery report and verification results` | `1 file changed, 73 insertions(+), 95 deletions(-)` | **交付 C 进度报告记录** |
 | `3565d7c` | `2026-11-02 13:36:27 +0800` | `feat(batch-c): implement dynamic collection, AiArtWing salon, and PhotographyWing corridor` | `12 files changed, 2652 insertions(+), 123 deletions(-)` | **交付 C 功能主提交** |
 | `bac925f` | `2026-11-02 13:19:08 +0800` | `docs(progress): record batch-a-approved and batch-b-approved tags and GitHub sync status` | `1 file changed, 13 insertions(+), 13 deletions(-)` | **历史稳定版本 Tag 与远程同步台账记录** |
 | `7270b25` | `2026-11-02 09:06:43 +0800` | `docs(plan): supplement Git tag backup protocol, dynamic artworks, mobile photo snap corridor, and dual-sided frame flip` | `3 files changed, 325 insertions(+), 96 deletions(-)` | **2026-11-02 正式需求补充与文档同步** |
@@ -160,9 +168,9 @@
      ```bash
      git switch -c rollback/batch-c batch-b-approved
      ```
-  3. **方式二：在当前分支反向撤销交付 C 功能提交（保留协作文档提交历史）**：
+  3. **方式二：在当前分支反向撤销交付 C 全部功能/修复提交（保留协作文档提交历史）**：
      ```bash
-     git revert --no-edit 3565d7c
+     git revert --no-edit 0271745 3565d7c
      ```
 
 ---
