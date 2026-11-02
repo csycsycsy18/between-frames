@@ -9,11 +9,11 @@
 | 维度 | 当前状态 |
 | :--- | :--- |
 | **当前所处批次** | **交付 D（Batch D：双面画框 3D 翻转、`ArtworkViewer` FLIP 全屏检视器、`AboutSpace` 策展人空间与 `GalleryFooter` / Stage 1.4 · 功能闭环关卡）** |
-| **开发状态** | **已完成交付 D 功能编码（`0ea26a3`）、核心交互修正（`e6bd4d6`）、独立审查 6 项定点修复（`253b82a`）与画框上沿操作栏统一修复（`7efd2a1`），等待复查与用户最终验收** |
-| **审查状态 (`between-frames-reviewer`)** | **已完成交付 D 首轮独立审查并落实全部修复项（`P1-1`, `P1-2`, `P1-3`, `P2-1`, `P2-7`, `P2-8`），待复核确认** |
-| **用户验收状态** | **交付 A 已验收（`3b0bc30`，Tag: `batch-a-approved`）；交付 B 已验收（`c579364`，Tag: `batch-b-approved`）；交付 C 已验收（`0271745`，Tag: `batch-c-approved`）；交付 D 待用户亲自验收** |
-| **GitHub 私有仓库备份状态** | **已连接 `origin` (`https://github.com/csycsycsy18/between-frames`)；`batch-a-approved` 与 `batch-b-approved` 已同步至远程；`batch-c-approved`（指向 `0271745`）已在本地创建，待用户另行明确授权后推送至远程** |
-| **阶段门禁（Stage Gate）** | 🔒 **LOCKED — 未获用户明确批准前，严禁提前进入交付 E（Batch E）** |
+| **开发状态** | **已完成交付 D 全部功能编码（`0ea26a3`）、核心交互修正（`e6bd4d6`）、独立审查 6 项定点修复（`253b82a`）与画框上沿操作栏统一修复（`7efd2a1`），于 `2026-11-02` 正式通过用户最终验收并归档 `batch-d-approved`** |
+| **审查状态 (`between-frames-reviewer`)** | **已完成交付 D 独立审查并落实全部修复项（`P1-1`, `P1-2`, `P1-3`, `P2-1`, `P2-7`, `P2-8`）及上沿操作栏 UI/UX 统一，全部通过** |
+| **用户验收状态** | **交付 A 已验收（`3b0bc30`，Tag: `batch-a-approved`）；交付 B 已验收（`c579364`，Tag: `batch-b-approved`）；交付 C 已验收（`0271745`，Tag: `batch-c-approved`）；交付 D 已最终验收通过（`2026-11-02`，代码终态 `7efd2a1`，Tag: `batch-d-approved`）** |
+| **GitHub 私有仓库备份状态** | **已连接 `origin` (`https://github.com/csycsycsy18/between-frames`)；`batch-a-approved` 与 `batch-b-approved` 已同步至远程；`batch-c-approved` 与 `batch-d-approved` 已在本地完成归档，等待用户下达远程推送授权** |
+| **阶段门禁（Stage Gate）** | 🔒 **LOCKED — 已完成 Batch D 归档；未获用户明确启动指令前，严禁提前进入交付 E（Batch E）** |
 | **最近更新日期** | `2026-11-02` |
 
 ---
@@ -28,7 +28,7 @@
 | **交付 A** | Stage 1.0 + 1.1 | 工程基础、标准设计令牌、字体排版、空间光影背景、顶栏、珍珠白立体画框 `ArtworkFrame`、12 幅占位作品与视觉设计系统样板页 | ✅ **已完成（用户验收通过 · `batch-a-approved`）** | `8b53880`, `3161d61`, `3b0bc30` | 已通过 |
 | **交付 B** | Stage 1.2 | 沉浸式首页 `EntranceHero`（入场仪式+跳过机制）、鼠标多层视差 `usePointerParallax` 与中央展厅 `AtriumHall`（强制视觉关卡 1） | ✅ **已完成（用户验收通过 · `batch-b-approved`）** | `9ed75a6`, `83f18ad`, `c579364` | 已通过 |
 | **交付 C** | Stage 1.3 | **动态作品集合（增删/隐藏 `published`/排序 `order`）+ 背面元数据预留（`aiMeta`/`photoMeta`）**、`AiArtWing`（12 列非对称沙龙画廊）与 `PhotographyWing`（桌面端 `ScrollTrigger` 横向长廊 + **手机端横向触摸滑动 `scroll-snap-type: x mandatory` 摄影长廊**）（强制视觉关卡 2） | ✅ **已完成（用户验收通过 · `batch-c-approved`）** | `3565d7c`, `0271745` | 已通过 |
-| **交付 D** | Stage 1.4 | **双面画框对称 3D 翻转（正反面直接单击翻转 `rotateY(180deg)` + 滚动/复制防误触）+ 统一画框上沿操作栏（`Frame Top Rail` 移出画面零遮挡、正反面 `Expand` 位置尺寸样式完全一致）+ 触发 `ArtworkViewer`（GSAP `Flip` 原位放大 + `cqw`/`cqh` 容器自适应最大化 + 1×~3× 细节缩放/Pointer Capture 拖拽/双指捏合）** + `AboutSpace` 策展人空间与 `GalleryFooter`（功能闭环关卡） | 🔍 **已完成审查与 UI 修复待复核（Fixes Applied）** | `0ea26a3`, `e6bd4d6`, `253b82a`, `7efd2a1` | 审查与 UI 修复已完成 |
+| **交付 D** | Stage 1.4 | **双面画框对称 3D 翻转（正反面直接单击翻转 `rotateY(180deg)` + 滚动/复制防误触）+ 统一画框上沿操作栏（`Frame Top Rail` 移出画面零遮挡、正反面 `Expand` 位置尺寸样式完全一致）+ 触发 `ArtworkViewer`（GSAP `Flip` 原位放大 + `cqw`/`cqh` 容器自适应最大化 + 1×~3× 细节缩放/Pointer Capture 拖拽/双指捏合）** + `AboutSpace` 策展人空间与 `GalleryFooter`（功能闭环关卡） | ✅ **已完成（用户最终验收通过 · `batch-d-approved`）** | `0ea26a3`, `e6bd4d6`, `253b82a`, `7efd2a1` | 已通过 |
 | **交付 E** | Stage 1.5 | 全站多视口响应式校准、无障碍焦点环与 `prefers-reduced-motion` 全面核验、性能实测与 `README.md` | ⏳ 未开始（门禁锁定） | — | — |
 | **交付 F** | Stage 1.6 | Azure Ubuntu 24.04 Nginx 80 端口静态原子化发布、回滚脚本与 `sing-box` 443 严格隔离验证 | ⏳ 未开始（门禁锁定） | — | — |
 
@@ -38,7 +38,7 @@
 - **GitHub 私有仓库（`origin`）**：`https://github.com/csycsycsy18/between-frames`（分支：`master` → `origin/master`）
 - **版本打标与推送铁律**：
   1. 每个 Batch 仅在完成开发、审查修复及**用户最终验收批准**后创建稳定版本 Tag（`batch-x-approved`），严格指向最终验收通过的 Commit SHA，绝不指向未经批准的中间提交。
-  2. 历史批次（Batch A、Batch B）已获用户授权补建 Tag 并同步至远程；Batch C 已获用户正式验收批准并在本地创建 `batch-c-approved`（指向 `0271745`）。
+  2. 历史批次（Batch A、Batch B）已获用户授权补建 Tag 并同步至远程；Batch C（`batch-c-approved` → `0271745`）与 Batch D（`batch-d-approved`，于 `2026-11-02` 最终验收批准，代码终态 `7efd2a1`）已在本地完成稳定版本归档。
   3. 仅在用户明确授权下将当前分支与对应 Tag 推送至 GitHub 私有仓库；严禁创建公开仓库、上传私人原图/API Key/敏感信息或执行 `git push --force`、`git reset --hard`。正式作品原图与摄影 RAW 文件需单独冷备份。
 
 | 批次 | 最终验收 Commit SHA | 稳定版本 Git Tag | GitHub 同步状态 (`origin`) | 用户批准情况 | 可恢复版本信息（非破坏性回滚命令） |
@@ -47,7 +47,7 @@
 | **交付 A (Batch A)** | `3b0bc30` | `batch-a-approved` *(✅ 已创建，指向 `3b0bc30`)* | ✅ Commit 与 `batch-a-approved` Tag 均已推送至 `origin` | ✅ 用户已验收通过并授权补建 Tag | `git switch -c rollback/batch-a batch-a-approved` |
 | **交付 B (Batch B)** | `c579364` | `batch-b-approved` *(✅ 已创建，指向 `c579364`)* | ✅ Commit 与 `batch-b-approved` Tag 均已推送至 `origin` | ✅ 用户已验收通过并授权补建 Tag | `git switch -c rollback/batch-b batch-b-approved` |
 | **交付 C (Batch C)** | `0271745` | `batch-c-approved` *(✅ 本地已创建，指向 `0271745`)* | ⏳ 本地已打标（待用户另行授权后推送至 `origin`） | ✅ 用户已正式批准通过验收 | `git switch -c rollback/batch-c batch-c-approved` |
-| **交付 D (Batch D)** | `7efd2a1` *(待最终验收)* | `batch-d-approved` *(未创建，待用户验收批准)* | ⏳ 本地已提交（待验收后打标并授权推送） | 🔍 待用户手动验收与复查 | `git switch -c rollback/to-batch-c batch-c-approved` |
+| **交付 D (Batch D)** | `7efd2a1` *(代码终态 + 验收归档)* | `batch-d-approved` *(✅ 本地已创建，指向 Batch D 最终验收归档提交)* | ⏳ 本地已打标（待用户授权后推送至 `origin`） | ✅ **用户已正式批准最终验收通过（`2026-11-02`）** | `git switch -c rollback/batch-d batch-d-approved` |
 | **交付 E (Batch E)** | — *(待开发)* | `batch-e-approved` *(未创建)* | ⏳ 未开始 | ⏳ 待开发与验收 | — |
 | **交付 F (Batch F)** | — *(待开发)* | `batch-f-approved` *(未创建)* | ⏳ 未开始 | ⏳ 待开发与验收 | — |
 
@@ -153,14 +153,16 @@
 
 ---
 
-## 5. 待解决问题与已知限制（Open Issues & Known Limitations）
+## 5. 待解决问题与已知限制（Open Issues & Non-Blocking Items Tracked for Batch E）
 
-1. **WSL2 浏览器截图与真实 CLS 实测限制（需用户或宿主浏览器配合）**：
-   - **现状**：WSL2 命令行环境无浏览器二进制文件，无法自动生成 `1440×900` 与 `375×812` 截图或运行浏览器内 CLS 测量。代码层面所有 `ArtworkFrame` 均通过元数据 `width / height` 锁定内联 `aspect-ratio`，请用户通过 `http://localhost:5173` 预览并在需要时提供视口截图。
-2. **首屏 JS 包体积待在交付 E（Stage 1.5）拆包优化（`gzip: 159.33 kB` vs 目标 `< 95 KB`）**：
+> **说明**：以下 3 项均为**非阻塞性跟踪项（Non-Blocking Issues）**，不影响交付 D（Stage 1.4）最终验收与本地稳定版本归档，统一纳入交付 E（Stage 1.5：性能、响应式与无障碍全面打磨）或开发期已知约束管理。
+
+1. **WSL2 浏览器截图与真实 CLS 实测限制（非阻塞环境限制，需宿主浏览器配合）**：
+   - **现状**：WSL2 命令行环境无浏览器二进制文件，无法自动生成 `1440×900` 与 `375×812` 截图或运行浏览器内 CLS 测量。代码层面所有 `ArtworkFrame` 均通过元数据 `width / height` 锁定内联 `aspect-ratio`（零布局偏移）。
+2. **首屏 JS 包体积待在交付 E（Stage 1.5）拆包优化（`gzip: 159.33 kB` vs 目标 `< 95 KB`，非阻塞后续阶段任务）**：
    - **现状**：当前单入口包 `dist/assets/index-Dg-dltt1.js` 的 gzip 体积为 **`159.33 kB`**（未压缩 `488.53 kB`，包含 React 19、GSAP 全插件、五大展厅、`ArtworkViewer` 与 `DesignSystemShowcase` 样板间）。
    - **解决路径**：在交付 E（Stage 1.5 性能调优）中通过 `React.lazy` 按需动态导入（拆分 `DesignSystemShowcase`、`ArtworkViewer` 及非首屏区块）与 Vite `manualChunks` 策略将首屏主包降至目标区间。
-3. **开发依赖 `minimatch` 低危告警（零生产影响）**：
+3. **开发依赖 `minimatch` 低危告警（零生产影响，非阻塞）**：
    - **现状**：全量 `npm audit` 存在开发期 ESLint 传递依赖 `minimatch` 告警；生产环境审计 `npm audit --omit=dev` 实测为 `0 vulnerabilities`。
 
 ---
@@ -169,7 +171,8 @@
 
 | Commit SHA | 提交时间 | Commit Message | 变更规模 | 阶段角色 |
 | :--- | :--- | :--- | :--- | :--- |
-| `7efd2a1` | `2026-11-02 17:36:24 +0800` | `fix(batch-d): unify ArtworkFrame top rail and move Expand outside artwork canvas` | `2 files changed, 225 insertions(+), 191 deletions(-)` | **交付 D 画框上沿操作栏统一与零遮挡修复** |
+| `cda3499` | `2026-11-02 17:37:41 +0800` | `docs(progress): record ArtworkFrame top rail UI/UX unification and build metrics` | `1 file changed, 16 insertions(+), 10 deletions(-)` | **交付 D 上沿操作栏修复进度同步** |
+| `7efd2a1` | `2026-11-02 17:36:24 +0800` | `fix(batch-d): unify ArtworkFrame top rail and move Expand outside artwork canvas` | `2 files changed, 225 insertions(+), 191 deletions(-)` | **交付 D 画框上沿操作栏统一与零遮挡修复（代码终态）** |
 | `2da29c2` | `2026-11-02 17:26:12 +0800` | `docs(progress): record Batch D review fixes and updated verification metrics` | `1 file changed, 23 insertions(+), 16 deletions(-)` | **交付 D 审查修复进度同步** |
 | `253b82a` | `2026-11-02 17:23:58 +0800` | `fix(batch-d): apply review fixes P1-1..P1-3 and P2-1/P2-7/P2-8 for viewer wheel/sizing/drag, backface a11y, and about slot` | `8 files changed, 196 insertions(+), 89 deletions(-)` | **交付 D 独立审查 6 项定点修复** |
 | `695e62a` | `2026-11-02 17:02:00 +0800` | `docs(progress): record Batch D interaction refinements and updated build metrics` | `1 file changed, 20 insertions(+), 16 deletions(-)` | **交付 D 交互修正进度同步** |
@@ -184,9 +187,13 @@
 
 - **安全回滚说明（避免使用破坏性的 `git reset --hard`）**：
   1. **前置检查**：执行任何回滚前，先运行 `git status` 确认工作区无未保存更改（如有未提交修改，先执行 `git stash push -u -m "wip-backup"`）。
-  2. **方式一：基于交付 C 验收稳定标签（`batch-c-approved` / `0271745`）切出独立恢复分支（推荐，完整退回交付 C 终态）**：
+  2. **方式一：基于交付 D 最终验收稳定标签（`batch-d-approved`）或交付 C 稳定标签（`batch-c-approved`）切出独立恢复分支（推荐）**：
      ```bash
-     git switch -c rollback/batch-d batch-c-approved
+     # 恢复至 Batch D 最终验收稳定版本
+     git switch -c rollback/batch-d batch-d-approved
+
+     # 或退回至 Batch C 最终验收稳定版本
+     git switch -c rollback/to-batch-c batch-c-approved
      ```
   3. **方式二：在当前分支反向撤销交付 D 全部功能/修正提交（保留协作文档提交历史）**：
      ```bash
@@ -197,13 +204,11 @@
 
 ## 7. 下一步计划（Next Steps）
 
-1. **用户手动视觉与交互验收 + Claude Opus Reviewer (`between-frames-reviewer`) 独立审查**：
-   - 请用户按照随附的 **《人工亲自验收与功能检测指南》** 在浏览器（`http://localhost:5173`）体验 **双面画框 3D 180° 翻转背面档案卡**、**GSAP `Flip` 全屏 `ArtworkViewer` 原位放大/缩回**、**`AboutSpace` 策展人空间** 与 **`GalleryFooter`**。
-   - 如需触发独立审查，可调用 `between-frames-reviewer` 对交付 D 进行全面代码与设计规范审计。
-2. **远程备份授权确认**：
-   - `batch-c-approved` 已在本地指向 `0271745`；如需将 `batch-c-approved`（或待交付 D 验收通过后的 `batch-d-approved`）推送至 GitHub 私有仓库 `origin`，请用户明确下达推送指令。
-3. **等待用户明确批准解锁交付 E（Batch E — Stage 1.5 · 性能、响应式与无障碍全面打磨）**：
-   - 在用户正式批准进入 **交付 E** 前，严格停留在当前阶段，绝不提前编写交付 E 代码。
+1. **等待用户授权推送远程备份（`origin`：`csycsycsy18/between-frames`）**：
+   - 本地已完成 `batch-c-approved`（指向 `0271745`）与 `batch-d-approved`（指向 Batch D 最终验收归档提交）稳定版本标签创建，并完成敏感信息与私有资产扫描。
+   - 待用户明确授权后，可将 `master` 分支及 `batch-c-approved`、`batch-d-approved` 标签同步推送至 GitHub 私有仓库 `origin`。
+2. **等待用户明确批准启动交付 E（Batch E — Stage 1.5 · 性能、响应式与无障碍全面打磨）**：
+   - 在用户正式下达进入 **交付 E** 的指令前，严格停留在当前阶段，绝不提前修改任何业务代码。
 
 ---
 
