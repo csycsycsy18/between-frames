@@ -5,6 +5,7 @@ import type {
   MouseEvent,
   SyntheticEvent,
   TouchEvent,
+  WheelEvent,
 } from 'react';
 import gsap from 'gsap';
 import { Flip } from 'gsap/Flip';
@@ -16,6 +17,10 @@ import {
 import { formatArchiveNumber } from '../../data/artworks';
 import { resolveArtworkArchive } from '../../utils/imageAssets';
 import styles from './ArtworkViewer.module.css';
+
+const MIN_ZOOM = 1;
+const MAX_ZOOM = 3;
+const ZOOM_STEP = 0.5;
 
 export interface ArtworkViewerProps {
   artwork: ArtworkItem | null;
@@ -40,14 +45,43 @@ export function ArtworkViewer({
 }: ArtworkViewerProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const viewerFrameRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
   const topBarRef = useRef<HTMLElement>(null);
   const bottomBarRef = useRef<HTMLElement>(null);
   const dossierRef = useRef<HTMLElement>(null);
   const isClosingRef = useRef(false);
-  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+
+  // Mouse drag & touch gesture refs (only accessed in event handlers)
+  const dragStateRef = useRef({
+    active: false,
+    startX: 0,
+    startY: 0,
+    originPanX: 0,
+    originPanY: 0,
+    moved: false,
+  });
+
+  const touchStateRef = useRef({
+    mode: 'none' as 'none' | 'single' | 'pinch',
+    startX: 0,
+    startY: 0,
+    originPanX: 0,
+    originPanY: 0,
+    pinchStartDist: 0,
+    pinchStartZoom: 1,
+    lastPinchOrZoomEndTime: 0,
+  });
 
   const [isDossierOpen, setIsDossierOpen] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
+  const [zoomScale, setZoomScale] = useState<number>(MIN_ZOOM);
+  const [panOffset, setPanOffset] = useState<{ x: number; y: number }>({
+    x: 0,
+    y: 0,
+  });
+  const [isDragging, setIsDragging] = useState(false);
+  const [isPinching, setIsPinching] = useState(false);
+
   const [prevArtworkId, setPrevArtworkId] = useState<string | null>(
     artwork?.id ?? null
   );
@@ -55,6 +89,10 @@ export function ArtworkViewer({
   if ((artwork?.id ?? null) !== prevArtworkId) {
     setPrevArtworkId(artwork?.id ?? null);
     setImgFailed(false);
+    setZoomScale(MIN_ZOOM);
+    setPanOffset({ x: 0, y: 0 });
+    setIsDragging(false);
+    setIsPinching(false);
   }
 
   const archive = useMemo(
@@ -62,8 +100,79 @@ export function ArtworkViewer({
     [artwork]
   );
 
+  const clampPanOffset = useCallback(
+    (nextX: number, nextY: number, targetScale: number) => {
+      if (targetScale <= MIN_ZOOM + 0.005) {
+        return { x: 0, y: 0 };
+      }
+      const viewportEl = viewportRef.current;
+      const width = viewportEl?.clientWidth || 720;
+      const height = viewportEl?.clientHeight || 640;
+      const maxX = Math.max(0, (width * (targetScale - 1)) / 2);
+      const maxY = Math.max(0, (height * (targetScale - 1)) / 2);
+
+      return {
+        x: gsap.utils.clamp(-maxX, maxX, nextX),
+        y: gsap.utils.clamp(-maxY, maxY, nextY),
+      };
+    },
+    []
+  );
+
+  const applyZoom = useCallback(
+    (nextScaleRaw: number, focalPoint?: { clientX: number; clientY: number }) => {
+      const nextScale = Number(
+        gsap.utils.clamp(MIN_ZOOM, MAX_ZOOM, nextScaleRaw).toFixed(2)
+      );
+
+      if (nextScale <= MIN_ZOOM + 0.005) {
+        setZoomScale(MIN_ZOOM);
+        setPanOffset({ x: 0, y: 0 });
+        return;
+      }
+
+      setZoomScale((prevScale) => {
+        setPanOffset((prevPan) => {
+          if (focalPoint && viewportRef.current && prevScale > 0) {
+            const rect = viewportRef.current.getBoundingClientRect();
+            const relX = focalPoint.clientX - (rect.left + rect.width / 2);
+            const relY = focalPoint.clientY - (rect.top + rect.height / 2);
+            const ratio = nextScale / prevScale;
+            const targetX = prevPan.x * ratio - relX * (ratio - 1);
+            const targetY = prevPan.y * ratio - relY * (ratio - 1);
+            return clampPanOffset(targetX, targetY, nextScale);
+          }
+          const ratio = prevScale > 0 ? nextScale / prevScale : 1;
+          return clampPanOffset(prevPan.x * ratio, prevPan.y * ratio, nextScale);
+        });
+        return nextScale;
+      });
+    },
+    [clampPanOffset]
+  );
+
+  const handleZoomIn = useCallback(() => {
+    applyZoom(zoomScale + ZOOM_STEP);
+  }, [applyZoom, zoomScale]);
+
+  const handleZoomOut = useCallback(() => {
+    applyZoom(zoomScale - ZOOM_STEP);
+  }, [applyZoom, zoomScale]);
+
+  const handleZoomReset = useCallback(() => {
+    setZoomScale(MIN_ZOOM);
+    setPanOffset({ x: 0, y: 0 });
+    setIsDragging(false);
+    setIsPinching(false);
+  }, []);
+
   const finalizeClose = useCallback(() => {
     isClosingRef.current = false;
+    setZoomScale(MIN_ZOOM);
+    setPanOffset({ x: 0, y: 0 });
+    setIsDragging(false);
+    setIsPinching(false);
+
     if (viewerFrameRef.current) {
       gsap.set(viewerFrameRef.current, { clearProps: 'all' });
     }
@@ -88,6 +197,12 @@ export function ArtworkViewer({
       return;
     }
     isClosingRef.current = true;
+
+    // Reset detail zoom to 1x immediately so GSAP Flip returns cleanly to the gallery frame
+    setZoomScale(MIN_ZOOM);
+    setPanOffset({ x: 0, y: 0 });
+    setIsDragging(false);
+    setIsPinching(false);
 
     if (isReducedMotion) {
       finalizeClose();
@@ -242,16 +357,31 @@ export function ArtworkViewer({
     }
     if (event.key === 'Escape') {
       event.preventDefault();
+      if (isDossierOpen) {
+        setIsDossierOpen(false);
+        return;
+      }
       handleRequestClose();
     } else if (event.key === 'ArrowRight' && totalCount > 1) {
       event.preventDefault();
+      handleZoomReset();
       onNext();
     } else if (event.key === 'ArrowLeft' && totalCount > 1) {
       event.preventDefault();
+      handleZoomReset();
       onPrevious();
     } else if (event.key === 'i' || event.key === 'I') {
       event.preventDefault();
       setIsDossierOpen((prev) => !prev);
+    } else if (event.key === '+' || event.key === '=') {
+      event.preventDefault();
+      handleZoomIn();
+    } else if (event.key === '-' || event.key === '_') {
+      event.preventDefault();
+      handleZoomOut();
+    } else if (event.key === '0') {
+      event.preventDefault();
+      handleZoomReset();
     }
   };
 
@@ -261,26 +391,203 @@ export function ArtworkViewer({
     }
   };
 
-  const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
-    const touch = event.touches[0];
-    if (!touch) {
+  // Desktop Wheel Zoom (1x – 3x)
+  const handleViewportWheel = (event: WheelEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    const delta = event.deltaY < 0 ? 0.25 : -0.25;
+    applyZoom(zoomScale + delta, {
+      clientX: event.clientX,
+      clientY: event.clientY,
+    });
+  };
+
+  // Double-Click Toggle Zoom (1x <-> 2x)
+  const handleViewportDoubleClick = (event: MouseEvent<HTMLDivElement>) => {
+    event.stopPropagation();
+    if (zoomScale > MIN_ZOOM + 0.05) {
+      handleZoomReset();
+    } else {
+      applyZoom(2, {
+        clientX: event.clientX,
+        clientY: event.clientY,
+      });
+    }
+  };
+
+  // Desktop Mouse Drag Panning when Zoomed > 1x
+  const handleMouseDown = (event: MouseEvent<HTMLDivElement>) => {
+    if (event.button !== 0 || zoomScale <= MIN_ZOOM + 0.01) {
       return;
     }
-    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+    event.preventDefault();
+    dragStateRef.current = {
+      active: true,
+      startX: event.clientX,
+      startY: event.clientY,
+      originPanX: panOffset.x,
+      originPanY: panOffset.y,
+      moved: false,
+    };
+    setIsDragging(true);
+  };
+
+  const handleMouseMove = (event: MouseEvent<HTMLDivElement>) => {
+    if (!dragStateRef.current.active) {
+      return;
+    }
+    const dx = event.clientX - dragStateRef.current.startX;
+    const dy = event.clientY - dragStateRef.current.startY;
+    if (Math.hypot(dx, dy) > 3) {
+      dragStateRef.current.moved = true;
+    }
+    setPanOffset(
+      clampPanOffset(
+        dragStateRef.current.originPanX + dx,
+        dragStateRef.current.originPanY + dy,
+        zoomScale
+      )
+    );
+  };
+
+  const handleMouseUpOrLeave = () => {
+    if (dragStateRef.current.active) {
+      dragStateRef.current.active = false;
+      setIsDragging(false);
+    }
+  };
+
+  // Mobile Touch: 2-Finger Pinch-to-Zoom + 1-Finger Pan (when zoomed) vs Swipe Navigation (when 1x)
+  const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
+    if (event.touches.length === 2) {
+      const t0 = event.touches[0];
+      const t1 = event.touches[1];
+      if (!t0 || !t1) {
+        return;
+      }
+      const dist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+      touchStateRef.current = {
+        ...touchStateRef.current,
+        mode: 'pinch',
+        pinchStartDist: Math.max(dist, 1),
+        pinchStartZoom: zoomScale,
+      };
+      setIsPinching(true);
+      return;
+    }
+
+    if (event.touches.length === 1) {
+      const touch = event.touches[0];
+      if (!touch) {
+        return;
+      }
+      touchStateRef.current = {
+        ...touchStateRef.current,
+        mode: 'single',
+        startX: touch.clientX,
+        startY: touch.clientY,
+        originPanX: panOffset.x,
+        originPanY: panOffset.y,
+      };
+      if (zoomScale > MIN_ZOOM + 0.01) {
+        setIsDragging(true);
+      }
+    }
+  };
+
+  const handleTouchMove = (event: TouchEvent<HTMLDivElement>) => {
+    if (event.touches.length === 2 && touchStateRef.current.mode === 'pinch') {
+      const t0 = event.touches[0];
+      const t1 = event.touches[1];
+      if (!t0 || !t1) {
+        return;
+      }
+      const dist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+      const scaleFactor = dist / touchStateRef.current.pinchStartDist;
+      const nextZoom = Number(
+        gsap.utils
+          .clamp(
+            MIN_ZOOM,
+            MAX_ZOOM,
+            touchStateRef.current.pinchStartZoom * scaleFactor
+          )
+          .toFixed(2)
+      );
+      setZoomScale(nextZoom);
+      setPanOffset((prev) => clampPanOffset(prev.x, prev.y, nextZoom));
+      touchStateRef.current.lastPinchOrZoomEndTime = Date.now();
+      return;
+    }
+
+    if (
+      event.touches.length === 1 &&
+      touchStateRef.current.mode === 'single' &&
+      zoomScale > MIN_ZOOM + 0.01
+    ) {
+      const touch = event.touches[0];
+      if (!touch) {
+        return;
+      }
+      const dx = touch.clientX - touchStateRef.current.startX;
+      const dy = touch.clientY - touchStateRef.current.startY;
+      setPanOffset(
+        clampPanOffset(
+          touchStateRef.current.originPanX + dx,
+          touchStateRef.current.originPanY + dy,
+          zoomScale
+        )
+      );
+      touchStateRef.current.lastPinchOrZoomEndTime = Date.now();
+    }
   };
 
   const handleTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
-    const start = touchStartRef.current;
-    touchStartRef.current = null;
-    const touch = event.changedTouches[0];
-    if (!start || !touch) {
+    if (touchStateRef.current.mode === 'pinch') {
+      touchStateRef.current.lastPinchOrZoomEndTime = Date.now();
+      if (event.touches.length === 0) {
+        touchStateRef.current.mode = 'none';
+        setIsPinching(false);
+        setIsDragging(false);
+      } else if (event.touches.length === 1) {
+        const remaining = event.touches[0];
+        if (remaining) {
+          touchStateRef.current.mode = 'single';
+          touchStateRef.current.startX = remaining.clientX;
+          touchStateRef.current.startY = remaining.clientY;
+          touchStateRef.current.originPanX = panOffset.x;
+          touchStateRef.current.originPanY = panOffset.y;
+        }
+        setIsPinching(false);
+      }
       return;
     }
-    const dx = touch.clientX - start.x;
-    const dy = touch.clientY - start.y;
 
-    // Horizontal swipe -> Prev / Next artwork
-    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.3 && totalCount > 1) {
+    setIsDragging(false);
+    setIsPinching(false);
+
+    // If zoomed in (> 1x) or just finished a pinch/pan gesture, never trigger Prev/Next or close
+    const timeSinceZoom =
+      Date.now() - touchStateRef.current.lastPinchOrZoomEndTime;
+    if (zoomScale > MIN_ZOOM + 0.01 || timeSinceZoom < 300) {
+      touchStateRef.current.mode = 'none';
+      return;
+    }
+
+    const touch = event.changedTouches[0];
+    if (touchStateRef.current.mode !== 'single' || !touch) {
+      touchStateRef.current.mode = 'none';
+      return;
+    }
+
+    const dx = touch.clientX - touchStateRef.current.startX;
+    const dy = touch.clientY - touchStateRef.current.startY;
+    touchStateRef.current.mode = 'none';
+
+    // Horizontal swipe at 1x -> Prev / Next artwork
+    if (
+      Math.abs(dx) > 48 &&
+      Math.abs(dx) > Math.abs(dy) * 1.3 &&
+      totalCount > 1
+    ) {
       if (dx < 0) {
         onNext();
       } else {
@@ -289,16 +596,21 @@ export function ArtworkViewer({
       return;
     }
 
-    // Vertical swipe down -> Close viewer
+    // Vertical swipe down at 1x -> Close viewer
     if (dy > 75 && Math.abs(dy) > Math.abs(dx) * 1.5) {
       handleRequestClose();
     }
   };
 
   const isAiArt = artwork?.category === ARTWORK_CATEGORIES.AI_ART;
+  const isZoomed = zoomScale > MIN_ZOOM + 0.01;
   const sequenceLabel = `${formatArchiveNumber(
     artwork ? activeIndex + 1 : 0
   )} / ${formatArchiveNumber(totalCount)}`;
+  const aspectNumeric =
+    artwork && artwork.image.height > 0
+      ? Number((artwork.image.width / artwork.image.height).toFixed(4))
+      : 0.75;
 
   return (
     <dialog
@@ -311,7 +623,7 @@ export function ArtworkViewer({
     >
       {artwork && archive && (
         <div className={styles.viewerShell} onClick={handleBackdropClick}>
-          {/* 1. Top HUD Bar */}
+          {/* 1. Compact Top HUD Bar */}
           <header ref={topBarRef} className={styles.viewerTopBar}>
             <div className={styles.topMetaLeft} aria-live="polite">
               <span className={styles.sequenceBadge}>
@@ -330,6 +642,53 @@ export function ArtworkViewer({
             </div>
 
             <div className={styles.topControlsRight}>
+              {/* Interactive Detail Zoom Controls (1x – 3x) */}
+              <div
+                className={styles.zoomControlCluster}
+                role="group"
+                aria-label="Artwork detail zoom controls"
+              >
+                <button
+                  type="button"
+                  className={styles.zoomStepBtn}
+                  disabled={zoomScale <= MIN_ZOOM}
+                  aria-label="Zoom out (-)"
+                  title="Zoom Out (-)"
+                  onClick={handleZoomOut}
+                >
+                  −
+                </button>
+                <button
+                  type="button"
+                  className={styles.zoomReadoutBtn}
+                  aria-label={`Current zoom ${zoomScale.toFixed(1)}x. Click to reset to 1x`}
+                  title="Click to reset zoom to 1.0x (0)"
+                  onClick={handleZoomReset}
+                >
+                  {zoomScale.toFixed(1)}×
+                </button>
+                <button
+                  type="button"
+                  className={styles.zoomStepBtn}
+                  disabled={zoomScale >= MAX_ZOOM}
+                  aria-label="Zoom in (+)"
+                  title="Zoom In (+)"
+                  onClick={handleZoomIn}
+                >
+                  +
+                </button>
+                {isZoomed && (
+                  <button
+                    type="button"
+                    className={styles.zoomResetBtn}
+                    aria-label="Reset zoom to 1x"
+                    onClick={handleZoomReset}
+                  >
+                    Reset
+                  </button>
+                )}
+              </div>
+
               <button
                 type="button"
                 className={`${styles.hudActionBtn} ${
@@ -358,7 +717,7 @@ export function ArtworkViewer({
             </div>
           </header>
 
-          {/* 2. Center Stage + Collapsible Archive Dossier */}
+          {/* 2. Maximized Center Stage + Collapsible Archive Dossier */}
           <div
             className={styles.viewerMainStage}
             data-dossier-open={isDossierOpen ? 'true' : 'false'}
@@ -367,8 +726,6 @@ export function ArtworkViewer({
             <div
               className={styles.canvasStageColumn}
               onClick={handleBackdropClick}
-              onTouchStart={handleTouchStart}
-              onTouchEnd={handleTouchEnd}
             >
               <div
                 ref={viewerFrameRef}
@@ -377,32 +734,66 @@ export function ArtworkViewer({
                 style={
                   {
                     '--viewer-aspect': `${artwork.image.width} / ${artwork.image.height}`,
+                    '--viewer-aspect-num': `${aspectNumeric}`,
                   } as CSSProperties
                 }
               >
                 <div className={styles.viewerMatboard}>
-                  <div className={styles.viewerImageViewport}>
-                    {!imgFailed ? (
-                      <img
-                        key={artwork.id}
-                        src={artwork.image.full || artwork.image.display}
-                        alt={`${artwork.title} — ${artwork.subtitle}`}
-                        width={artwork.image.width}
-                        height={artwork.image.height}
-                        decoding="async"
-                        className={styles.viewerFullImage}
-                        onError={() => setImgFailed(true)}
-                      />
-                    ) : (
-                      <div
-                        className={styles.viewerFallbackPlate}
-                        role="img"
-                        aria-label={`${artwork.title} archive placeholder plate`}
+                  <div
+                    ref={viewportRef}
+                    className={styles.viewerImageViewport}
+                    data-zoomed={isZoomed ? 'true' : 'false'}
+                    data-dragging={isDragging ? 'true' : 'false'}
+                    data-pinching={isPinching ? 'true' : 'false'}
+                    data-reduced-motion={isReducedMotion ? 'true' : 'false'}
+                    onWheel={handleViewportWheel}
+                    onDoubleClick={handleViewportDoubleClick}
+                    onMouseDown={handleMouseDown}
+                    onMouseMove={handleMouseMove}
+                    onMouseUp={handleMouseUpOrLeave}
+                    onMouseLeave={handleMouseUpOrLeave}
+                    onTouchStart={handleTouchStart}
+                    onTouchMove={handleTouchMove}
+                    onTouchEnd={handleTouchEnd}
+                  >
+                    <div
+                      className={styles.viewerZoomCanvas}
+                      style={{
+                        transform: `translate3d(${panOffset.x}px, ${panOffset.y}px, 0) scale(${zoomScale})`,
+                      }}
+                    >
+                      {!imgFailed ? (
+                        <img
+                          key={artwork.id}
+                          src={artwork.image.full || artwork.image.display}
+                          alt={`${artwork.title} — ${artwork.subtitle}`}
+                          width={artwork.image.width}
+                          height={artwork.image.height}
+                          decoding="async"
+                          draggable={false}
+                          className={styles.viewerFullImage}
+                          onError={() => setImgFailed(true)}
+                        />
+                      ) : (
+                        <div
+                          className={styles.viewerFallbackPlate}
+                          role="img"
+                          aria-label={`${artwork.title} archive placeholder plate`}
+                        >
+                          <span>{artwork.catalogNumber} · ARCHIVE PLATE</span>
+                          <strong>{artwork.title}</strong>
+                          <span>Archive Plate Preparing</span>
+                        </div>
+                      )}
+                    </div>
+
+                    {isZoomed && (
+                      <span
+                        className={styles.viewportZoomBadge}
+                        aria-hidden="true"
                       >
-                        <span>{artwork.catalogNumber} · ARCHIVE PLATE</span>
-                        <strong>{artwork.title}</strong>
-                        <span>Archive Plate Preparing</span>
-                      </div>
+                        {zoomScale.toFixed(1)}× · Drag to Pan
+                      </span>
                     )}
                   </div>
                 </div>
@@ -532,7 +923,7 @@ export function ArtworkViewer({
             )}
           </div>
 
-          {/* 3. Bottom HUD Bar */}
+          {/* 3. Compact Bottom HUD Bar */}
           <footer ref={bottomBarRef} className={styles.viewerBottomBar}>
             <div className={styles.bottomTitleGroup}>
               <h2
@@ -550,14 +941,17 @@ export function ArtworkViewer({
 
             <div className={styles.bottomNavControls}>
               <span className={styles.keyboardHintText}>
-                KEYS: ← / → NAVIGATE · I DOSSIER · ESC CLOSE
+                WHEEL / DBL-CLICK ZOOM · ← / → NAVIGATE · I DOSSIER · ESC CLOSE
               </span>
               <button
                 type="button"
                 className={styles.navStepBtn}
                 disabled={totalCount <= 1}
                 aria-label="Previous artwork in exhibition"
-                onClick={onPrevious}
+                onClick={() => {
+                  handleZoomReset();
+                  onPrevious();
+                }}
               >
                 ← Prev Plate
               </button>
@@ -566,7 +960,10 @@ export function ArtworkViewer({
                 className={styles.navStepBtn}
                 disabled={totalCount <= 1}
                 aria-label="Next artwork in exhibition"
-                onClick={onNext}
+                onClick={() => {
+                  handleZoomReset();
+                  onNext();
+                }}
               >
                 Next Plate →
               </button>

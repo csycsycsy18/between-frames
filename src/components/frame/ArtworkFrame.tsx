@@ -1,5 +1,10 @@
 import { useMemo, useRef, useState } from 'react';
-import type { CSSProperties, KeyboardEvent, MouseEvent } from 'react';
+import type {
+  CSSProperties,
+  KeyboardEvent,
+  MouseEvent,
+  PointerEvent as ReactPointerEvent,
+} from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import {
@@ -34,9 +39,22 @@ export function ArtworkFrame({
   const hoverTiltStageRef = useRef<HTMLDivElement>(null);
   const flipperRef = useRef<HTMLDivElement>(null);
   const frontTriggerRef = useRef<HTMLDivElement>(null);
-  const backReturnBtnRef = useRef<HTMLButtonElement>(null);
+  const backSurfaceRef = useRef<HTMLDivElement>(null);
+  const backScrollRef = useRef<HTMLDivElement>(null);
   const imageWrapRef = useRef<HTMLDivElement>(null);
   const glazeRef = useRef<HTMLDivElement>(null);
+
+  // Prevent rapid repeated clicks during 0.68s 3D flip animation from desyncing state
+  const isFlippingRef = useRef(false);
+
+  // Track backface pointer & scroll gesture so scrolling or selecting text never triggers a flip
+  const backGestureRef = useRef({
+    startX: 0,
+    startY: 0,
+    startScrollTop: 0,
+    didMove: false,
+    didScroll: false,
+  });
 
   const [isFlipped, setIsFlipped] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
@@ -60,25 +78,29 @@ export function ArtworkFrame({
   const archive = useMemo(() => resolveArtworkArchive(artwork), [artwork]);
 
   const handleFlipToBack = () => {
+    if (isFlippingRef.current || isFlipped) {
+      return;
+    }
+    if (!isReducedMotion) {
+      isFlippingRef.current = true;
+    }
     setIsFlipped(true);
     requestAnimationFrame(() => {
-      backReturnBtnRef.current?.focus({ preventScroll: true });
+      backSurfaceRef.current?.focus({ preventScroll: true });
     });
   };
 
   const handleFlipToFront = () => {
+    if (isFlippingRef.current || !isFlipped) {
+      return;
+    }
+    if (!isReducedMotion) {
+      isFlippingRef.current = true;
+    }
     setIsFlipped(false);
     requestAnimationFrame(() => {
       frontTriggerRef.current?.focus({ preventScroll: true });
     });
-  };
-
-  const handleToggleFlip = () => {
-    if (isFlipped) {
-      handleFlipToFront();
-    } else {
-      handleFlipToBack();
-    }
   };
 
   const handleExpandViewer = (event: MouseEvent<HTMLButtonElement>) => {
@@ -93,10 +115,81 @@ export function ArtworkFrame({
     }
   };
 
+  const handleBackPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    backGestureRef.current = {
+      startX: event.clientX,
+      startY: event.clientY,
+      startScrollTop: backScrollRef.current?.scrollTop ?? 0,
+      didMove: false,
+      didScroll: false,
+    };
+  };
+
+  const handleBackPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const { startX, startY, didMove } = backGestureRef.current;
+    if (!didMove && Math.hypot(event.clientX - startX, event.clientY - startY) > 7) {
+      backGestureRef.current.didMove = true;
+    }
+  };
+
+  const handleBackScroll = () => {
+    backGestureRef.current.didScroll = true;
+  };
+
+  const handleBackSurfaceClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (isFlippingRef.current || !isFlipped) {
+      return;
+    }
+
+    // 1. Ignore clicks on interactive controls or links inside the backface
+    const target = event.target as HTMLElement | null;
+    if (
+      target?.closest(
+        'button, a, input, textarea, select, [data-no-flip="true"]'
+      )
+    ) {
+      return;
+    }
+
+    // 2. Ignore if the pointer dragged or the backface content scrolled during the gesture
+    const currentScrollTop = backScrollRef.current?.scrollTop ?? 0;
+    if (
+      backGestureRef.current.didMove ||
+      backGestureRef.current.didScroll ||
+      Math.abs(currentScrollTop - backGestureRef.current.startScrollTop) > 2
+    ) {
+      return;
+    }
+
+    // 3. Ignore if the user has selected text (e.g. highlighting/copying a Prompt or story)
+    const selection =
+      typeof window !== 'undefined' ? window.getSelection() : null;
+    if (
+      selection &&
+      !selection.isCollapsed &&
+      selection.toString().trim().length > 0
+    ) {
+      return;
+    }
+
+    handleFlipToFront();
+  };
+
   const handleBackKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'Escape' && isFlipped) {
+    if (!isFlipped) {
+      return;
+    }
+    if (event.key === 'Escape') {
       event.preventDefault();
       event.stopPropagation();
+      handleFlipToFront();
+      return;
+    }
+    if (
+      (event.key === 'Enter' || event.key === ' ') &&
+      event.target === event.currentTarget
+    ) {
+      event.preventDefault();
       handleFlipToFront();
     }
   };
@@ -277,10 +370,12 @@ export function ArtworkFrame({
     () => {
       const flipperEl = flipperRef.current;
       if (!flipperEl) {
+        isFlippingRef.current = false;
         return;
       }
 
       if (isReducedMotion) {
+        isFlippingRef.current = false;
         gsap.killTweensOf(flipperEl);
         gsap.set(flipperEl, {
           rotationY: 0,
@@ -295,6 +390,12 @@ export function ArtworkFrame({
         duration: 0.68,
         ease: 'power3.inOut',
         overwrite: 'auto',
+        onComplete: () => {
+          isFlippingRef.current = false;
+        },
+        onInterrupt: () => {
+          isFlippingRef.current = false;
+        },
       });
     },
     { scope: rootRef, dependencies: [isFlipped, isReducedMotion] }
@@ -354,6 +455,7 @@ export function ArtworkFrame({
             >
               {/* ============================================================
                   FRONT FACE: Sculpted Pearl Bevel + Matboard + Artwork Plate
+                  Single-click anywhere on front body flips 180deg to back.
                   ============================================================ */}
               <div
                 className={`${styles.outerBevelFrame} ${styles.frameFaceFront}`}
@@ -364,13 +466,13 @@ export function ArtworkFrame({
 
                 <div className={styles.matboardPassepartout}>
                   <div className={styles.canvasViewport}>
-                    {/* Primary Frame Body Trigger -> Flips Frame 180deg */}
+                    {/* Primary Front Surface -> Single-click flips 180deg to Back */}
                     <div
                       ref={frontTriggerRef}
                       role="button"
                       tabIndex={isFlipped ? -1 : 0}
                       aria-expanded={isFlipped}
-                      aria-label={`${artwork.title} (${artwork.categoryBadge}) — Click or press Enter to flip frame and read archival record`}
+                      aria-label={`${artwork.title} (${artwork.categoryBadge}) — Click or press Enter to flip frame to creation archive`}
                       className={styles.frameFrontTrigger}
                       onClick={handleFlipToBack}
                       onKeyDown={handleFrontKeyDown}
@@ -431,12 +533,6 @@ export function ArtworkFrame({
                           Placeholder · {artwork.aspectRatio}
                         </span>
                       )}
-
-                      {/* Bottom-right Subtle Flip Hint */}
-                      <span className={styles.flipHintBadge} aria-hidden="true">
-                        <span>↻</span>
-                        <span>Flip Archive</span>
-                      </span>
                     </div>
 
                     {/* Dedicated Fullscreen Expand Control (Isolated from 3D Flip) */}
@@ -446,7 +542,7 @@ export function ArtworkFrame({
                         tabIndex={isFlipped ? -1 : 0}
                         className={styles.expandViewerBtn}
                         aria-label={`Expand ${artwork.title} in fullscreen viewer`}
-                        title="Expand in Fullscreen Viewer (GSAP Flip)"
+                        title="Expand in Fullscreen Viewer"
                         onClick={handleExpandViewer}
                       >
                         <span
@@ -463,51 +559,52 @@ export function ArtworkFrame({
               </div>
 
               {/* ============================================================
-                  BACK FACE: Pearl White Archival Dossier Card (rotateY 180deg)
+                  BACK FACE: Symmetrical Pearl White Archival Dossier Card
+                  Single-click anywhere on back face flips back to front (0deg),
+                  while scrolling text or selecting Prompt text is protected.
                   ============================================================ */}
               <div
                 className={`${styles.outerBevelFrame} ${styles.frameFaceBack}`}
                 inert={!isFlipped ? true : undefined}
                 aria-hidden={!isFlipped}
-                onKeyDown={handleBackKeyDown}
               >
-                <div className={styles.backArchiveMatboard}>
+                <div
+                  ref={backSurfaceRef}
+                  role="button"
+                  tabIndex={isFlipped ? 0 : -1}
+                  aria-label={`Creation archive for ${artwork.title} — Click or press Enter, Space, or Escape to flip back to artwork`}
+                  className={styles.backArchiveMatboard}
+                  onPointerDown={handleBackPointerDown}
+                  onPointerMove={handleBackPointerMove}
+                  onClick={handleBackSurfaceClick}
+                  onKeyDown={handleBackKeyDown}
+                >
                   {/* Back Header Bar */}
                   <div className={styles.backHeaderBar}>
                     <span className={styles.backArchiveCode}>
                       ARCHIVE · {artwork.catalogNumber}
                     </span>
-                    <div className={styles.backHeaderActions}>
-                      {onSelect && (
+                    {onSelect && (
+                      <div className={styles.backHeaderActions}>
                         <button
                           type="button"
                           tabIndex={isFlipped ? 0 : -1}
-                          className={styles.backActionBtn}
+                          className={styles.backExpandBtn}
                           aria-label={`Expand ${artwork.title} in fullscreen viewer`}
                           onClick={handleExpandViewer}
                         >
-                          ⤢ Fullscreen
+                          <span aria-hidden="true">⤢</span>
+                          <span>Expand</span>
                         </button>
-                      )}
-                      <button
-                        ref={backReturnBtnRef}
-                        type="button"
-                        tabIndex={isFlipped ? 0 : -1}
-                        className={`${styles.backActionBtn} ${styles.backActionBtnPrimary}`}
-                        aria-label={`Flip ${artwork.title} back to artwork front`}
-                        onClick={handleFlipToFront}
-                      >
-                        ↺ Flip to Front
-                      </button>
-                    </div>
+                      </div>
+                    )}
                   </div>
 
                   {/* Scrollable Archival Body (Scroll & Text Selection Safe) */}
                   <div
+                    ref={backScrollRef}
                     className={styles.backScrollBody}
-                    tabIndex={isFlipped ? 0 : -1}
-                    role="region"
-                    aria-label={`${artwork.title} creation archive`}
+                    onScroll={handleBackScroll}
                   >
                     <div className={styles.backTitleGroup}>
                       <h4 className={styles.backTitle}>{artwork.title}</h4>
@@ -610,16 +707,6 @@ export function ArtworkFrame({
                       </p>
                     )}
                   </div>
-
-                  {/* Back Footer Return Bar */}
-                  <button
-                    type="button"
-                    tabIndex={isFlipped ? 0 : -1}
-                    className={styles.backFooterBar}
-                    onClick={handleFlipToFront}
-                  >
-                    ↺ Return to Artwork Front (or press Esc)
-                  </button>
                 </div>
               </div>
             </div>
@@ -649,24 +736,7 @@ export function ArtworkFrame({
 
         <div className={styles.captionMetaRow}>
           <span>{aiMetaSummary || photoMetaSummary || artwork.aspectRatio}</span>
-          <div className={styles.captionActionLinks}>
-            <button
-              type="button"
-              className={styles.captionFlipLink}
-              onClick={handleToggleFlip}
-            >
-              {isFlipped ? '↺ View Artwork' : '↻ Archive Back'}
-            </button>
-            {onSelect && (
-              <button
-                type="button"
-                className={styles.captionFlipLink}
-                onClick={handleExpandViewer}
-              >
-                ⤢ Fullscreen
-              </button>
-            )}
-          </div>
+          <span>{artwork.aspectRatio}</span>
         </div>
       </footer>
     </article>

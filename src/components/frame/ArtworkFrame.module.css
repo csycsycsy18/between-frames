@@ -32,7 +32,7 @@
   will-change: transform;
 }
 
-/*Layer 1: Pearl White / Warm Ivory Sculpted Outer Bevel (Front & Back Faces) */
+/* Layer 1: Pearl White / Warm Ivory Sculpted Outer Bevel (Front & Back Faces) */
 .outerBevelFrame {
   position: relative;
   width: 100%;
@@ -173,7 +173,7 @@
   box-shadow: var(--frame-inner-cut);
 }
 
-/* Interactive Front Body Trigger (Flips Frame to Back Archive Card) */
+/* Interactive Front Body Trigger (Single-Click Flips Frame to Back Archive Card) */
 .frameFrontTrigger {
   position: relative;
   width: 100%;
@@ -284,43 +284,8 @@
   line-height: 1;
 }
 
-/* Subtle Bottom-Right Flip Hint Pill on Front Face */
-.flipHintBadge {
-  position: absolute;
-  bottom: 0.65rem;
-  right: 0.65rem;
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.24rem 0.6rem;
-  border-radius: var(--radius-pill);
-  background: rgba(248, 249, 251, 0.86);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.88);
-  color: var(--text-stone-subtle);
-  font-family: var(--font-sans);
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.05em;
-  pointer-events: none;
-  opacity: 0.86;
-  transition:
-    opacity var(--duration-fast) var(--ease-out-quart),
-    color var(--duration-fast) var(--ease-out-quart),
-    background-color var(--duration-fast) var(--ease-out-quart);
-}
-
-.frameFrontTrigger:hover .flipHintBadge,
-.frameFrontTrigger:focus-visible .flipHintBadge {
-  opacity: 1;
-  background: rgba(248, 249, 251, 0.96);
-  color: var(--text-charcoal);
-}
-
 /* ============================================================================
-   Back Face: Pearl White Archival Dossier Card
+   Back Face: Symmetrical Click-to-Flip Pearl White Archival Dossier Card
    ============================================================================ */
 .backArchiveMatboard {
   width: 100%;
@@ -337,6 +302,13 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  cursor: pointer;
+  outline: none;
+}
+
+.backArchiveMatboard:focus-visible {
+  outline: 2px solid var(--accent-active-ink);
+  outline-offset: -2px;
 }
 
 .backHeaderBar {
@@ -367,17 +339,21 @@
   gap: 0.4rem;
 }
 
-.backActionBtn {
+.backExpandBtn {
   appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
   border: 1px solid var(--line-architectural-strong);
   background: var(--bg-pearl-surface);
   color: var(--text-charcoal);
-  padding: 0.26rem 0.62rem;
+  padding: 0.28rem 0.65rem;
   border-radius: var(--radius-pill);
   font-family: var(--font-sans);
   font-size: 0.68rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   cursor: pointer;
   transition:
     background-color var(--duration-fast) var(--ease-out-quart),
@@ -385,24 +361,13 @@
     border-color var(--duration-fast) var(--ease-out-quart);
 }
 
-.backActionBtn:hover {
+.backExpandBtn:hover {
   background: var(--accent-active-ink);
   border-color: var(--accent-active-ink);
   color: var(--bg-pearl-surface);
 }
 
-.backActionBtnPrimary {
-  background: var(--accent-active-ink);
-  border-color: var(--accent-active-ink);
-  color: var(--bg-pearl-surface);
-}
-
-.backActionBtnPrimary:hover {
-  background: var(--text-charcoal);
-  border-color: var(--text-charcoal);
-}
-
-/* Scrollable Backface Content Area (Isolated from Frame Flip Click) */
+/* Scrollable Backface Content Area (Scroll & Text Selection Protected from Accidental Flip) */
 .backScrollBody {
   flex: 1;
   min-height: 0;
@@ -462,6 +427,9 @@
   line-height: 1.6;
   color: var(--text-charcoal);
   margin: 0;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
 }
 
 .backSpecGrid {
@@ -496,6 +464,9 @@
   color: var(--text-charcoal);
   font-variant-numeric: tabular-nums;
   word-break: break-word;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
 }
 
 .backPromptBox {
@@ -509,6 +480,9 @@
   color: var(--text-charcoal);
   margin: 0;
   word-break: break-word;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
 }
 
 .backPromptBoxMuted {
@@ -525,31 +499,6 @@
   padding-top: 0.35rem;
   border-top: 1px dashed var(--line-architectural);
   margin: 0;
-}
-
-.backFooterBar {
-  appearance: none;
-  width: 100%;
-  border: none;
-  border-top: 1px solid var(--line-architectural);
-  background: rgba(248, 249, 251, 0.9);
-  color: var(--text-stone-subtle);
-  padding: 0.5rem 0.85rem;
-  font-family: var(--font-sans);
-  font-size: 0.7rem;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-align: center;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition:
-    background-color var(--duration-fast) var(--ease-out-quart),
-    color var(--duration-fast) var(--ease-out-quart);
-}
-
-.backFooterBar:hover {
-  background: var(--bg-warm-ivory);
-  color: var(--text-charcoal);
 }
 
 /* Graceful Missing/Error Image Archive Plate */
@@ -681,30 +630,6 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.4rem;
-}
-
-.captionActionLinks {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.captionFlipLink {
-  appearance: none;
-  border: none;
-  background: none;
-  padding: 0;
-  font-family: var(--font-sans);
-  font-size: var(--text-micro);
-  font-weight: 600;
-  color: var(--accent-active-ink);
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.captionFlipLink:hover {
-  color: var(--text-charcoal);
 }
 
 @media (max-width: 640px) {
