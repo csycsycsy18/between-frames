@@ -11,8 +11,8 @@
 | **当前所处批次** | **交付 B（Batch B：沉浸式首页与中央展厅 / Stage 1.2 · 强制视觉关卡 1）+ 正式需求补充与文档同步** |
 | **开发状态** | **已完成交付 B 编码、审查收口微调（`c579364`）及 Batch C/D 正式需求补充文档同步** |
 | **审查状态 (`between-frames-reviewer`)** | **交付 B 审查收口微调已完成** |
-| **用户验收状态** | **交付 A 已验收通过（`3b0bc30`）；交付 B 已完成收口微调（`c579364`），待用户确认历史/当前 Tag 与批准启动交付 C** |
-| **GitHub 私有仓库备份状态** | **已连接 `origin` (`https://github.com/csycsycsy18/between-frames`)，`master` 分支已建立跟踪并完成首次远程推送（至 `c579364`）；各阶段 `batch-*-approved` Tag 待用户确认后创建并推送** |
+| **用户验收状态** | **交付 A 已验收通过（`3b0bc30`，Tag: `batch-a-approved`）；交付 B 已验收通过（`c579364`，Tag: `batch-b-approved`），待用户明确批准启动交付 C** |
+| **GitHub 私有仓库备份状态** | **已连接 `origin` (`https://github.com/csycsycsy18/between-frames`)，`master` 分支以及稳定版本标签 `batch-a-approved` (`3b0bc30`)、`batch-b-approved` (`c579364`) 均已同步推送至远程** |
 | **阶段门禁（Stage Gate）** | 🔒 **LOCKED — 未获用户明确批准前，严禁提前进入交付 C（Batch C）或交付 D（Batch D）** |
 | **最近更新日期** | `2026-11-02` |
 
@@ -25,8 +25,8 @@
 | 批次 | 对应阶段 | 核心范围 | 状态 | 对应 Git Commit | 审查结论 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **基线** | Pre-Stage 1.0 | 初始 Vite + React 19 + TS 5.9 模板与技能库归档 | ✅ 已完成 | `37cd7b8` | N/A |
-| **交付 A** | Stage 1.0 + 1.1 | 工程基础、标准设计令牌、字体排版、空间光影背景、顶栏、珍珠白立体画框 `ArtworkFrame`、12 幅占位作品与视觉设计系统样板页 | ✅ **已完成（用户验收通过）** | `8b53880`, `3161d61`, `3b0bc30` | 已通过 |
-| **交付 B** | Stage 1.2 | 沉浸式首页 `EntranceHero`（入场仪式+跳过机制）、鼠标多层视差 `usePointerParallax` 与中央展厅 `AtriumHall`（强制视觉关卡 1） | 🟡 **审查收口微调完成 / 待批准进入 Batch C** | `9ed75a6`, `83f18ad`, `c579364` | 已收口微调 |
+| **交付 A** | Stage 1.0 + 1.1 | 工程基础、标准设计令牌、字体排版、空间光影背景、顶栏、珍珠白立体画框 `ArtworkFrame`、12 幅占位作品与视觉设计系统样板页 | ✅ **已完成（用户验收通过 · `batch-a-approved`）** | `8b53880`, `3161d61`, `3b0bc30` | 已通过 |
+| **交付 B** | Stage 1.2 | 沉浸式首页 `EntranceHero`（入场仪式+跳过机制）、鼠标多层视差 `usePointerParallax` 与中央展厅 `AtriumHall`（强制视觉关卡 1） | ✅ **已完成（用户验收通过 · `batch-b-approved`）** | `9ed75a6`, `83f18ad`, `c579364` | 已通过 |
 | **交付 C** | Stage 1.3 | **动态作品集合（增删/隐藏 `published`/排序 `order`）+ 背面元数据预留（`aiMeta`/`photoMeta`）**、`AiArtWing`（12 列非对称沙龙画廊）与 `PhotographyWing`（桌面端 `ScrollTrigger` 横向长廊 + **手机端横向触摸滑动 `scroll-snap-type: x mandatory` 摄影长廊**；纵向吸附备选）（强制视觉关卡 2） | ⏳ 未开始（门禁锁定） | — | — |
 | **交付 D** | Stage 1.4 | **双面画框 3D 翻转（点击画框主体 `rotateY(180deg)` 查看背面档案卡）+ 专属放大按钮触发 `ArtworkViewer`（GSAP `Flip` 原位无缝放大/缩回检视器）** + `AboutSpace` 策展人空间与 `GalleryFooter` | ⏳ 未开始（门禁锁定） | — | — |
 | **交付 E** | Stage 1.5 | 全站多视口响应式校准、无障碍焦点环与 `prefers-reduced-motion` 全面核验、性能实测与 `README.md` | ⏳ 未开始（门禁锁定） | — | — |
@@ -44,8 +44,8 @@
 | 批次 | 最终验收 Commit SHA | 稳定版本 Git Tag | GitHub 同步状态 (`origin`) | 用户批准情况 | 可恢复版本信息（非破坏性回滚命令） |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **基线 (Baseline)** | `37cd7b8` | — | ✅ 已同步至 `origin/master` | ✅ 已确认 | `git switch -c rollback/baseline 37cd7b8` |
-| **交付 A (Batch A)** | `3b0bc30` *(待用户最终核对确认用于补建 Tag)* | `batch-a-approved` *(⏸️ 未创建，待用户确认后补建)* | ✅ Commit `3b0bc30` 已在 `origin/master`；Tag 未推送 | ✅ 用户已验收通过（含 `±4.8°` 倾角微调） | `git switch -c rollback/batch-a 3b0bc30` |
-| **交付 B (Batch B)** | `c579364` *(候选最终验收提交，含 P1-1 监听清理与文档同步)* | `batch-b-approved` *(⏸️ 未创建，待用户确认后创建)* | ✅ Commit `c579364` 已在 `origin/master`；Tag 未推送 | 🟡 导航问题已确认解决，审查收口微调已完成，待用户最终确认 Tag | `git switch -c rollback/batch-b c579364`（退回交付 A：`git switch -c rollback/to-batch-a 3b0bc30`） |
+| **交付 A (Batch A)** | `3b0bc30` | `batch-a-approved` *(✅ 已创建，指向 `3b0bc30`)* | ✅ Commit 与 `batch-a-approved` Tag 均已推送至 `origin` | ✅ 用户已验收通过并授权补建 Tag | `git switch -c rollback/batch-a batch-a-approved` |
+| **交付 B (Batch B)** | `c579364` | `batch-b-approved` *(✅ 已创建，指向 `c579364`)* | ✅ Commit 与 `batch-b-approved` Tag 均已推送至 `origin` | ✅ 用户已验收通过并授权补建 Tag | `git switch -c rollback/batch-b batch-b-approved`（退回交付 A：`git switch -c rollback/to-batch-a batch-a-approved`） |
 | **交付 C (Batch C)** | — *(待开发)* | `batch-c-approved` *(未创建)* | ⏳ 未开始 | ⏳ 待开发与验收 | — |
 | **交付 D (Batch D)** | — *(待开发)* | `batch-d-approved` *(未创建)* | ⏳ 未开始 | ⏳ 待开发与验收 | — |
 | **交付 E (Batch E)** | — *(待开发)* | `batch-e-approved` *(未创建)* | ⏳ 未开始 | ⏳ 待开发与验收 | — |
@@ -160,11 +160,12 @@
 
 | Commit SHA | 提交时间 | Commit Message | 变更规模 | 阶段角色 |
 | :--- | :--- | :--- | :--- | :--- |
-| `c579364` | `2026-11-01 21:58:02 +0800` | `fix(batch-b): prevent abort listener leak on rapid navigation and sync progress docs` | `2 files changed, 29 insertions(+), 8 deletions(-)` | **交付 B 审查收口微调（P1-1 监听清理 & P2-3 文档同步）** |
+| `7270b25` | `2026-11-02 09:06:41 +0800` | `docs(plan): supplement Git tag backup protocol, dynamic artworks, mobile photo snap corridor, and dual-sided frame flip` | `3 files changed, 325 insertions(+), 96 deletions(-)` | **2026-11-02 正式需求补充与文档同步** |
+| `c579364` | `2026-11-01 21:58:02 +0800` | `fix(batch-b): prevent abort listener leak on rapid navigation and sync progress docs` | `2 files changed, 29 insertions(+), 8 deletions(-)` | **交付 B 审查收口微调（`batch-b-approved` 终态）** |
 | `c75413f` | `2026-11-01 21:47:02 +0800` | `docs(rules): require step-by-step manual verification guide after every stage delivery` | `2 files changed, 4 insertions(+), 2 deletions(-)` | **协作规范补充：强制附带人工验收指南** |
 | `83f18ad` | `2026-11-01 21:43:11 +0800` | `fix(batch-b): resolve Active mode scroll navigation autoKill conflict and transform offset` | `3 files changed, 133 insertions(+), 34 deletions(-)` | **交付 B 导航滚动冲突定点修复** |
 | `9ed75a6` | `2026-11-01 21:27:49 +0800` | `feat(batch-b): implement Entrance hero ritual, layered pointer parallax, and Atrium spatial hall` | `14 files changed, 2470 insertions(+), 128 deletions(-)` | **交付 B 功能主提交** |
-| `3b0bc30` | `2026-11-01 21:15:29 +0800` | `style(batch-a): tune ArtworkFrame hover 3D tilt to ±4.8deg per user feedback` | `5 files changed, 36 insertions(+), 36 deletions(-)` | **交付 A 画框 `±4.8°` 倾角微调提交（交付 A 终态）** |
+| `3b0bc30` | `2026-11-01 21:15:29 +0800` | `style(batch-a): tune ArtworkFrame hover 3D tilt to ±4.8deg per user feedback` | `5 files changed, 36 insertions(+), 36 deletions(-)` | **交付 A 画框 `±4.8°` 倾角微调提交（`batch-a-approved` 终态）** |
 | `3161d61` | `2026-11-01 20:55:56 +0800` | `fix(batch-a): resolve review findings for tokens, motion persistence, frame tilt, and 12 placeholders` | `26 files changed, 754 insertions(+), 322 deletions(-)` | **交付 A 审查定点修复原子提交** |
 | `676faa0` | `2026-11-01 20:31:11 +0800` | `docs(progress): sync CLS wording, 6-vs-12 placeholder deviation, safe rollback, and bundle tracking` | `2 files changed, 40 insertions(+), 29 deletions(-)` | **进度文档事实同步提交** |
 | `5043f60` | `2026-11-01 20:24:55 +0800` | `docs(rules): refine AGENTS.md review context, a11y contrast, CLS target, and release rules` | `4 files changed, 35 insertions(+), 31 deletions(-)` | **规则与约束微调提交** |
