@@ -8,7 +8,7 @@
 .horizonPreviewSection {
   position: relative;
   z-index: var(--z-content);
-  padding: 0 var(--space-gutter) var(--space-3xl);
+  padding: clamp(2.5rem, 5vw, 4rem) var(--space-gutter) var(--space-3xl);
 }
 
 .horizonCard {

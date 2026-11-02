@@ -12,8 +12,8 @@ export interface GalleryHeaderProps {
 const GALLERY_ZONES = [
   { id: 'entrance', label: 'Entrance' },
   { id: 'atrium', label: 'Atrium Hall' },
-  { id: 'wing-portal-ai', label: 'Wing I · AI Art' },
-  { id: 'wing-portal-photo', label: 'Wing II · Photography' },
+  { id: 'ai-art', label: 'Wing I · AI Art' },
+  { id: 'photography', label: 'Wing II · Photography' },
 ] as const;
 
 const ATELIER_ZONES = [

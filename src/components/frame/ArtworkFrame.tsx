@@ -217,6 +217,29 @@ export function ArtworkFrame({
   );
 
   const isAiArt = artwork.category === ARTWORK_CATEGORIES.AI_ART;
+  const aiMetaSummary = artwork.aiMeta
+    ? [artwork.aiMeta.themeTag, artwork.aiMeta.aspectSpec]
+        .filter(Boolean)
+        .join(' · ')
+    : '';
+  const photoFocalSummary = artwork.photoMeta
+    ? (artwork.photoMeta.lensOrFocal ??
+      [
+        artwork.photoMeta.focalLength,
+        artwork.photoMeta.aperture,
+        artwork.photoMeta.shutterSpeed,
+      ]
+        .filter(Boolean)
+        .join(' · '))
+    : '';
+  const photoMetaSummary = artwork.photoMeta
+    ? [
+        artwork.photoMeta.location,
+        photoFocalSummary || artwork.photoMeta.camera,
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : '';
 
   return (
     <article
@@ -331,18 +354,12 @@ export function ArtworkFrame({
 
         <p className={styles.artworkSubtitle}>{artwork.subtitle}</p>
 
-        <div className={styles.captionMetaRow}>
-          {artwork.aiMeta && (
-            <span>
-              {artwork.aiMeta.themeTag} · {artwork.aiMeta.aspectSpec}
-            </span>
-          )}
-          {artwork.photoMeta && (
-            <span>
-              {artwork.photoMeta.location} · {artwork.photoMeta.lensOrFocal}
-            </span>
-          )}
-        </div>
+        {(aiMetaSummary || photoMetaSummary) && (
+          <div className={styles.captionMetaRow}>
+            {aiMetaSummary && <span>{aiMetaSummary}</span>}
+            {photoMetaSummary && <span>{photoMetaSummary}</span>}
+          </div>
+        )}
       </footer>
     </article>
   );

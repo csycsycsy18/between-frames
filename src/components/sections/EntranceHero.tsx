@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import type { ArtworkItem } from '../../types/gallery';
+import { formatArchiveNumber } from '../../data/artworks';
 import { usePointerParallax } from '../../hooks/usePointerParallax';
 import { ArtworkFrame } from '../frame/ArtworkFrame';
 import styles from './EntranceHero.module.css';
@@ -9,6 +10,8 @@ import styles from './EntranceHero.module.css';
 export interface EntranceHeroProps {
   /** Featured focal artwork for the Entrance room (`ai-01`) */
   featuredArtwork: ArtworkItem;
+  /** Total published artworks across all wings (dynamically computed, never hardcoded) */
+  totalPublishedCount?: number;
   /** Effective reduced-motion flag */
   isReducedMotion: boolean;
   /** Smooth navigation handler to Atrium or exhibition wings */
@@ -19,6 +22,7 @@ export interface EntranceHeroProps {
 
 export function EntranceHero({
   featuredArtwork,
+  totalPublishedCount = 12,
   isReducedMotion,
   onNavigateSection,
   onSelectArtwork,
@@ -290,7 +294,7 @@ export function EntranceHero({
               <button
                 type="button"
                 className={styles.wingQuickBtn}
-                onClick={() => onNavigateSection('wing-portal-ai')}
+                onClick={() => onNavigateSection('ai-art')}
               >
                 <span className={styles.wingQuickIndex}>WING I</span>
                 <span>AI Art · NovelAI</span>
@@ -298,7 +302,7 @@ export function EntranceHero({
               <button
                 type="button"
                 className={styles.wingQuickBtn}
-                onClick={() => onNavigateSection('wing-portal-photo')}
+                onClick={() => onNavigateSection('photography')}
               >
                 <span className={styles.wingQuickIndex}>WING II</span>
                 <span>Photography</span>
@@ -308,7 +312,10 @@ export function EntranceHero({
 
           <div className={styles.datumLedger} data-entrance-reveal="line">
             <div className={styles.datumItem}>
-              <span className={styles.datumValue}>12 Plates</span>
+              <span className={styles.datumValue}>
+                {formatArchiveNumber(totalPublishedCount)}{' '}
+                {totalPublishedCount === 1 ? 'Plate' : 'Plates'}
+              </span>
               <span className={styles.datumLabel}>Curated Archive</span>
             </div>
             <div className={styles.datumItem}>

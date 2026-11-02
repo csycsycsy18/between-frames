@@ -2,17 +2,18 @@ import { useRef } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import type { ArtworkItem } from '../../types/gallery';
+import { formatArchiveNumber } from '../../data/artworks';
 import { ArtworkFrame } from '../frame/ArtworkFrame';
 import styles from './AtriumHall.module.css';
 
 export interface AtriumHallProps {
-  /** Featured portal artwork for AI Art Wing (`ai-02`) */
-  aiPortalArtwork: ArtworkItem;
-  /** Featured portal artwork for Photography Wing (`photo-01`) */
-  photoPortalArtwork: ArtworkItem;
-  /** Full list of AI Art works for catalog preview strip */
+  /** Featured portal artwork for AI Art Wing (undefined if wing has 0 published works) */
+  aiPortalArtwork?: ArtworkItem;
+  /** Featured portal artwork for Photography Wing (undefined if wing has 0 published works) */
+  photoPortalArtwork?: ArtworkItem;
+  /** Full list of published AI Art works for catalog preview strip */
   aiArtworks: ArtworkItem[];
-  /** Full list of Photography works for catalog preview strip */
+  /** Full list of published Photography works for catalog preview strip */
   photoArtworks: ArtworkItem[];
   /** Effective reduced-motion flag */
   isReducedMotion: boolean;
@@ -269,7 +270,8 @@ export function AtriumHall({
                     WING I · SALON OF IMAGINED REALMS
                   </span>
                   <span className={styles.wingCountTag}>
-                    06 PLATES · NOVELAI
+                    {formatArchiveNumber(aiArtworks.length)}{' '}
+                    {aiArtworks.length === 1 ? 'PLATE' : 'PLATES'} · NOVELAI
                   </span>
                 </div>
 
@@ -286,20 +288,28 @@ export function AtriumHall({
                   </p>
                 </div>
 
-                <div className={styles.portalFrameShowcase}>
-                  <div className={styles.portalFrameInnerAi}>
-                    <ArtworkFrame
-                      artwork={aiPortalArtwork}
-                      isReducedMotion={isReducedMotion}
-                      onSelect={onSelectArtwork}
-                    />
+                {aiPortalArtwork && (
+                  <div className={styles.portalFrameShowcase}>
+                    <div className={styles.portalFrameInnerAi}>
+                      <ArtworkFrame
+                        artwork={aiPortalArtwork}
+                        isReducedMotion={isReducedMotion}
+                        onSelect={onSelectArtwork}
+                      />
+                    </div>
                   </div>
-                </div>
+                )}
 
                 <div className={styles.collectionRoster}>
                   <div className={styles.rosterHeader}>
                     <span>WING I ARCHIVE ROSTER</span>
-                    <span>3:4 · 4:5 · 1:1 · 16:9 · 2:3</span>
+                    <span>
+                      {aiArtworks.length > 0
+                        ? Array.from(
+                            new Set(aiArtworks.map((item) => item.aspectRatio))
+                          ).join(' · ')
+                        : 'CURATION IN PREPARATION'}
+                    </span>
                   </div>
                   <div className={styles.rosterChips}>
                     {aiArtworks.map((item) => (
@@ -344,7 +354,9 @@ export function AtriumHall({
                     WING II · CORRIDOR OF CAPTURED LIGHT
                   </span>
                   <span className={styles.wingCountTag}>
-                    06 PLATES · STILL FRAME
+                    {formatArchiveNumber(photoArtworks.length)}{' '}
+                    {photoArtworks.length === 1 ? 'PLATE' : 'PLATES'} · STILL
+                    FRAME
                   </span>
                 </div>
 
@@ -363,20 +375,30 @@ export function AtriumHall({
                   </p>
                 </div>
 
-                <div className={styles.portalFrameShowcase}>
-                  <div className={styles.portalFrameInnerPhoto}>
-                    <ArtworkFrame
-                      artwork={photoPortalArtwork}
-                      isReducedMotion={isReducedMotion}
-                      onSelect={onSelectArtwork}
-                    />
+                {photoPortalArtwork && (
+                  <div className={styles.portalFrameShowcase}>
+                    <div className={styles.portalFrameInnerPhoto}>
+                      <ArtworkFrame
+                        artwork={photoPortalArtwork}
+                        isReducedMotion={isReducedMotion}
+                        onSelect={onSelectArtwork}
+                      />
+                    </div>
                   </div>
-                </div>
+                )}
 
                 <div className={styles.collectionRoster}>
                   <div className={styles.rosterHeader}>
                     <span>WING II ARCHIVE ROSTER</span>
-                    <span>16:9 · 3:2 · 2:3 · 4:5 · 1:1</span>
+                    <span>
+                      {photoArtworks.length > 0
+                        ? Array.from(
+                            new Set(
+                              photoArtworks.map((item) => item.aspectRatio)
+                            )
+                          ).join(' · ')
+                        : 'CURATION IN PREPARATION'}
+                    </span>
                   </div>
                   <div className={styles.rosterChips}>
                     {photoArtworks.map((item) => (
@@ -392,7 +414,7 @@ export function AtriumHall({
 
                 <div className={styles.portalFooter}>
                   <span className={styles.portalSpatialSpec}>
-                    Horizontal Scroll Corridor / Editorial Flow
+                    Desktop Scroll Corridor · Mobile Touch Snap
                   </span>
                   <button
                     type="button"

@@ -1,0 +1,582 @@
+.aiWingSection {
+  position: relative;
+  width: 100%;
+  padding: clamp(4.5rem, 8vw, 7.5rem) var(--space-gutter) clamp(4rem, 7vw, 6.5rem);
+  z-index: 2;
+}
+
+.wingContainer {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+/* ============================================================================
+   1. Exhibition Wing Header & Curatorial Filter Bar
+   ============================================================================ */
+.wingHeader {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-lg);
+  align-items: end;
+  padding-bottom: var(--space-xl);
+  border-bottom: 1px solid var(--line-architectural);
+}
+
+.headerTitleColumn {
+  grid-column: 1 / span 7;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.eyebrowRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.roomIndexBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.32rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--glass-gallery-surface);
+  border: 1px solid rgba(157, 184, 211, 0.42);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-active-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.roomIndexBadge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-silver-blue);
+  box-shadow: 0 0 0 3px rgba(157, 184, 211, 0.24);
+}
+
+.wingSubtleTag {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-stone-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.wingTitle {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 4vw, 3.65rem);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  color: var(--text-charcoal);
+  margin: 0;
+}
+
+.wingTitleSub {
+  display: block;
+  margin-top: 0.35rem;
+  font-family: var(--font-sans);
+  font-size: clamp(0.95rem, 1.3vw, 1.125rem);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--text-warm-gray);
+}
+
+.headerMetaColumn {
+  grid-column: 8 / span 5;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  justify-self: end;
+  width: 100%;
+}
+
+.curatorialStatement {
+  font-family: var(--font-sans);
+  font-size: 0.96875rem;
+  line-height: 1.72;
+  color: var(--text-warm-gray);
+  margin: 0;
+}
+
+.wingLedgerStrip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: 0.65rem 0.95rem;
+  border-radius: var(--radius-sm);
+  background: rgba(248, 249, 251, 0.74);
+  border: 1px solid var(--line-architectural);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-stone-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.ledgerCountStrong {
+  color: var(--text-charcoal);
+  font-weight: 600;
+}
+
+/* Format Filter Bar */
+.filterToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(
+    135deg,
+    rgba(248, 249, 251, 0.86) 0%,
+    rgba(234, 242, 248, 0.64) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow: var(--shadow-ambient-sm);
+}
+
+.filterGroup {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.filterLabel {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-stone-subtle);
+  margin-right: 0.35rem;
+}
+
+.filterPill {
+  appearance: none;
+  border: 1px solid var(--line-architectural);
+  background: rgba(247, 243, 236, 0.65);
+  color: var(--text-warm-gray);
+  padding: 0.4rem 0.85rem;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-sans);
+  font-size: 0.78125rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color var(--duration-fast) var(--ease-out-quart),
+    border-color var(--duration-fast) var(--ease-out-quart),
+    color var(--duration-fast) var(--ease-out-quart),
+    transform var(--duration-fast) var(--ease-out-quart);
+}
+
+.filterPill:hover {
+  background: var(--bg-pearl-surface);
+  border-color: var(--accent-silver-blue);
+  color: var(--text-charcoal);
+}
+
+.filterPillActive {
+  background: var(--accent-active-ink);
+  border-color: var(--accent-active-ink);
+  color: var(--bg-pearl-surface);
+}
+
+.filterPillActive:hover {
+  background: var(--text-charcoal);
+  border-color: var(--text-charcoal);
+  color: var(--bg-pearl-surface);
+}
+
+.filterPillCount {
+  font-size: 0.7rem;
+  opacity: 0.86;
+}
+
+.salonStatusHint {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  color: var(--text-stone-subtle);
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================================
+   2. 12-Column Asymmetric Salon Matrix (Dynamic Collection Support)
+   ============================================================================ */
+.salonMatrix {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: clamp(1.5rem, 3vw, 2.75rem);
+  row-gap: clamp(3rem, 6vw, 5.25rem);
+  align-items: start;
+}
+
+/* Solo Exhibition Layout (when collection or filter has exactly 1 work) */
+.salonMatrixSingle .salonPedestal {
+  grid-column: 3 / span 8 !important;
+  margin-top: 0 !important;
+}
+
+.salonPedestal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  grid-column: 1 / span 6;
+}
+
+/* 6-Slot Asymmetric Golden-Ratio Salon Cycle (Desktop >= 1024px) */
+.salonPedestal[data-salon-slot='0'] {
+  grid-column: 1 / span 6;
+}
+
+.salonPedestal[data-salon-slot='1'] {
+  grid-column: 8 / span 5;
+  margin-top: clamp(2.5rem, 5.5vw, 5rem);
+}
+
+.salonPedestal[data-salon-slot='2'] {
+  grid-column: 2 / span 4;
+  margin-top: 0.5rem;
+}
+
+.salonPedestal[data-salon-slot='3'] {
+  grid-column: 6 / span 7;
+  margin-top: clamp(1.75rem, 4vw, 3.5rem);
+}
+
+.salonPedestal[data-salon-slot='4'] {
+  grid-column: 1 / span 5;
+  margin-top: clamp(1rem, 2.5vw, 2.25rem);
+}
+
+.salonPedestal[data-salon-slot='5'] {
+  grid-column: 7 / span 5;
+  margin-top: clamp(2.25rem, 4.8vw, 4.25rem);
+}
+
+/* Subtle Ambient Color Bleed Halo behind each pedestal */
+.pedestalAura {
+  position: absolute;
+  inset: -4% -5% 12% -5%;
+  border-radius: 28px;
+  background: radial-gradient(
+    circle at 50% 44%,
+    var(--pedestal-tint, var(--space-mist-blue)) 0%,
+    transparent 72%
+  );
+  opacity: 0.34;
+  filter: blur(26px);
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity var(--duration-base) var(--ease-out-quart);
+}
+
+.salonPedestal:hover .pedestalAura {
+  opacity: 0.62;
+}
+
+/* Top Architectural Index Header per Pedestal */
+.pedestalTopBar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  padding: 0 0.2rem 0.35rem;
+  border-bottom: 1px solid var(--line-architectural);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-stone-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.pedestalSequenceIndex {
+  font-weight: 600;
+  color: var(--accent-active-ink);
+}
+
+.pedestalFrameStage {
+  position: relative;
+  z-index: 1;
+}
+
+/* Curatorial Commentary & Reserved Backface Spec Strip */
+.pedestalEditorialFooter {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: rgba(248, 249, 251, 0.66);
+  border: 1px solid var(--line-architectural);
+}
+
+.pedestalDescription {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.62;
+  color: var(--text-warm-gray);
+  margin: 0;
+}
+
+.pedestalArchiveSpecs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding-top: 0.45rem;
+  border-top: 1px dashed var(--line-architectural);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  color: var(--text-stone-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.archiveSpecItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.archiveSpecDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent-silver-blue);
+}
+
+/* ============================================================================
+   3. Empty State Archival Notice (0 Artworks or Empty Filter)
+   ============================================================================ */
+.emptyArchiveCard {
+  grid-column: 1 / -1;
+  padding: clamp(2.5rem, 5vw, 4rem);
+  border-radius: var(--radius-lg);
+  background: var(--bg-pearl-surface);
+  border: 1px solid var(--line-architectural);
+  box-shadow: var(--shadow-frame-rest);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.emptyArchiveCode {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-stone-subtle);
+}
+
+.emptyArchiveTitle {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 400;
+  color: var(--text-charcoal);
+  margin: 0;
+}
+
+.emptyArchiveDesc {
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  color: var(--text-warm-gray);
+  max-width: 48ch;
+  margin: 0;
+}
+
+.resetFilterBtn {
+  margin-top: var(--space-xs);
+  appearance: none;
+  border: 1px solid var(--accent-active-ink);
+  background: var(--accent-active-ink);
+  color: var(--bg-pearl-surface);
+  padding: 0.5rem 1.1rem;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* ============================================================================
+   4. Wing I -> Wing II Transition Threshold Bar
+   ============================================================================ */
+.wingTransitionFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  padding: 1.25rem 1.5rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(
+    135deg,
+    rgba(248, 249, 251, 0.82) 0%,
+    rgba(243, 238, 230, 0.78) 100%
+  );
+  border: 1px solid var(--line-architectural);
+}
+
+.transitionCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.transitionEyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-stone-subtle);
+}
+
+.transitionText {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  color: var(--text-charcoal);
+  margin: 0;
+}
+
+.proceedWingBtn {
+  appearance: none;
+  border: 1px solid var(--accent-active-ink);
+  background: var(--bg-pearl-surface);
+  color: var(--accent-active-ink);
+  padding: 0.65rem 1.25rem;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-sans);
+  font-size: 0.84375rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition:
+    background-color var(--duration-fast) var(--ease-out-quart),
+    color var(--duration-fast) var(--ease-out-quart),
+    transform var(--duration-fast) var(--ease-out-quart);
+}
+
+.proceedWingBtn:hover {
+  background: var(--accent-active-ink);
+  color: var(--bg-pearl-surface);
+  transform: translateY(-1px);
+}
+
+/* ============================================================================
+   5. Responsive Breakpoints (Tablet 768-1023px & Mobile < 768px)
+   ============================================================================ */
+@media (max-width: 1023px) {
+  .wingHeader {
+    grid-template-columns: 1fr;
+    gap: var(--space-md);
+  }
+
+  .headerTitleColumn,
+  .headerMetaColumn {
+    grid-column: 1 / -1;
+  }
+
+  .salonMatrix {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    column-gap: var(--space-lg);
+    row-gap: var(--space-2xl);
+  }
+
+  .salonMatrixSingle .salonPedestal {
+    grid-column: 1 / -1 !important;
+  }
+
+  .salonPedestal[data-salon-slot='0'],
+  .salonPedestal[data-salon-slot='2'],
+  .salonPedestal[data-salon-slot='4'] {
+    grid-column: 1 / span 3;
+    margin-top: 0;
+  }
+
+  .salonPedestal[data-salon-slot='1'],
+  .salonPedestal[data-salon-slot='5'] {
+    grid-column: 4 / span 3;
+    margin-top: var(--space-xl);
+  }
+
+  .salonPedestal[data-salon-slot='3'] {
+    grid-column: 1 / span 6;
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .salonMatrix {
+    grid-template-columns: 1fr;
+    row-gap: var(--space-xl);
+  }
+
+  .salonPedestal,
+  .salonPedestal[data-salon-slot='0'],
+  .salonPedestal[data-salon-slot='1'],
+  .salonPedestal[data-salon-slot='2'],
+  .salonPedestal[data-salon-slot='3'],
+  .salonPedestal[data-salon-slot='4'],
+  .salonPedestal[data-salon-slot='5'] {
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
+
+  /* Subtle asymmetric left/right editorial rhythm on mobile */
+  .salonPedestal[data-salon-slot='1'],
+  .salonPedestal[data-salon-slot='4'] {
+    padding-left: clamp(0.5rem, 4vw, 1.5rem);
+  }
+
+  .salonPedestal[data-salon-slot='2'],
+  .salonPedestal[data-salon-slot='5'] {
+    padding-right: clamp(0.5rem, 4vw, 1.5rem);
+  }
+
+  .wingTransitionFooter {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .proceedWingBtn {
+    width: 100%;
+    justify-content: center;
+  }
+}

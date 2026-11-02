@@ -2,12 +2,18 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ARTWORK_CATEGORIES, type ArtworkItem } from './types/gallery';
-import { ARTWORKS_COLLECTION } from './data/artworks';
+import {
+  ARTWORKS_COLLECTION,
+  getPublishedArtworks,
+  getPublishedArtworksByCategory,
+} from './data/artworks';
 import { useReducedMotion } from './hooks/useReducedMotion';
 import { AmbientArchitecture } from './components/layout/AmbientArchitecture';
 import { GalleryHeader } from './components/layout/GalleryHeader';
 import { EntranceHero } from './components/sections/EntranceHero';
 import { AtriumHall } from './components/sections/AtriumHall';
+import { AiArtWing } from './components/sections/AiArtWing';
+import { PhotographyWing } from './components/sections/PhotographyWing';
 import { DesignSystemShowcase } from './components/atelier/DesignSystemShowcase';
 import styles from './App.module.css';
 
@@ -34,9 +40,6 @@ export function App() {
   const [selectedArtwork, setSelectedArtwork] = useState<ArtworkItem | null>(
     null
   );
-  const [focusedWingPreview, setFocusedWingPreview] = useState<
-    'ai-art' | 'photography' | null
-  >(null);
 
   const [showArchLines, setShowArchLines] = useState<boolean>(true);
   const [showMistLight, setShowMistLight] = useState<boolean>(true);
@@ -55,27 +58,24 @@ export function App() {
     };
   }, []);
 
-  const entranceArtwork = useMemo(
-    () =>
-      ARTWORKS_COLLECTION.find((item) => item.featuredInEntrance) ??
-      ARTWORKS_COLLECTION[0],
-    []
-  );
+  const publishedArtworks = useMemo(() => getPublishedArtworks(), []);
 
   const aiArtworks = useMemo(
-    () =>
-      ARTWORKS_COLLECTION.filter(
-        (item) => item.category === ARTWORK_CATEGORIES.AI_ART
-      ),
+    () => getPublishedArtworksByCategory(ARTWORK_CATEGORIES.AI_ART),
     []
   );
 
   const photoArtworks = useMemo(
-    () =>
-      ARTWORKS_COLLECTION.filter(
-        (item) => item.category === ARTWORK_CATEGORIES.PHOTOGRAPHY
-      ),
+    () => getPublishedArtworksByCategory(ARTWORK_CATEGORIES.PHOTOGRAPHY),
     []
+  );
+
+  const entranceArtwork = useMemo(
+    () =>
+      publishedArtworks.find((item) => item.featuredInEntrance) ??
+      publishedArtworks[0] ??
+      ARTWORKS_COLLECTION[0],
+    [publishedArtworks]
   );
 
   const aiPortalArtwork = useMemo(
@@ -199,13 +199,12 @@ export function App() {
     });
   };
 
-  const handleEnterWing = (wingId: 'ai-art' | 'photography') => {
-    setFocusedWingPreview(wingId);
-    setActiveZone(
-      wingId === 'ai-art' ? 'wing-portal-ai' : 'wing-portal-photo'
-    );
-    scrollToElementById('wings-horizon-preview');
-  };
+  const handleEnterWing = useCallback(
+    (wingId: 'ai-art' | 'photography') => {
+      handleSelectZone(wingId);
+    },
+    [handleSelectZone]
+  );
 
   const handleSelectArtwork = (artwork: ArtworkItem) => {
     setSelectedArtwork(artwork);
@@ -225,19 +224,26 @@ export function App() {
       const scrollY = window.scrollY;
       const viewportH = window.innerHeight || 900;
       const atriumEl = document.getElementById('atrium');
-      const portalsEl = document.getElementById('wing-portal-ai');
+      const aiArtEl = document.getElementById('ai-art');
+      const photoEl = document.getElementById('photography');
 
-      if (!atriumEl || scrollY < getLayoutOffsetTop(atriumEl) - viewportH * 0.45) {
-        setActiveZone('entrance');
-      } else if (
-        portalsEl &&
-        scrollY >= getLayoutOffsetTop(portalsEl) - viewportH * 0.32
+      if (
+        photoEl &&
+        scrollY >= getLayoutOffsetTop(photoEl) - viewportH * 0.38
       ) {
-        setActiveZone((prev) =>
-          prev === 'wing-portal-photo' ? 'wing-portal-photo' : 'wing-portal-ai'
-        );
-      } else {
+        setActiveZone('photography');
+      } else if (
+        aiArtEl &&
+        scrollY >= getLayoutOffsetTop(aiArtEl) - viewportH * 0.38
+      ) {
+        setActiveZone('ai-art');
+      } else if (
+        atriumEl &&
+        scrollY >= getLayoutOffsetTop(atriumEl) - viewportH * 0.45
+      ) {
         setActiveZone('atrium');
+      } else {
+        setActiveZone('entrance');
       }
     };
 
@@ -279,6 +285,7 @@ export function App() {
           {/* 5.1 Entrance — Immersive Hero & Layered Pointer Parallax */}
           <EntranceHero
             featuredArtwork={entranceArtwork}
+            totalPublishedCount={publishedArtworks.length}
             isReducedMotion={isReducedMotion}
             onNavigateSection={handleSelectZone}
             onSelectArtwork={handleSelectArtwork}
@@ -295,34 +302,40 @@ export function App() {
             onSelectArtwork={handleSelectArtwork}
           />
 
-          {/* Architectural Horizon Threshold (Links to Batch C Dual Wings & Batch A Atelier) */}
+          {/* 5.3 Wing I — AI Art · NovelAI Asymmetric Salon */}
+          <AiArtWing
+            artworks={aiArtworks}
+            isReducedMotion={isReducedMotion}
+            onSelectArtwork={handleSelectArtwork}
+            onNavigateToPhotography={() => handleSelectZone('photography')}
+          />
+
+          {/* 5.4 Wing II — Photography Horizontal Collector Corridor */}
+          <PhotographyWing
+            artworks={photoArtworks}
+            isReducedMotion={isReducedMotion}
+            onSelectArtwork={handleSelectArtwork}
+          />
+
+          {/* Architectural Horizon Threshold (Links to Batch D Dual-Sided Frame Flip, Viewer & About) */}
           <section
             id="wings-horizon-preview"
             className={styles.horizonPreviewSection}
-            aria-label="Exhibition Wings Threshold"
+            aria-label="Curator Pavilion Threshold"
           >
             <div className={styles.horizonCard}>
               <div className={styles.horizonCopy}>
                 <span className={styles.horizonEyebrow}>
-                  {focusedWingPreview === 'ai-art'
-                    ? 'WING I THRESHOLD · SALON OF IMAGINED REALMS (NOVELAI)'
-                    : focusedWingPreview === 'photography'
-                      ? 'WING II THRESHOLD · CORRIDOR OF CAPTURED LIGHT (PHOTOGRAPHY)'
-                      : 'SPATIAL THRESHOLD · NEXT EXHIBITION WINGS'}
+                  SPATIAL THRESHOLD · UPCOMING IN BATCH D (STAGE 1.4)
                 </span>
                 <h2 className={styles.horizonTitle}>
-                  {focusedWingPreview === 'ai-art'
-                    ? 'Wing I · AI Art Asymmetric Salon (Ready for Batch C)'
-                    : focusedWingPreview === 'photography'
-                      ? 'Wing II · Photography Horizontal Corridor (Ready for Batch C)'
-                      : 'Entrance & Central Atrium Spatial Flow Active'}
+                  Dual-Sided Frame Archive, FLIP Lightbox & Curator Pavilion
                 </h2>
                 <p className={styles.horizonDescription}>
-                  {focusedWingPreview === 'ai-art'
-                    ? '已定位至左翼插画馆入口（6 幅 NovelAI 馆藏已就绪）。完整的 12 列非对称错落画廊与色晕微交互将在下一阶段（Batch C）展开。'
-                    : focusedWingPreview === 'photography'
-                      ? '已定位至右翼摄影长廊入口（6 幅摄影馆藏已就绪）。完整的桌面端 ScrollTrigger 横向杂志走廊与移动端纵向画册流将在下一阶段（Batch C）展开。'
-                      : '当前为交付 B（沉浸式首页 Entrance + 鼠标分层视差 + 中央展厅 Atrium 空间推进）。您也可随时打开「Design Atelier」检视色彩、字体与画框材质样板间。'}
+                  当前为交付 C（Wing I NovelAI 12 列非对称沙龙 + Wing II
+                  摄影水平典藏长廊 + 动态馆藏数据流）。画框 3D 翻转背面档案卡（180°
+                  Back Archive Card）、原位无缝 FLIP 全屏检视器（ArtworkViewer）与策展人空间（About
+                  Space）将在下一阶段（Batch D）开启。
                 </p>
               </div>
 
@@ -333,6 +346,13 @@ export function App() {
                   onClick={() => handleSelectZone('entrance')}
                 >
                   ↑ Back to Entrance
+                </button>
+                <button
+                  type="button"
+                  className={styles.horizonBtn}
+                  onClick={() => handleSelectZone('ai-art')}
+                >
+                  ↑ Wing I · AI Art
                 </button>
                 <button
                   type="button"
@@ -354,8 +374,8 @@ export function App() {
               <span>
                 已选中画框：<strong>{selectedArtwork.title}</strong> (
                 {selectedArtwork.catalogNumber} · {selectedArtwork.aspectRatio})
-                — 原位无缝 FLIP 全屏检视器将在 <em>交付 D (Artwork Viewer)</em>{' '}
-                中连接。
+                — 180° 背面档案卡翻转与原位 FLIP 全屏检视器将在{' '}
+                <em>交付 D (Stage 1.4)</em> 中连接。
               </span>
               <button
                 type="button"
