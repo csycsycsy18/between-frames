@@ -108,6 +108,18 @@ export function ArtworkFrame({
     onSelect?.(artwork, event.currentTarget);
   };
 
+  const handleFrontRailClick = (event: MouseEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement | null;
+    if (
+      target?.closest(
+        'button, a, input, textarea, select, [data-no-flip="true"]'
+      )
+    ) {
+      return;
+    }
+    handleFlipToBack();
+  };
+
   const handleFrontKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
@@ -454,7 +466,7 @@ export function ArtworkFrame({
               data-reduced-motion={isReducedMotion ? 'true' : 'false'}
             >
               {/* ============================================================
-                  FRONT FACE: Sculpted Pearl Bevel + Matboard + Artwork Plate
+                  FRONT FACE: Sculpted Pearl Bevel + Top Rail + Matboard + Plate
                   Single-click anywhere on front body flips 180deg to back.
                   ============================================================ */}
               <div
@@ -464,19 +476,59 @@ export function ArtworkFrame({
               >
                 <div className={styles.ambientAura} aria-hidden="true" />
 
-                <div className={styles.matboardPassepartout}>
-                  <div className={styles.canvasViewport}>
-                    {/* Primary Front Surface -> Single-click flips 180deg to Back */}
-                    <div
-                      ref={frontTriggerRef}
-                      role="button"
-                      tabIndex={isFlipped ? -1 : 0}
-                      aria-expanded={isFlipped}
-                      aria-label={`${artwork.title} (${artwork.categoryBadge}) — Click or press Enter to flip frame to creation archive`}
-                      className={styles.frameFrontTrigger}
-                      onClick={handleFlipToBack}
-                      onKeyDown={handleFrontKeyDown}
-                    >
+                <div className={styles.frontFrameSurface}>
+                  {/* Unified Frame Top Rail (Outside Artwork Canvas, Identical to Back) */}
+                  <div
+                    className={styles.frameTopRail}
+                    onClick={handleFrontRailClick}
+                  >
+                    <div className={styles.frameTopRailMeta}>
+                      <span className={styles.frameTopRailCode}>
+                        {artwork.catalogNumber}
+                      </span>
+                      {artwork.isPlaceholder && (
+                        <span className={styles.placeholderBadge}>
+                          Placeholder · {artwork.aspectRatio}
+                        </span>
+                      )}
+                    </div>
+
+                    {onSelect && (
+                      <div className={styles.frameTopRailActions}>
+                        <button
+                          type="button"
+                          tabIndex={isFlipped ? -1 : 0}
+                          className={styles.frameExpandBtn}
+                          aria-label={`Expand ${artwork.title} in fullscreen viewer`}
+                          title="Expand in Fullscreen Viewer"
+                          onClick={handleExpandViewer}
+                        >
+                          <span
+                            className={styles.frameExpandIcon}
+                            aria-hidden="true"
+                          >
+                            ⤢
+                          </span>
+                          <span className={styles.frameExpandLabel}>
+                            Expand
+                          </span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Primary Front Matboard & Pure Unobstructed Canvas Surface */}
+                  <div
+                    ref={frontTriggerRef}
+                    role="button"
+                    tabIndex={isFlipped ? -1 : 0}
+                    aria-expanded={isFlipped}
+                    aria-label={`${artwork.title} (${artwork.categoryBadge}) — Click or press Enter to flip frame to creation archive`}
+                    className={`${styles.matboardPassepartout} ${styles.frameFrontTrigger}`}
+                    onClick={handleFlipToBack}
+                    onKeyDown={handleFrontKeyDown}
+                  >
+                    <div className={styles.canvasViewport}>
                       <div ref={imageWrapRef} className={styles.imageMotionWrap}>
                         {!showFallbackPlate ? (
                           <img
@@ -526,34 +578,7 @@ export function ArtworkFrame({
                         className={styles.refractionGlaze}
                         aria-hidden="true"
                       />
-
-                      {/* Top-left Explicit Placeholder Status Pill */}
-                      {artwork.isPlaceholder && (
-                        <span className={styles.placeholderBadge}>
-                          Placeholder · {artwork.aspectRatio}
-                        </span>
-                      )}
                     </div>
-
-                    {/* Dedicated Fullscreen Expand Control (Isolated from 3D Flip) */}
-                    {onSelect && (
-                      <button
-                        type="button"
-                        tabIndex={isFlipped ? -1 : 0}
-                        className={styles.expandViewerBtn}
-                        aria-label={`Expand ${artwork.title} in fullscreen viewer`}
-                        title="Expand in Fullscreen Viewer"
-                        onClick={handleExpandViewer}
-                      >
-                        <span
-                          className={styles.expandViewerIcon}
-                          aria-hidden="true"
-                        >
-                          ⤢
-                        </span>
-                        <span className={styles.expandViewerLabel}>Expand</span>
-                      </button>
-                    )}
                   </div>
                 </div>
               </div>
@@ -579,22 +604,32 @@ export function ArtworkFrame({
                   onClick={handleBackSurfaceClick}
                   onKeyDown={handleBackKeyDown}
                 >
-                  {/* Back Header Bar */}
-                  <div className={styles.backHeaderBar}>
-                    <span className={styles.backArchiveCode}>
-                      ARCHIVE · {artwork.catalogNumber}
-                    </span>
+                  {/* Unified Frame Top Rail (Identical Position, Size & Style to Front) */}
+                  <div className={styles.frameTopRail}>
+                    <div className={styles.frameTopRailMeta}>
+                      <span className={styles.frameTopRailCode}>
+                        ARCHIVE · {artwork.catalogNumber}
+                      </span>
+                    </div>
                     {onSelect && (
-                      <div className={styles.backHeaderActions}>
+                      <div className={styles.frameTopRailActions}>
                         <button
                           type="button"
                           tabIndex={isFlipped ? 0 : -1}
-                          className={styles.backExpandBtn}
+                          className={styles.frameExpandBtn}
                           aria-label={`Expand ${artwork.title} in fullscreen viewer`}
+                          title="Expand in Fullscreen Viewer"
                           onClick={handleExpandViewer}
                         >
-                          <span aria-hidden="true">⤢</span>
-                          <span>Expand</span>
+                          <span
+                            className={styles.frameExpandIcon}
+                            aria-hidden="true"
+                          >
+                            ⤢
+                          </span>
+                          <span className={styles.frameExpandLabel}>
+                            Expand
+                          </span>
                         </button>
                       </div>
                     )}

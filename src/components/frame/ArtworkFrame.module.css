@@ -135,16 +135,134 @@
   opacity: 0.62;
 }
 
-/* Layer 2: Matboard Passepartout (Inner Mount Card) */
+/* ============================================================================
+   Unified Inner Frame Surface & Frame Top Rail (Front & Back Identical Geometry)
+   ============================================================================ */
+.frontFrameSurface {
+  width: 100%;
+  border-radius: 3px;
+  border: 1px solid var(--line-architectural);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.85),
+    0 0 0 1px rgba(47, 52, 64, 0.04);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--frame-matboard-ivory);
+}
+
+/* Unified Frame Top Rail: Fixed above artwork canvas & back archive scroll body */
+.frameTopRail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 2.35rem;
+  padding: 0.3rem 0.65rem;
+  background: linear-gradient(
+    180deg,
+    rgba(248, 249, 251, 0.96) 0%,
+    rgba(243, 238, 230, 0.9) 100%
+  );
+  border-bottom: 1px solid var(--line-architectural);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.frameTopRailMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.frameTopRailCode {
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--text-stone-subtle);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.placeholderBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.46rem;
+  border-radius: var(--radius-pill);
+  background: rgba(243, 238, 230, 0.92);
+  border: 1px solid var(--line-architectural);
+  font-family: var(--font-sans);
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-stone-subtle);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.frameTopRailActions {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+/* Dedicated Fullscreen Viewer Expand Button (Shared Front & Back Top Rail) */
+.frameExpandBtn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0.26rem 0.64rem;
+  border-radius: var(--radius-pill);
+  background: var(--bg-pearl-surface);
+  border: 1px solid var(--line-architectural-strong);
+  box-shadow: 0 1px 2px rgba(47, 52, 64, 0.05);
+  color: var(--text-charcoal);
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out-quart),
+    color var(--duration-fast) var(--ease-out-quart),
+    border-color var(--duration-fast) var(--ease-out-quart),
+    transform var(--duration-fast) var(--ease-out-quart);
+}
+
+.frameExpandBtn:hover {
+  background: var(--accent-active-ink);
+  border-color: var(--accent-active-ink);
+  color: var(--bg-pearl-surface);
+  transform: translateY(-1px);
+}
+
+.frameExpandBtn:focus-visible {
+  outline: 2px solid var(--accent-active-ink);
+  outline-offset: 2px;
+}
+
+.frameExpandIcon {
+  font-size: 0.78rem;
+  line-height: 1;
+}
+
+/* Layer 2: Matboard Passepartout (Inner Mount Card below Frame Top Rail) */
 .matboardPassepartout {
   position: relative;
   width: 100%;
   background: var(--frame-matboard-ivory);
-  border-radius: 3px;
   padding: 14px;
-  box-shadow:
-    inset 0 1px 2px rgba(255, 255, 255, 0.85),
-    0 0 0 1px rgba(47, 52, 64, 0.05);
 }
 
 /* Variant matboard thicknesses */
@@ -162,7 +280,18 @@
   background: var(--frame-matboard-ivory);
 }
 
-/* Layer 3: Canvas Viewport with locked aspect-ratio (Zero CLS) */
+/* Interactive Front Body Trigger (Single-Click Flips Frame to Back Archive Card) */
+.frameFrontTrigger {
+  cursor: pointer;
+  outline: none;
+}
+
+.frameFrontTrigger:focus-visible {
+  outline: 2px solid var(--accent-active-ink);
+  outline-offset: -2px;
+}
+
+/* Layer 3: Canvas Viewport with locked aspect-ratio (Zero CLS, 100% Unobstructed) */
 .canvasViewport {
   position: relative;
   width: 100%;
@@ -171,20 +300,6 @@
   overflow: hidden;
   background-color: var(--space-pale-sky);
   box-shadow: var(--frame-inner-cut);
-}
-
-/* Interactive Front Body Trigger (Single-Click Flips Frame to Back Archive Card) */
-.frameFrontTrigger {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  cursor: pointer;
-  outline: none;
-}
-
-.frameFrontTrigger:focus-visible {
-  outline: 2px solid var(--accent-active-ink);
-  outline-offset: -2px;
 }
 
 .imageMotionWrap {
@@ -222,68 +337,6 @@
   mix-blend-mode: soft-light;
 }
 
-.placeholderBadge {
-  position: absolute;
-  top: 0.65rem;
-  left: 0.65rem;
-  z-index: 3;
-  padding: 0.2rem 0.55rem;
-  border-radius: var(--radius-pill);
-  background: rgba(248, 249, 251, 0.88);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.92);
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-stone-subtle);
-  pointer-events: none;
-}
-
-/* Dedicated Fullscreen Viewer Expand Button (Top-Right Corner, Isolated from Flip) */
-.expandViewerBtn {
-  position: absolute;
-  top: 0.65rem;
-  right: 0.65rem;
-  z-index: 4;
-  appearance: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.32rem;
-  padding: 0.34rem 0.68rem;
-  border-radius: var(--radius-pill);
-  background: rgba(248, 249, 251, 0.92);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(47, 52, 64, 0.16);
-  box-shadow: 0 4px 14px -3px rgba(47, 52, 64, 0.14);
-  color: var(--text-charcoal);
-  font-family: var(--font-sans);
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition:
-    background-color var(--duration-fast) var(--ease-out-quart),
-    color var(--duration-fast) var(--ease-out-quart),
-    border-color var(--duration-fast) var(--ease-out-quart),
-    transform var(--duration-fast) var(--ease-out-quart);
-}
-
-.expandViewerBtn:hover {
-  background: var(--accent-active-ink);
-  border-color: var(--accent-active-ink);
-  color: var(--bg-pearl-surface);
-  transform: translateY(-1px);
-}
-
-.expandViewerIcon {
-  font-size: 0.82rem;
-  line-height: 1;
-}
-
 /* ============================================================================
    Back Face: Symmetrical Click-to-Flip Pearl White Archival Dossier Card
    ============================================================================ */
@@ -309,62 +362,6 @@
 .backArchiveMatboard:focus-visible {
   outline: 2px solid var(--accent-active-ink);
   outline-offset: -2px;
-}
-
-.backHeaderBar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  padding: 0.65rem 0.85rem;
-  background: rgba(248, 249, 251, 0.92);
-  border-bottom: 1px solid var(--line-architectural);
-  flex-shrink: 0;
-}
-
-.backArchiveCode {
-  font-family: var(--font-sans);
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--text-stone-subtle);
-  font-variant-numeric: tabular-nums;
-}
-
-.backHeaderActions {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.backExpandBtn {
-  appearance: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  border: 1px solid var(--line-architectural-strong);
-  background: var(--bg-pearl-surface);
-  color: var(--text-charcoal);
-  padding: 0.28rem 0.65rem;
-  border-radius: var(--radius-pill);
-  font-family: var(--font-sans);
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition:
-    background-color var(--duration-fast) var(--ease-out-quart),
-    color var(--duration-fast) var(--ease-out-quart),
-    border-color var(--duration-fast) var(--ease-out-quart);
-}
-
-.backExpandBtn:hover {
-  background: var(--accent-active-ink);
-  border-color: var(--accent-active-ink);
-  color: var(--bg-pearl-surface);
 }
 
 /* Scrollable Backface Content Area (Scroll & Text Selection Protected from Accidental Flip) */
@@ -637,11 +634,13 @@
     grid-template-columns: 1fr;
   }
 
-  .expandViewerLabel {
-    display: none;
+  .frameTopRail {
+    min-height: 2.2rem;
+    padding: 0.26rem 0.52rem;
   }
 
-  .expandViewerBtn {
-    padding: 0.38rem 0.52rem;
+  .frameExpandBtn {
+    padding: 0.24rem 0.54rem;
+    font-size: 0.64rem;
   }
 }
