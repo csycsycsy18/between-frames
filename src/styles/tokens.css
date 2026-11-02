@@ -33,6 +33,7 @@
   --border-mist-subtle: rgba(157, 184, 211, 0.34);
   --border-arch-strong: rgba(47, 52, 64, 0.16);
   --surface-glass-border: var(--border-mist-subtle);
+  --glass-gallery-surface: var(--surface-glass-panel);
   --line-architectural-strong: var(--border-arch-strong);
 
   /* ==========================================================================
@@ -62,6 +63,7 @@
   --shadow-glass-pill:
     0 10px 28px -8px rgba(132, 154, 179, 0.2),
     0 2px 6px -1px rgba(47, 52, 64, 0.04);
+  --shadow-ambient-sm: var(--shadow-glass-pill);
 
   /* ==========================================================================
      3. Typography System
@@ -98,6 +100,8 @@
   --space-3xl: 6rem;
 
   --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
   --radius-frame-outer: 6px;
   --radius-frame-inner: 2px;
   --radius-pill: 999px;

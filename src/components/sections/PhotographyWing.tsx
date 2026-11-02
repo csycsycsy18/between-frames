@@ -102,6 +102,14 @@ export function PhotographyWing({
         return Math.max(0, trackEl.scrollWidth - scrollerEl.clientWidth);
       };
 
+      if (artworks.length <= 1 || getScrollDistance() <= 0) {
+        gsap.set(trackEl, { clearProps: 'transform' });
+        if (progressFillRef.current) {
+          progressFillRef.current.style.transform = 'scaleX(1)';
+        }
+        return;
+      }
+
       const tween = gsap.to(trackEl, {
         x: () => -getScrollDistance(),
         ease: 'none',
@@ -110,7 +118,7 @@ export function PhotographyWing({
           pin: true,
           scrub: 0.65,
           start: 'top top',
-          end: () => `+=${Math.max(480, getScrollDistance())}`,
+          end: () => `+=${getScrollDistance()}`,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             const progress = self.progress;
@@ -385,7 +393,7 @@ export function PhotographyWing({
                 <div className={styles.hudRightControls}>
                   <div
                     className={styles.hudIndexStrip}
-                    role="tablist"
+                    role="group"
                     aria-label="Jump to photography plate"
                   >
                     {artworks.map((item, idx) => {

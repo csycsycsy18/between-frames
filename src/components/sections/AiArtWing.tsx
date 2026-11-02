@@ -283,8 +283,13 @@ export function AiArtWing({
               return (
                 <article
                   key={artwork.id}
-                  className={styles.salonPedestal}
+                  className={`${styles.salonPedestal} ${styles.salonGridItem}`}
                   data-salon-slot={slotIndex}
+                  data-col-span={layout.colSpan}
+                  data-offset-y={layout.offsetY}
+                  data-single-item={
+                    filteredArtworks.length === 1 ? 'true' : undefined
+                  }
                   data-salon-item="true"
                   style={pedestalStyle}
                 >

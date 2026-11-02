@@ -235,47 +235,103 @@
 }
 
 /* Solo Exhibition Layout (when collection or filter has exactly 1 work) */
-.salonMatrixSingle .salonPedestal {
+.salonMatrixSingle .salonPedestal,
+.salonGridItem[data-single-item='true'] {
   grid-column: 3 / span 8 !important;
   margin-top: 0 !important;
 }
 
-.salonPedestal {
+.salonMatrixSingle .salonPedestal[data-col-span='wide'],
+.salonGridItem[data-single-item='true'][data-col-span='wide'] {
+  grid-column: 2 / span 10 !important;
+}
+
+.salonPedestal,
+.salonGridItem {
+  --pedestal-col-span: 6;
+  --pedestal-offset-y: 0rem;
+  --slot-stagger-y: 0rem;
   position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
-  grid-column: 1 / span 6;
+  grid-column: 1 / span var(--pedestal-col-span);
+  margin-top: calc(var(--pedestal-offset-y) + var(--slot-stagger-y));
 }
 
-/* 6-Slot Asymmetric Golden-Ratio Salon Cycle (Desktop >= 1024px) */
+/* 1. Spatial Column Span Mapping (`resolveArtworkSpatialLayout` -> `colSpan`) */
+.salonGridItem[data-col-span='hero'] {
+  --pedestal-col-span: 6;
+}
+
+.salonGridItem[data-col-span='wide'] {
+  --pedestal-col-span: 7;
+}
+
+.salonGridItem[data-col-span='medium'] {
+  --pedestal-col-span: 5;
+}
+
+.salonGridItem[data-col-span='compact'] {
+  --pedestal-col-span: 4;
+}
+
+/* 2. Spatial Vertical Offset Mapping (`resolveArtworkSpatialLayout` -> `offsetY`) */
+.salonGridItem[data-offset-y='none'] {
+  --pedestal-offset-y: 0rem;
+}
+
+.salonGridItem[data-offset-y='up-sm'] {
+  --pedestal-offset-y: 0.5rem;
+}
+
+.salonGridItem[data-offset-y='down-sm'] {
+  --pedestal-offset-y: clamp(2.25rem, 4.8vw, 4.25rem);
+}
+
+.salonGridItem[data-offset-y='down-md'] {
+  --pedestal-offset-y: clamp(1.75rem, 3.8vw, 3.25rem);
+}
+
+/* 3. 6-Slot Asymmetric Left/Right Salon Alternation (Desktop >= 1024px) */
 .salonPedestal[data-salon-slot='0'] {
-  grid-column: 1 / span 6;
+  grid-column: 1 / span var(--pedestal-col-span);
 }
 
 .salonPedestal[data-salon-slot='1'] {
-  grid-column: 8 / span 5;
-  margin-top: clamp(2.5rem, 5.5vw, 5rem);
+  --slot-stagger-y: 0.35rem;
+  grid-column: span var(--pedestal-col-span) / 13;
 }
 
 .salonPedestal[data-salon-slot='2'] {
-  grid-column: 2 / span 4;
-  margin-top: 0.5rem;
+  grid-column: 2 / span var(--pedestal-col-span);
+}
+
+.salonPedestal[data-salon-slot='2'][data-col-span='wide'] {
+  grid-column: 1 / span var(--pedestal-col-span);
 }
 
 .salonPedestal[data-salon-slot='3'] {
-  grid-column: 6 / span 7;
-  margin-top: clamp(1.75rem, 4vw, 3.5rem);
+  --slot-stagger-y: clamp(1.5rem, 3.5vw, 3rem);
+  grid-column: span var(--pedestal-col-span) / 13;
 }
 
 .salonPedestal[data-salon-slot='4'] {
-  grid-column: 1 / span 5;
-  margin-top: clamp(1rem, 2.5vw, 2.25rem);
+  grid-column: 1 / span var(--pedestal-col-span);
+}
+
+.salonPedestal[data-salon-slot='4'][data-col-span='compact'] {
+  --pedestal-col-span: 5;
 }
 
 .salonPedestal[data-salon-slot='5'] {
-  grid-column: 7 / span 5;
-  margin-top: clamp(2.25rem, 4.8vw, 4.25rem);
+  --slot-stagger-y: clamp(1.5rem, 3.5vw, 3rem);
+  grid-column: span var(--pedestal-col-span) / 12;
+}
+
+.salonPedestal[data-salon-slot='5'][data-col-span='wide'],
+.salonPedestal[data-salon-slot='5'][data-col-span='hero'] {
+  grid-column: span var(--pedestal-col-span) / 13;
 }
 
 /* Subtle Ambient Color Bleed Halo behind each pedestal */
@@ -519,7 +575,8 @@
     row-gap: var(--space-2xl);
   }
 
-  .salonMatrixSingle .salonPedestal {
+  .salonMatrixSingle .salonPedestal,
+  .salonGridItem[data-single-item='true'] {
     grid-column: 1 / -1 !important;
   }
 
@@ -531,12 +588,13 @@
   }
 
   .salonPedestal[data-salon-slot='1'],
+  .salonPedestal[data-salon-slot='3'],
   .salonPedestal[data-salon-slot='5'] {
     grid-column: 4 / span 3;
     margin-top: var(--space-xl);
   }
 
-  .salonPedestal[data-salon-slot='3'] {
+  .salonGridItem[data-col-span='wide'] {
     grid-column: 1 / span 6;
     margin-top: 0;
   }
