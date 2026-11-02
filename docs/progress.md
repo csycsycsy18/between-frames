@@ -9,7 +9,7 @@
 | 维度 | 当前状态 |
 | :--- | :--- |
 | **当前所处批次** | **交付 D（Batch D：双面画框 3D 翻转、`ArtworkViewer` FLIP 全屏检视器、`AboutSpace` 策展人空间与 `GalleryFooter` / Stage 1.4 · 功能闭环关卡）** |
-| **开发状态** | **已完成交付 D 全部功能编码与构建验证（Commit `0ea26a3`），等待独立审查与用户手动验收** |
+| **开发状态** | **已完成交付 D 功能编码（`0ea26a3`）与用户两项核心交互修正（`e6bd4d6`：检视器视口最大化+1×~3×缩放拖拽、双面画框对称点击翻转），等待独立审查与用户验收** |
 | **审查状态 (`between-frames-reviewer`)** | **待启动交付 D 独立代码与体验审查（Ready for Batch D Review）** |
 | **用户验收状态** | **交付 A 已验收（`3b0bc30`，Tag: `batch-a-approved`）；交付 B 已验收（`c579364`，Tag: `batch-b-approved`）；交付 C 已验收（`0271745`，Tag: `batch-c-approved`）；交付 D 待用户亲自验收** |
 | **GitHub 私有仓库备份状态** | **已连接 `origin` (`https://github.com/csycsycsy18/between-frames`)；`batch-a-approved` 与 `batch-b-approved` 已同步至远程；`batch-c-approved`（指向 `0271745`）已在本地创建，待用户另行明确授权后推送至远程** |
@@ -28,7 +28,7 @@
 | **交付 A** | Stage 1.0 + 1.1 | 工程基础、标准设计令牌、字体排版、空间光影背景、顶栏、珍珠白立体画框 `ArtworkFrame`、12 幅占位作品与视觉设计系统样板页 | ✅ **已完成（用户验收通过 · `batch-a-approved`）** | `8b53880`, `3161d61`, `3b0bc30` | 已通过 |
 | **交付 B** | Stage 1.2 | 沉浸式首页 `EntranceHero`（入场仪式+跳过机制）、鼠标多层视差 `usePointerParallax` 与中央展厅 `AtriumHall`（强制视觉关卡 1） | ✅ **已完成（用户验收通过 · `batch-b-approved`）** | `9ed75a6`, `83f18ad`, `c579364` | 已通过 |
 | **交付 C** | Stage 1.3 | **动态作品集合（增删/隐藏 `published`/排序 `order`）+ 背面元数据预留（`aiMeta`/`photoMeta`）**、`AiArtWing`（12 列非对称沙龙画廊）与 `PhotographyWing`（桌面端 `ScrollTrigger` 横向长廊 + **手机端横向触摸滑动 `scroll-snap-type: x mandatory` 摄影长廊**）（强制视觉关卡 2） | ✅ **已完成（用户验收通过 · `batch-c-approved`）** | `3565d7c`, `0271745` | 已通过 |
-| **交付 D** | Stage 1.4 | **双面画框 3D 翻转（点击画框主体 `rotateY(180deg)` 查看背面档案卡）+ 专属放大按钮触发 `ArtworkViewer`（GSAP `Flip` 原位无缝放大/缩回检视器）** + `AboutSpace` 策展人空间与 `GalleryFooter`（功能闭环关卡） | 🔍 **已完成编码待审查与验收（Ready for Review）** | `0ea26a3` | 待审查 |
+| **交付 D** | Stage 1.4 | **双面画框对称 3D 翻转（正反面直接单击翻转 `rotateY(180deg)` + 滚动/复制防误触）+ 专属放大按钮触发 `ArtworkViewer`（GSAP `Flip` 原位放大 + 视口最大化 + 1×~3× 细节缩放/平移/双指捏合）** + `AboutSpace` 策展人空间与 `GalleryFooter`（功能闭环关卡） | 🔍 **已完成编码与交互修正待审查（Ready for Review）** | `0ea26a3`, `e6bd4d6` | 待审查 |
 | **交付 E** | Stage 1.5 | 全站多视口响应式校准、无障碍焦点环与 `prefers-reduced-motion` 全面核验、性能实测与 `README.md` | ⏳ 未开始（门禁锁定） | — | — |
 | **交付 F** | Stage 1.6 | Azure Ubuntu 24.04 Nginx 80 端口静态原子化发布、回滚脚本与 `sing-box` 443 严格隔离验证 | ⏳ 未开始（门禁锁定） | — | — |
 
@@ -47,7 +47,7 @@
 | **交付 A (Batch A)** | `3b0bc30` | `batch-a-approved` *(✅ 已创建，指向 `3b0bc30`)* | ✅ Commit 与 `batch-a-approved` Tag 均已推送至 `origin` | ✅ 用户已验收通过并授权补建 Tag | `git switch -c rollback/batch-a batch-a-approved` |
 | **交付 B (Batch B)** | `c579364` | `batch-b-approved` *(✅ 已创建，指向 `c579364`)* | ✅ Commit 与 `batch-b-approved` Tag 均已推送至 `origin` | ✅ 用户已验收通过并授权补建 Tag | `git switch -c rollback/batch-b batch-b-approved` |
 | **交付 C (Batch C)** | `0271745` | `batch-c-approved` *(✅ 本地已创建，指向 `0271745`)* | ⏳ 本地已打标（待用户另行授权后推送至 `origin`） | ✅ 用户已正式批准通过验收 | `git switch -c rollback/batch-c batch-c-approved` |
-| **交付 D (Batch D)** | `0ea26a3` *(待最终验收)* | `batch-d-approved` *(未创建，待用户验收批准)* | ⏳ 本地已提交（待验收后打标并授权推送） | 🔍 待独立审查与用户手动验收 | `git switch -c rollback/to-batch-c batch-c-approved` |
+| **交付 D (Batch D)** | `e6bd4d6` *(待最终验收)* | `batch-d-approved` *(未创建，待用户验收批准)* | ⏳ 本地已提交（待验收后打标并授权推送） | 🔍 待独立审查与用户手动验收 | `git switch -c rollback/to-batch-c batch-c-approved` |
 | **交付 E (Batch E)** | — *(待开发)* | `batch-e-approved` *(未创建)* | ⏳ 未开始 | ⏳ 待开发与验收 | — |
 | **交付 F (Batch F)** | — *(待开发)* | `batch-f-approved` *(未创建)* | ⏳ 未开始 | ⏳ 待开发与验收 | — |
 
@@ -84,18 +84,19 @@
 - [x] **双面画框 3D 180° 翻转与全屏检视入口解耦（[`src/components/frame/ArtworkFrame.tsx`](file:///home/csy/projects/personal_website/src/components/frame/ArtworkFrame.tsx)、[`ArtworkFrame.module.css`](file:///home/csy/projects/personal_website/src/components/frame/ArtworkFrame.module.css)）**：
   - **正反双面 3D 结构**：新增外层不旋转锚点 `.frameViewportAnchor`（绑定 `data-artwork-frame-id={artwork.id}` 供 GSAP `Flip` 捕获无 3D 畸变边界）、内层悬停倾角舞台 `.hoverTiltStage` 与翻转转子 `.flipRotor`（`transform-style: preserve-3d`）。
   - **正面（`.frontFace`）与背面档案卡（`.backFace`）**：两面均设置 `backface-visibility: hidden`，背面初始 `transform: rotateY(180deg)`，确保翻转至 `180°` 时文字完全正向清晰、绝不镜像；通过 `inert` 与 `aria-hidden` 严格隔离非当前面的键盘焦点。
-  - **交互职责清晰解耦**：
-    1. **点击画框主体（或铭牌 `↻ Archive` 按钮）**：使用 GSAP 驱动 `.flipRotor` 执行 `rotateY(180deg)`（`0.68s power3.inOut`）翻转至珍珠白创作档案背面；处于背面时自动暂停并清零桌面端 `±4.8°` 悬停倾角；点击背面顶部 `↺ Artwork`、底部返回按钮或按 `Esc` 键平滑翻回正面并恢复焦点。
-    2. **点击右上角或底栏专属 `⤢ Expand` 按钮（`event.stopPropagation()`）**：独立触发全屏 `ArtworkViewer` 原位放大，不误触画框翻转。
+  - **对称点击翻转与防误触保护（Commit `e6bd4d6`）**：
+    1. **单击画框正面** → 驱动 `.frameFlipper` 执行 `rotateY(180deg)`（`0.68s power3.inOut`）翻转至珍珠白创作档案背面；**单击画框背面** → 对称翻回正面（`0°`），移除所有冗余专用翻面按钮（仅保留独立 `⤢ Expand` 放大按钮），并通过 `isFlippingRef` 动画锁防止翻转途中连续点击造成状态错乱。
+    2. **背面三重防误触保护**：通过 `backGestureRef` 追踪指针位移（`> 7px`）、`.backScrollBody` 滚动偏移（`didScroll`）以及 `window.getSelection()` 文本选中状态，确保滚动背面长文本、选中/复制 Prompt 文本或点击内部按钮时绝不误触翻面。
+    3. **点击右上角专属 `⤢ Expand` 按钮（`event.stopPropagation()`）**：独立触发全屏 `ArtworkViewer` 原位放大，不误触画框翻转。
   - **背面独立滚动与 `Motion: Reduced` 降级**：背面 `.backScrollBody` 配备 `overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y`，长 Prompt 或摄影故事可在画框内独立平滑滚动；在 `Motion: Reduced` 模式下通过 `data-reduced-motion="true"` 切换为无 3D 旋转的原地透明度切换。
 - [x] **动态集合导航 Hook（[`src/hooks/useArtworkNavigation.ts`](file:///home/csy/projects/personal_website/src/hooks/useArtworkNavigation.ts)）**：
   - 基于作品稳定唯一 `id` 定位与循环切换上一幅/下一幅，不依赖固定的 `12` 幅数量。
   - 支持传入当前可见子集（如 `AiArtWing` 处于画幅比例筛选状态时的 `filteredArtworks` 或 `PhotographyWing` 的摄影序列），使检视器内 `Prev`/`Next` 与当前展厅可见列表严格一致。
   - 实现 [`findBestFrameAnchorForId()`](file:///home/csy/projects/personal_website/src/hooks/useArtworkNavigation.ts#L10-L44)，当同一幅代表作同时出现在首屏/中庭与展翼时，自动优先匹配最靠近当前视口中心的画框锚点，避免重复 `data-flip-id` 冲突。
-- [x] **GSAP `Flip` 全屏作品检视器（[`src/components/viewer/ArtworkViewer.tsx`](file:///home/csy/projects/personal_website/src/components/viewer/ArtworkViewer.tsx)、[`ArtworkViewer.module.css`](file:///home/csy/projects/personal_website/src/components/viewer/ArtworkViewer.module.css)）**：
+- [x] **GSAP `Flip` 全屏作品检视器与 `1×`–`3×` 细节缩放（[`src/components/viewer/ArtworkViewer.tsx`](file:///home/csy/projects/personal_website/src/components/viewer/ArtworkViewer.tsx)、[`ArtworkViewer.module.css`](file:///home/csy/projects/personal_website/src/components/viewer/ArtworkViewer.module.css)）**：
   - 使用原生 HTML `<dialog>` 结合 `showModal()` 打开顶层模态框，遵循 `modern-web-guidance` 规范（不添加冗余 `role="dialog"` / `aria-modal`，使用纯 CSS `overscroll-behavior: contain` 锁定背景滚动，避免修改 `body.style.overflow` 破坏 GSAP `ScrollTrigger` Pin 计算）。
-  - 打开时通过 `Flip.getState(sourceAnchor)` + `Flip.from()` 从原画框位置平滑放大至全屏检视舞台；关闭时通过 `Flip.fit()`（当原画框仍在视口内且处于 `Motion: Active`）自然缩回原画框位置，并在关闭后将键盘焦点精确恢复至触发按钮。
-  - 支持 `← Prev` / `Next →` 按钮、键盘 `Esc`（优先关闭档案抽屉，再关闭检视器）、`←` / `→` 方向键、`I` 键开关右侧 **Creation Archive Dossier** 抽屉面板，以及手机端左右滑动切换作品、向下滑动关闭检视器。
+  - **视口空间最大化与保持原始宽高比（Commit `e6bd4d6`）**：通过 `--viewer-aspect-num` 与 `width: min(92vw, calc(81dvh * var(--viewer-aspect-num)))` 结合紧凑顶底栏，使打开检视器后的 `1.0×` 基准画幅立即填满可用视口空间（相比画廊原尺寸显著放大，且严格保持原始宽高比、不裁切不拉伸）。
+  - **内层 `1.0×`–`3.0×` 细节缩放与拖拽平移（与外层 GSAP `Flip` 完全解耦）**：支持顶栏 `−` / `1.0×` / `+` / `Reset` 按钮、键盘 `+`/`-`/`0`、鼠标滚轮缩放、双击切换 `1×`/`2×`、放大后鼠标拖拽平移（带边界钳制 `clampPanOffset`），以及手机端双指捏合缩放（Pinch-to-Zoom）与单指平移观察（放大或刚结束捏合时自动屏蔽左右切图/下滑关闭手势，防止误触）；切换上一幅/下一幅或关闭检视器执行 `Flip.fit()` 前自动归零缩放状态。
 - [x] **5.5 Room 05 — 策展人空间与页脚收束（[`src/data/profile.ts`](file:///home/csy/projects/personal_website/src/data/profile.ts)、[`src/components/sections/AboutSpace.tsx`](file:///home/csy/projects/personal_website/src/components/sections/AboutSpace.tsx)、[`AboutSpace.module.css`](file:///home/csy/projects/personal_website/src/components/sections/AboutSpace.module.css)、[`src/components/layout/GalleryFooter.tsx`](file:///home/csy/projects/personal_website/src/components/layout/GalleryFooter.tsx)、[`GalleryFooter.module.css`](file:///home/csy/projects/personal_website/src/components/layout/GalleryFooter.module.css)）**：
   - 实现 `#about` 策展人展馆：左侧展示策展理念引文、NovelAI 插画与光学摄影的双媒介对话卡片；右侧采用珍珠白立体画框语言呈现策展人档案卡（含实时动态馆藏计数、创作方向、GitHub 链接与显式标记 `Editable Slot` 的可编辑联系入口，零虚构履历或奖项）。
   - 下方展示三大技术与创作工艺矩阵及 Phase 2 `Room 06 · Creative Lab` 预告横幅，并由 [`GalleryFooter`](file:///home/csy/projects/personal_website/src/components/layout/GalleryFooter.tsx) 提供五大展厅快速跳转与 `↑ Return to Entrance` 收束。
@@ -110,6 +111,7 @@
 - **前置交付 C 验收完成 Commit**：`0271745`（Tag: `batch-c-approved`，已在本地创建）
 - **前置进度文档同步 Commit**：`0166a66` (`docs(progress): record Batch C review repair pass and verification results`)
 - **交付 D 功能主 Commit**：`0ea26a3` (`feat(batch-d): implement dual-sided 3D frame flip, GSAP Flip ArtworkViewer, AboutSpace, and GalleryFooter`)
+- **交付 D 核心交互修正 Commit**：`e6bd4d6` (`fix(batch-d): maximize ArtworkViewer stage with 1x-3x detail zoom/pan and implement symmetrical click-to-flip on ArtworkFrame`)
 - **实际安装依赖版本**：
   - 生产依赖：`react@19.3.1`、`react-dom@19.3.1`、`gsap@3.15.0`、`@gsap/react@2.1.2`
   - 开发依赖：`vite@8.3.5`、`typescript@5.9.3`、`eslint@10.14.0`、`typescript-eslint@8.72.1`
@@ -131,10 +133,10 @@
 ### 4.3 自动化验证真实结果
 - **TypeScript 类型检查 (`npx tsc -b`)**：通过（`0 errors`，零输出）。
 - **ESLint 静态检查 (`npm run lint`)**：通过（`0 errors, 0 warnings`）。
-- **生产构建 (`npm run build`)**：通过（耗时 `314ms`）：
+- **生产构建 (`npm run build`)**：通过（耗时 `303ms`）：
   - `dist/index.html`：`1.12 kB` (`gzip: 0.60 kB`)
-  - `dist/assets/index-BNnkBYWJ.css`：`95.34 kB` (`gzip: 16.23 kB`)
-  - `dist/assets/index-vyODC2Ab.js`：`481.58 kB` (`gzip: 157.32 kB` — 列入第 5 节交付 E 拆包优化跟踪项)
+  - `dist/assets/index-DUiUZwZ7.css`：`97.00 kB` (`gzip: 16.51 kB`)
+  - `dist/assets/index-Dgqoup9Q.js`：`486.80 kB` (`gzip: 159.02 kB` — 列入第 5 节交付 E 拆包优化跟踪项)
 - **生产依赖安全审计 (`npm audit --omit=dev`)**：通过（`found 0 vulnerabilities`）。
 
 ---
@@ -143,8 +145,8 @@
 
 1. **WSL2 浏览器截图与真实 CLS 实测限制（需用户或宿主浏览器配合）**：
    - **现状**：WSL2 命令行环境无浏览器二进制文件，无法自动生成 `1440×900` 与 `375×812` 截图或运行浏览器内 CLS 测量。代码层面所有 `ArtworkFrame` 均通过元数据 `width / height` 锁定内联 `aspect-ratio`，请用户通过 `http://localhost:5173` 预览并在需要时提供视口截图。
-2. **首屏 JS 包体积待在交付 E（Stage 1.5）拆包优化（`gzip: 157.32 kB` vs 目标 `< 95 KB`）**：
-   - **现状**：当前单入口包 `dist/assets/index-vyODC2Ab.js` 的 gzip 体积为 **`157.32 kB`**（未压缩 `481.58 kB`，包含 React 19、GSAP 全插件、五大展厅、`ArtworkViewer` 与 `DesignSystemShowcase` 样板间）。
+2. **首屏 JS 包体积待在交付 E（Stage 1.5）拆包优化（`gzip: 159.02 kB` vs 目标 `< 95 KB`）**：
+   - **现状**：当前单入口包 `dist/assets/index-Dgqoup9Q.js` 的 gzip 体积为 **`159.02 kB`**（未压缩 `486.80 kB`，包含 React 19、GSAP 全插件、五大展厅、`ArtworkViewer` 与 `DesignSystemShowcase` 样板间）。
    - **解决路径**：在交付 E（Stage 1.5 性能调优）中通过 `React.lazy` 按需动态导入（拆分 `DesignSystemShowcase`、`ArtworkViewer` 及非首屏区块）与 Vite `manualChunks` 策略将首屏主包降至目标区间。
 3. **开发依赖 `minimatch` 低危告警（零生产影响）**：
    - **现状**：全量 `npm audit` 存在开发期 ESLint 传递依赖 `minimatch` 告警；生产环境审计 `npm audit --omit=dev` 实测为 `0 vulnerabilities`。
@@ -155,6 +157,8 @@
 
 | Commit SHA | 提交时间 | Commit Message | 变更规模 | 阶段角色 |
 | :--- | :--- | :--- | :--- | :--- |
+| `e6bd4d6` | `2026-11-02 16:59:36 +0800` | `fix(batch-d): maximize ArtworkViewer stage with 1x-3x detail zoom/pan and implement symmetrical click-to-flip on ArtworkFrame` | `4 files changed, 859 insertions(+), 308 deletions(-)` | **交付 D 核心交互修正（检视器放大缩放 + 对称翻转）** |
+| `dd627f0` | `2026-11-02 16:26:50 +0800` | `docs(progress): record Batch C approval tag and Batch D stage delivery report` | `1 file changed, 75 insertions(+), 72 deletions(-)` | **交付 D 进度文档记录** |
 | `0ea26a3` | `2026-11-02 16:23:49 +0800` | `feat(batch-d): implement dual-sided 3D frame flip, GSAP Flip ArtworkViewer, AboutSpace, and GalleryFooter` | `19 files changed, 3792 insertions(+), 364 deletions(-)` | **交付 D 功能主提交** |
 | `0166a66` | `2026-11-02 16:00:12 +0800` | `docs(progress): record Batch C review repair pass and verification results` | `1 file changed, 26 insertions(+), 15 deletions(-)` | **交付 C 审查修复进度同步** |
 | `0271745` | `2026-11-02 15:58:39 +0800` | `fix(batch-c): define missing CSS tokens, bind spatialLayout in AiArtWing, and refine PhotographyWing pin/a11y` | `4 files changed, 95 insertions(+), 20 deletions(-)` | **交付 C 审查定点修复（`batch-c-approved` 终态）** |
@@ -171,9 +175,9 @@
      ```bash
      git switch -c rollback/batch-d batch-c-approved
      ```
-  3. **方式二：在当前分支反向撤销交付 D 功能提交（保留协作文档提交历史）**：
+  3. **方式二：在当前分支反向撤销交付 D 全部功能/修正提交（保留协作文档提交历史）**：
      ```bash
-     git revert --no-edit 0ea26a3
+     git revert --no-edit e6bd4d6 0ea26a3
      ```
 
 ---
