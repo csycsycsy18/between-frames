@@ -28,9 +28,24 @@ Before conducting any review, the Reviewer Agent MUST:
 At the completion of every delivery batch (`Batch A` through `Batch F`) or any review repair pass, the Developer Agent MUST:
 1. Run all mandatory verification checks (`npx tsc -b`, `npm run lint`, `npm run build`, `npm audit --omit=dev`) and confirm zero errors.
 2. Create an atomic Git commit with a clear rollback boundary.
-3. **Update [`docs/progress.md`](file:///home/csy/projects/personal_website/docs/progress.md)** with the current stage status, completed tasks, verification outputs, latest Git commit SHA, open issues, next steps, and the full Stage Delivery Report.
+3. **Update [`docs/progress.md`](file:///home/csy/projects/personal_website/docs/progress.md)** with the current stage status, completed tasks, verification outputs, latest Git commit SHA, version tag & GitHub sync ledger, open issues, next steps, and the full Stage Delivery Report.
 4. **Provide a Step-by-Step Manual Verification & Feature Inspection Guide (`人工亲自验收与功能检测指南`)** in the response to the user, detailing the exact interactive actions (clicks, hovers, scrolls, keyboard shortcuts, viewport switches, and reduced-motion toggles) and expected visual/functional outcomes so the user can personally test every delivered capability.
 5. Present the Stage Delivery Report to the user and **halt immediately**. Never advance to the next batch without explicit user approval.
+
+### 1.4 Stage Version Protection & GitHub Private Backup Protocol
+- **Confirmed Repository Baseline**:
+  - Local workspace: `/home/csy/projects/personal_website`
+  - Private GitHub remote (`origin`): `https://github.com/csycsycsy18/between-frames`
+  - Default branch: `master` (tracking `origin/master`)
+- **Stage Approval Tagging Rules**:
+  1. After each Batch completes development, independent review fixes, and **final user acceptance**, create a stable annotated/lightweight Git Tag (`batch-a-approved`, `batch-b-approved`, `batch-c-approved`, `batch-d-approved`, `batch-e-approved`, `batch-f-approved`).
+  2. Every `batch-*-approved` tag MUST point strictly to the **final user-approved Git commit** of that batch, never to unapproved intermediate commits.
+  3. **Historical Tag Backfilling**: For already completed batches (e.g., `Batch A` and `Batch B`), never create tags automatically; first verify the exact final approved commit SHA and obtain explicit user confirmation.
+  4. **Authorized Remote Sync**: Only after stage acceptance and explicit user authorization, push the current branch (`master`) and corresponding approved tag to the existing private GitHub repository (`origin`).
+  5. **Progress Ledger**: Maintain in [`docs/progress.md`](file:///home/csy/projects/personal_website/docs/progress.md) for every batch: Final Approved Commit SHA, Git Tag, GitHub Sync Status, User Approval Status, and Recoverable Version Info.
+  6. **Security & Backup Redlines**:
+     - Never create public repositories, push private raw photography/unapproved personal assets, upload API keys/credentials/secrets, or execute destructive Git commands (`git push --force`, `git reset --hard`) without authorization.
+     - High-resolution original artworks and photography RAW files must be backed up separately offline/cloud; GitHub is strictly for source code, configurations, lightweight web assets, and version history.
 
 ---
 
@@ -82,10 +97,13 @@ At the completion of every delivery batch (`Batch A` through `Batch F`) or any r
 - **Numeric Discipline**: Use `font-variant-numeric: tabular-nums` on `--font-sans` for catalog numbers, dates, and aspect ratios rather than raw code monospace fonts.
 
 ### 3.4 Tactile Artwork Frame (`ArtworkFrame`)
-Every artwork frame must maintain the three-layer physical structure:
+Every artwork frame must maintain the three-layer physical structure and (from Batch D onward) support dual-sided inspection:
 1. **Outer Pearl Bevel**: Directional light gradient with top/left specular highlight and bottom/right mist-blue rim + multi-layer mist shadow.
 2. **Inner Ivory Matboard (Passepartout)**: Adaptive mat thickness (`compact` for AI Art, `generous` for Photography, `hero` for Entrance focal work) with subtle inset bevel shadow.
 3. **Canvas Viewport & Morning Glaze**: Exact `aspect-ratio` reservation, directional glaze overlay that shifts subtly on pointer hover, and archival SVG plate fallback on image load error.
+4. **Dual-Sided Frame Flip & Fullscreen Viewer Separation (Batch D)**:
+   - **Click Frame Body**: Flips the physical frame `180°` around its Y-axis (`rotateY(180deg)` with `backface-visibility: hidden` and `preserve-3d`, or instant/fade switch in `Motion: Reduced`) to reveal the pearl-white **Back Archive Card** (NovelAI generation specs or Photography story/EXIF, with internal scroll for long text and graceful fallback when optional fields are absent).
+   - **Click Dedicated Expand/Zoom Control**: Opens the fullscreen `ArtworkViewer` modal via GSAP `Flip` shared transition (and supports inspecting metadata inside the viewer as well). Hover tilt (`±4.8deg`) must pause/reset while a frame is flipped, and GSAP `Flip` must capture the un-rotated outer container or reset rotation before expanding to prevent 3D matrix distortion.
 
 ---
 
@@ -120,11 +138,14 @@ Every artwork frame must maintain the three-layer physical structure:
 - **Fetch Priority Discipline**:
   - Hero LCP image (`priority={true}`): Set `loading="eager"` and `fetchPriority="high"`. Never combine `fetchPriority="high"` with `loading="lazy"`.
   - Standard below-the-fold images: Set `loading="lazy"` and `decoding="async"`, and omit `fetchPriority`.
-- **Placeholder Transparency**: All placeholder artworks in `src/data/artworks.ts` must explicitly set `isPlaceholder: true` and reside under `public/artworks/placeholders/`.
+- **Placeholder Transparency & Dynamic Collection Data**:
+  - All placeholder artworks in `src/data/artworks.ts` must explicitly set `isPlaceholder: true` and reside under `public/artworks/placeholders/`.
+  - The 12 initial SVG placeholders are test assets, never a fixed upper or lower limit. Components must dynamically render filtered/sorted collections (`published !== false`, ordered by `order` or array sequence) with stable unique `id`s, supporting 0, 1, few, or 20+ artworks without editing component code.
+  - Back-of-frame metadata (`aiMeta`, `photoMeta`) must keep all non-essential fields optional, never fabricate fake parameters/stories for real works, never expose private notes or raw GPS coordinates, and support selective prompt disclosure.
 - **Reduced Motion & Keyboard A11y**:
   - Respect both OS `prefers-reduced-motion: reduce` and the user-controlled `html[data-motion="reduced"]` attribute via [`useReducedMotion.ts`](file:///home/csy/projects/personal_website/src/hooks/useReducedMotion.ts).
   - Retain `--accent-silver-blue` for decorative accents/halos, but provide a high-contrast dark outline (such as `--accent-active-ink: #3B495E` or `--text-charcoal: #2F3440`) for `:focus-visible` keyboard focus on light backgrounds; ensure small-font auxiliary text meets WCAG AA contrast requirements (`>= 4.5:1`).
-  - Maintain semantic landmarks, keyboard operation (`Tab`, `Enter`, `Space`, `Esc`, `←`/`→`), and focus restoration when closing `ArtworkViewer`.
+  - Maintain semantic landmarks, keyboard operation (`Tab`, `Enter`, `Space`, `Esc`, `←`/`→`), and focus restoration when closing `ArtworkViewer` or flipping `ArtworkFrame`.
 
 ---
 
@@ -136,8 +157,8 @@ The v1.0 roadmap is fixed into six sequential batches defined in [`implementatio
 | :--- | :--- | :--- | :--- |
 | **Batch A** | Stage 1.0 + 1.1: Engineering Baseline & Visual Design System | Visual & Architecture Gate | Git baseline, GSAP setup, `tokens.css`, `gallery.ts`, `artworks.ts`, SVG placeholders, `AmbientArchitecture`, `GalleryHeader`, `ArtworkFrame`, `DesignSystemShowcase` |
 | **Batch B** | Stage 1.2: Immersive Entrance & Atrium Hall | Mandatory Visual Gate 1 | `usePointerParallax`, `EntranceHero` (morning reveal + skip on scroll/click), `AtriumHall` (CSS 3D spatial scrub + wing portals) |
-| **Batch C** | Stage 1.3: AI Art & Photography Dual Exhibition Wings | Mandatory Visual Gate 2 | `AiArtWing` (12-col asymmetric salon grid), `PhotographyWing` (desktop `ScrollTrigger` horizontal corridor + mobile vertical flow) |
-| **Batch D** | Stage 1.4: FLIP Artwork Viewer & Curator About Space | Functional Closure Gate | `useArtworkNavigation`, `ArtworkViewer` (GSAP `Flip` shared transition + keyboard/touch controls), `AboutSpace`, `GalleryFooter` |
+| **Batch C** | Stage 1.3: AI Art & Photography Dual Exhibition Wings | Mandatory Visual Gate 2 | Dynamic collection schema (`published`, `order`) + reserved backface metadata (`aiMeta`/`photoMeta`), `AiArtWing` (12-col asymmetric salon grid), `PhotographyWing` (desktop `ScrollTrigger` horizontal corridor + mobile horizontal touch-swipe scroll-snap corridor; vertical snap fallback) |
+| **Batch D** | Stage 1.4: Dual-Sided Frame Flip, FLIP Artwork Viewer & Curator About Space | Functional Closure Gate | Dual-sided `ArtworkFrame` 3D Y-axis flip (front artwork / back archive card) + dedicated expand control, `useArtworkNavigation`, `ArtworkViewer` (GSAP `Flip` shared transition + keyboard/touch controls), `AboutSpace`, `GalleryFooter` |
 | **Batch E** | Stage 1.5: Performance, Responsive & Accessibility Polish | Release Candidate Gate | Multi-viewport tuning, focus trap & reduced-motion audit, bundle/FPS/LCP/CLS verification, updated `README.md` |
 | **Batch F** | Stage 1.6: Azure Nginx Static Deployment | Production Safety Gate | `scripts/deploy-azure.sh`, `scripts/nginx-between-frames.conf`, port 80 verified symlink release & rollback, strict TCP 443 (`sing-box`) isolation |
 
