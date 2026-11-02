@@ -9,7 +9,7 @@
 | 维度 | 当前状态 |
 | :--- | :--- |
 | **当前所处批次** | **交付 D（Batch D：双面画框 3D 翻转、`ArtworkViewer` FLIP 全屏检视器、`AboutSpace` 策展人空间与 `GalleryFooter` / Stage 1.4 · 功能闭环关卡）** |
-| **开发状态** | **已完成交付 D 功能编码（`0ea26a3`）、核心交互修正（`e6bd4d6`）与独立审查 6 项定点修复（`253b82a`），等待复查与用户最终验收** |
+| **开发状态** | **已完成交付 D 功能编码（`0ea26a3`）、核心交互修正（`e6bd4d6`）、独立审查 6 项定点修复（`253b82a`）与画框上沿操作栏统一修复（`7efd2a1`），等待复查与用户最终验收** |
 | **审查状态 (`between-frames-reviewer`)** | **已完成交付 D 首轮独立审查并落实全部修复项（`P1-1`, `P1-2`, `P1-3`, `P2-1`, `P2-7`, `P2-8`），待复核确认** |
 | **用户验收状态** | **交付 A 已验收（`3b0bc30`，Tag: `batch-a-approved`）；交付 B 已验收（`c579364`，Tag: `batch-b-approved`）；交付 C 已验收（`0271745`，Tag: `batch-c-approved`）；交付 D 待用户亲自验收** |
 | **GitHub 私有仓库备份状态** | **已连接 `origin` (`https://github.com/csycsycsy18/between-frames`)；`batch-a-approved` 与 `batch-b-approved` 已同步至远程；`batch-c-approved`（指向 `0271745`）已在本地创建，待用户另行明确授权后推送至远程** |
@@ -28,7 +28,7 @@
 | **交付 A** | Stage 1.0 + 1.1 | 工程基础、标准设计令牌、字体排版、空间光影背景、顶栏、珍珠白立体画框 `ArtworkFrame`、12 幅占位作品与视觉设计系统样板页 | ✅ **已完成（用户验收通过 · `batch-a-approved`）** | `8b53880`, `3161d61`, `3b0bc30` | 已通过 |
 | **交付 B** | Stage 1.2 | 沉浸式首页 `EntranceHero`（入场仪式+跳过机制）、鼠标多层视差 `usePointerParallax` 与中央展厅 `AtriumHall`（强制视觉关卡 1） | ✅ **已完成（用户验收通过 · `batch-b-approved`）** | `9ed75a6`, `83f18ad`, `c579364` | 已通过 |
 | **交付 C** | Stage 1.3 | **动态作品集合（增删/隐藏 `published`/排序 `order`）+ 背面元数据预留（`aiMeta`/`photoMeta`）**、`AiArtWing`（12 列非对称沙龙画廊）与 `PhotographyWing`（桌面端 `ScrollTrigger` 横向长廊 + **手机端横向触摸滑动 `scroll-snap-type: x mandatory` 摄影长廊**）（强制视觉关卡 2） | ✅ **已完成（用户验收通过 · `batch-c-approved`）** | `3565d7c`, `0271745` | 已通过 |
-| **交付 D** | Stage 1.4 | **双面画框对称 3D 翻转（正反面直接单击翻转 `rotateY(180deg)` + 滚动/复制防误触）+ 专属放大按钮触发 `ArtworkViewer`（GSAP `Flip` 原位放大 + `cqw`/`cqh` 容器自适应最大化 + 1×~3× 细节缩放/Pointer Capture 拖拽/双指捏合）** + `AboutSpace` 策展人空间与 `GalleryFooter`（功能闭环关卡） | 🔍 **已完成审查修复待复核（Review Fixes Applied）** | `0ea26a3`, `e6bd4d6`, `253b82a` | 审查修复已完成 |
+| **交付 D** | Stage 1.4 | **双面画框对称 3D 翻转（正反面直接单击翻转 `rotateY(180deg)` + 滚动/复制防误触）+ 统一画框上沿操作栏（`Frame Top Rail` 移出画面零遮挡、正反面 `Expand` 位置尺寸样式完全一致）+ 触发 `ArtworkViewer`（GSAP `Flip` 原位放大 + `cqw`/`cqh` 容器自适应最大化 + 1×~3× 细节缩放/Pointer Capture 拖拽/双指捏合）** + `AboutSpace` 策展人空间与 `GalleryFooter`（功能闭环关卡） | 🔍 **已完成审查与 UI 修复待复核（Fixes Applied）** | `0ea26a3`, `e6bd4d6`, `253b82a`, `7efd2a1` | 审查与 UI 修复已完成 |
 | **交付 E** | Stage 1.5 | 全站多视口响应式校准、无障碍焦点环与 `prefers-reduced-motion` 全面核验、性能实测与 `README.md` | ⏳ 未开始（门禁锁定） | — | — |
 | **交付 F** | Stage 1.6 | Azure Ubuntu 24.04 Nginx 80 端口静态原子化发布、回滚脚本与 `sing-box` 443 严格隔离验证 | ⏳ 未开始（门禁锁定） | — | — |
 
@@ -47,7 +47,7 @@
 | **交付 A (Batch A)** | `3b0bc30` | `batch-a-approved` *(✅ 已创建，指向 `3b0bc30`)* | ✅ Commit 与 `batch-a-approved` Tag 均已推送至 `origin` | ✅ 用户已验收通过并授权补建 Tag | `git switch -c rollback/batch-a batch-a-approved` |
 | **交付 B (Batch B)** | `c579364` | `batch-b-approved` *(✅ 已创建，指向 `c579364`)* | ✅ Commit 与 `batch-b-approved` Tag 均已推送至 `origin` | ✅ 用户已验收通过并授权补建 Tag | `git switch -c rollback/batch-b batch-b-approved` |
 | **交付 C (Batch C)** | `0271745` | `batch-c-approved` *(✅ 本地已创建，指向 `0271745`)* | ⏳ 本地已打标（待用户另行授权后推送至 `origin`） | ✅ 用户已正式批准通过验收 | `git switch -c rollback/batch-c batch-c-approved` |
-| **交付 D (Batch D)** | `253b82a` *(待最终验收)* | `batch-d-approved` *(未创建，待用户验收批准)* | ⏳ 本地已提交（待验收后打标并授权推送） | 🔍 待用户手动验收与复查 | `git switch -c rollback/to-batch-c batch-c-approved` |
+| **交付 D (Batch D)** | `7efd2a1` *(待最终验收)* | `batch-d-approved` *(未创建，待用户验收批准)* | ⏳ 本地已提交（待验收后打标并授权推送） | 🔍 待用户手动验收与复查 | `git switch -c rollback/to-batch-c batch-c-approved` |
 | **交付 E (Batch E)** | — *(待开发)* | `batch-e-approved` *(未创建)* | ⏳ 未开始 | ⏳ 待开发与验收 | — |
 | **交付 F (Batch F)** | — *(待开发)* | `batch-f-approved` *(未创建)* | ⏳ 未开始 | ⏳ 待开发与验收 | — |
 
@@ -108,6 +108,9 @@
   - **[P2-1] `ArtworkFrame` 背面无障碍语义与键盘滚动（[`ArtworkFrame.tsx`](file:///home/csy/projects/personal_website/src/components/frame/ArtworkFrame.tsx)）**：将 `.backArchiveMatboard` 从 `role="button"` 改为 `role="group"` + `aria-label`（保留 `Enter`/`Space`/`Esc` 键盘翻回），并为 `.backScrollBody` 增加 `tabIndex={0}` 与 `role="region"`，使纯键盘用户可聚焦并上下滚动阅读背面长文本。
   - **[P2-7] 数据文件隐私边界注释（[`src/data/artworks.ts`](file:///home/csy/projects/personal_website/src/data/artworks.ts)）**：在文件头部注释明确说明 `publicPromptVisible: false` 仅控制前端 UI 显示，真正私密的 Prompt、未公开笔记或原始 GPS 坐标切勿写入该文件。
   - **[P2-8] `AboutSpace` 占位联系槽位非链接化（[`AboutSpace.tsx`](file:///home/csy/projects/personal_website/src/components/sections/AboutSpace.tsx)、[`AboutSpace.module.css`](file:///home/csy/projects/personal_website/src/components/sections/AboutSpace.module.css)、[`src/data/profile.ts`](file:///home/csy/projects/personal_website/src/data/profile.ts)）**：将 `isPlaceholder: true` 的联系方式占位项渲染为不可点击的静态 `.linkCardStatic` + `"Editable Slot"` 标签（移除自指 `href="#about"`），同时保留 `profile.ts` 第一人称策展陈述原样等待用户确认。
+- [x] **交付 D 画框上沿操作栏（`Frame Top Rail`）UI/UX 统一修复（Commit `7efd2a1`）**：
+  - **彻底消除正面遮挡作品画面**：将 `⤢ Expand` 按钮与 `Placeholder · {aspectRatio}` 标签从 `.canvasViewport` 图像层移出至画框上沿专属操作栏 `.frameTopRail`（预留真实布局高度 `min-height: 2.35rem`），使 `.canvasViewport` 100% 纯净展示作品画面、零覆盖物。
+  - **正反面 `Expand` 位置、尺寸与视觉样式 100% 一致**：正面 `.frontFrameSurface` 与背面 `.backArchiveMatboard` 均紧贴 `.outerBevelFrame`（`padding: 10px`）内侧，在各自顶部首行共享同一个 `.frameTopRail` 与 `.frameExpandBtn` 样式结构，不受 `data-variant`（`hero-museum` / `salon-compact` / `collector-mat`）卡纸厚度或作品宽高比影响，翻转前后 `Expand` 处于完全相同的像素坐标且背面滚动时保持固定。
 
 ---
 
@@ -120,6 +123,7 @@
 - **交付 D 功能主 Commit**：`0ea26a3` (`feat(batch-d): implement dual-sided 3D frame flip, GSAP Flip ArtworkViewer, AboutSpace, and GalleryFooter`)
 - **交付 D 核心交互修正 Commit**：`e6bd4d6` (`fix(batch-d): maximize ArtworkViewer stage with 1x-3x detail zoom/pan and implement symmetrical click-to-flip on ArtworkFrame`)
 - **交付 D 独立审查定点修复 Commit**：`253b82a` (`fix(batch-d): apply review fixes P1-1..P1-3 and P2-1/P2-7/P2-8 for viewer wheel/sizing/drag, backface a11y, and about slot`)
+- **交付 D 画框上沿操作栏 UI/UX 统一 Commit**：`7efd2a1` (`fix(batch-d): unify ArtworkFrame top rail and move Expand outside artwork canvas`)
 - **实际安装依赖版本**：
   - 生产依赖：`react@19.3.1`、`react-dom@19.3.1`、`gsap@3.15.0`、`@gsap/react@2.1.2`
   - 开发依赖：`vite@8.3.5`、`typescript@5.9.3`、`eslint@10.14.0`、`typescript-eslint@8.72.1`
@@ -141,10 +145,10 @@
 ### 4.3 自动化验证真实结果
 - **TypeScript 类型检查 (`npx tsc -b`)**：通过（`0 errors`，零输出）。
 - **ESLint 静态检查 (`npm run lint`)**：通过（`0 errors, 0 warnings`）。
-- **生产构建 (`npm run build`)**：通过（耗时 `322ms`）：
-  - `dist/index.html`：`1.12 kB` (`gzip: 0.60 kB`)
-  - `dist/assets/index-L2PLg20-.css`：`96.84 kB` (`gzip: 16.51 kB`)
-  - `dist/assets/index-B5JUDyER.js`：`488.00 kB` (`gzip: 159.29 kB` — 列入第 5 节交付 E 拆包优化跟踪项)
+- **生产构建 (`npm run build`)**：通过（耗时 `295ms`）：
+  - `dist/index.html`：`1.12 kB` (`gzip: 0.59 kB`)
+  - `dist/assets/index-B_k1Ucf8.css`：`96.66 kB` (`gzip: 16.50 kB`)
+  - `dist/assets/index-Dg-dltt1.js`：`488.53 kB` (`gzip: 159.33 kB` — 列入第 5 节交付 E 拆包优化跟踪项)
 - **生产依赖安全审计 (`npm audit --omit=dev`)**：通过（`found 0 vulnerabilities`）。
 
 ---
@@ -153,8 +157,8 @@
 
 1. **WSL2 浏览器截图与真实 CLS 实测限制（需用户或宿主浏览器配合）**：
    - **现状**：WSL2 命令行环境无浏览器二进制文件，无法自动生成 `1440×900` 与 `375×812` 截图或运行浏览器内 CLS 测量。代码层面所有 `ArtworkFrame` 均通过元数据 `width / height` 锁定内联 `aspect-ratio`，请用户通过 `http://localhost:5173` 预览并在需要时提供视口截图。
-2. **首屏 JS 包体积待在交付 E（Stage 1.5）拆包优化（`gzip: 159.29 kB` vs 目标 `< 95 KB`）**：
-   - **现状**：当前单入口包 `dist/assets/index-B5JUDyER.js` 的 gzip 体积为 **`159.29 kB`**（未压缩 `488.00 kB`，包含 React 19、GSAP 全插件、五大展厅、`ArtworkViewer` 与 `DesignSystemShowcase` 样板间）。
+2. **首屏 JS 包体积待在交付 E（Stage 1.5）拆包优化（`gzip: 159.33 kB` vs 目标 `< 95 KB`）**：
+   - **现状**：当前单入口包 `dist/assets/index-Dg-dltt1.js` 的 gzip 体积为 **`159.33 kB`**（未压缩 `488.53 kB`，包含 React 19、GSAP 全插件、五大展厅、`ArtworkViewer` 与 `DesignSystemShowcase` 样板间）。
    - **解决路径**：在交付 E（Stage 1.5 性能调优）中通过 `React.lazy` 按需动态导入（拆分 `DesignSystemShowcase`、`ArtworkViewer` 及非首屏区块）与 Vite `manualChunks` 策略将首屏主包降至目标区间。
 3. **开发依赖 `minimatch` 低危告警（零生产影响）**：
    - **现状**：全量 `npm audit` 存在开发期 ESLint 传递依赖 `minimatch` 告警；生产环境审计 `npm audit --omit=dev` 实测为 `0 vulnerabilities`。
@@ -165,6 +169,8 @@
 
 | Commit SHA | 提交时间 | Commit Message | 变更规模 | 阶段角色 |
 | :--- | :--- | :--- | :--- | :--- |
+| `7efd2a1` | `2026-11-02 17:36:24 +0800` | `fix(batch-d): unify ArtworkFrame top rail and move Expand outside artwork canvas` | `2 files changed, 225 insertions(+), 191 deletions(-)` | **交付 D 画框上沿操作栏统一与零遮挡修复** |
+| `2da29c2` | `2026-11-02 17:26:12 +0800` | `docs(progress): record Batch D review fixes and updated verification metrics` | `1 file changed, 23 insertions(+), 16 deletions(-)` | **交付 D 审查修复进度同步** |
 | `253b82a` | `2026-11-02 17:23:58 +0800` | `fix(batch-d): apply review fixes P1-1..P1-3 and P2-1/P2-7/P2-8 for viewer wheel/sizing/drag, backface a11y, and about slot` | `8 files changed, 196 insertions(+), 89 deletions(-)` | **交付 D 独立审查 6 项定点修复** |
 | `695e62a` | `2026-11-02 17:02:00 +0800` | `docs(progress): record Batch D interaction refinements and updated build metrics` | `1 file changed, 20 insertions(+), 16 deletions(-)` | **交付 D 交互修正进度同步** |
 | `e6bd4d6` | `2026-11-02 16:59:36 +0800` | `fix(batch-d): maximize ArtworkViewer stage with 1x-3x detail zoom/pan and implement symmetrical click-to-flip on ArtworkFrame` | `4 files changed, 859 insertions(+), 308 deletions(-)` | **交付 D 核心交互修正（检视器放大缩放 + 对称翻转）** |
@@ -184,7 +190,7 @@
      ```
   3. **方式二：在当前分支反向撤销交付 D 全部功能/修正提交（保留协作文档提交历史）**：
      ```bash
-     git revert --no-edit 253b82a e6bd4d6 0ea26a3
+     git revert --no-edit 7efd2a1 253b82a e6bd4d6 0ea26a3
      ```
 
 ---
