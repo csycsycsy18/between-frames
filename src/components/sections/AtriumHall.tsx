@@ -20,7 +20,10 @@ export interface AtriumHallProps {
   /** Navigate to a specific wing section */
   onEnterWing: (wingId: 'ai-art' | 'photography') => void;
   /** Artwork frame selection callback */
-  onSelectArtwork?: (artwork: ArtworkItem) => void;
+  onSelectArtwork?: (
+    artwork: ArtworkItem,
+    triggerEl?: HTMLElement | null
+  ) => void;
 }
 
 export function AtriumHall({

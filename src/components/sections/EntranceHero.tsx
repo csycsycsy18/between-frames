@@ -17,7 +17,10 @@ export interface EntranceHeroProps {
   /** Smooth navigation handler to Atrium or exhibition wings */
   onNavigateSection: (sectionId: string) => void;
   /** Artwork frame selection callback (connects to FLIP viewer in Batch D) */
-  onSelectArtwork?: (artwork: ArtworkItem) => void;
+  onSelectArtwork?: (
+    artwork: ArtworkItem,
+    triggerEl?: HTMLElement | null
+  ) => void;
 }
 
 export function EntranceHero({

@@ -17,7 +17,10 @@ import styles from './PhotographyWing.module.css';
 export interface PhotographyWingProps {
   artworks: readonly ArtworkItem[];
   isReducedMotion: boolean;
-  onSelectArtwork?: (artwork: ArtworkItem) => void;
+  onSelectArtwork?: (
+    artwork: ArtworkItem,
+    triggerEl?: HTMLElement | null
+  ) => void;
 }
 
 const DESKTOP_CORRIDOR_MEDIA_QUERY =

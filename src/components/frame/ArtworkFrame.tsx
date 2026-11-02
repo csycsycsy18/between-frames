@@ -1,10 +1,12 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import type { CSSProperties, KeyboardEvent, MouseEvent } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import {
   ARTWORK_CATEGORIES,
   type ArtworkItem,
 } from '../../types/gallery';
+import { resolveArtworkArchive } from '../../utils/imageAssets';
 import styles from './ArtworkFrame.module.css';
 
 export interface ArtworkFrameProps {
@@ -15,8 +17,8 @@ export interface ArtworkFrameProps {
   isReducedMotion?: boolean;
   /** Optional toggle to test missing/broken image fallback rendering */
   simulateImageError?: boolean;
-  /** Optional click handler for inspection */
-  onSelect?: (artwork: ArtworkItem) => void;
+  /** Optional handler to open the fullscreen ArtworkViewer via GSAP Flip */
+  onSelect?: (artwork: ArtworkItem, triggerEl?: HTMLElement | null) => void;
 }
 
 export function ArtworkFrame({
@@ -27,14 +29,25 @@ export function ArtworkFrame({
   onSelect,
 }: ArtworkFrameProps) {
   const rootRef = useRef<HTMLElement>(null);
+  const outerAnchorRef = useRef<HTMLDivElement>(null);
   const perspectiveStageRef = useRef<HTMLDivElement>(null);
-  const frameBodyRef = useRef<HTMLDivElement>(null);
+  const hoverTiltStageRef = useRef<HTMLDivElement>(null);
+  const flipperRef = useRef<HTMLDivElement>(null);
+  const frontTriggerRef = useRef<HTMLDivElement>(null);
+  const backReturnBtnRef = useRef<HTMLButtonElement>(null);
   const imageWrapRef = useRef<HTMLDivElement>(null);
   const glazeRef = useRef<HTMLDivElement>(null);
 
+  const [isFlipped, setIsFlipped] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
   const [imgLoaded, setImgLoaded] = useState(false);
+  const [prevArtworkId, setPrevArtworkId] = useState(artwork.id);
   const [prevDisplayUrl, setPrevDisplayUrl] = useState(artwork.image.display);
+
+  if (artwork.id !== prevArtworkId) {
+    setPrevArtworkId(artwork.id);
+    setIsFlipped(false);
+  }
 
   if (artwork.image.display !== prevDisplayUrl) {
     setPrevDisplayUrl(artwork.image.display);
@@ -44,19 +57,64 @@ export function ArtworkFrame({
 
   const showFallbackPlate = simulateImageError || imgFailed;
 
+  const archive = useMemo(() => resolveArtworkArchive(artwork), [artwork]);
+
+  const handleFlipToBack = () => {
+    setIsFlipped(true);
+    requestAnimationFrame(() => {
+      backReturnBtnRef.current?.focus({ preventScroll: true });
+    });
+  };
+
+  const handleFlipToFront = () => {
+    setIsFlipped(false);
+    requestAnimationFrame(() => {
+      frontTriggerRef.current?.focus({ preventScroll: true });
+    });
+  };
+
+  const handleToggleFlip = () => {
+    if (isFlipped) {
+      handleFlipToFront();
+    } else {
+      handleFlipToBack();
+    }
+  };
+
+  const handleExpandViewer = (event: MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+    onSelect?.(artwork, event.currentTarget);
+  };
+
+  const handleFrontKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      handleFlipToBack();
+    }
+  };
+
+  const handleBackKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape' && isFlipped) {
+      event.preventDefault();
+      event.stopPropagation();
+      handleFlipToFront();
+    }
+  };
+
+  // 1. Desktop Hover 3D Tilt (±4.8deg) — automatically paused and reset when flipped
   useGSAP(
     () => {
       const stageEl = perspectiveStageRef.current;
-      const frameEl = frameBodyRef.current;
+      const tiltEl = hoverTiltStageRef.current;
       const imageEl = imageWrapRef.current;
       const glazeEl = glazeRef.current;
 
-      if (!stageEl || !frameEl || !imageEl) {
+      if (!stageEl || !tiltEl || !imageEl) {
         return undefined;
       }
 
       const resetTransforms = () => {
-        gsap.set(frameEl, {
+        gsap.set(tiltEl, {
           rotationX: 0,
           rotationY: 0,
           y: 0,
@@ -77,7 +135,7 @@ export function ArtworkFrame({
         }
       };
 
-      if (isReducedMotion) {
+      if (isReducedMotion || isFlipped) {
         resetTransforms();
         return undefined;
       }
@@ -87,23 +145,22 @@ export function ArtworkFrame({
       mm.add(
         '(min-width: 1024px) and (prefers-reduced-motion: no-preference)',
         () => {
-          if (isReducedMotion) {
+          if (isReducedMotion || isFlipped) {
             resetTransforms();
             return undefined;
           }
 
           let cachedStageRect: DOMRect | null = null;
 
-          // Reusable quickTo setters for 60fps pointer tracking
-          const rotYTo = gsap.quickTo(frameEl, 'rotationY', {
+          const rotYTo = gsap.quickTo(tiltEl, 'rotationY', {
             duration: 0.45,
             ease: 'power2.out',
           });
-          const rotXTo = gsap.quickTo(frameEl, 'rotationX', {
+          const rotXTo = gsap.quickTo(tiltEl, 'rotationX', {
             duration: 0.45,
             ease: 'power2.out',
           });
-          const frameYTo = gsap.quickTo(frameEl, 'y', {
+          const frameYTo = gsap.quickTo(tiltEl, 'y', {
             duration: 0.45,
             ease: 'power2.out',
           });
@@ -143,7 +200,6 @@ export function ArtworkFrame({
             if (event.pointerType === 'touch') {
               return;
             }
-            // Cache stationary perspectiveStage dimensions on enter
             cachedStageRect = stageEl.getBoundingClientRect();
           };
 
@@ -197,14 +253,14 @@ export function ArtworkFrame({
             glazeOpacityTo?.(0.45);
           };
 
-          frameEl.addEventListener('pointerenter', onPointerEnter);
-          frameEl.addEventListener('pointermove', onPointerMove);
-          frameEl.addEventListener('pointerleave', onPointerLeave);
+          tiltEl.addEventListener('pointerenter', onPointerEnter);
+          tiltEl.addEventListener('pointermove', onPointerMove);
+          tiltEl.addEventListener('pointerleave', onPointerLeave);
 
           return () => {
-            frameEl.removeEventListener('pointerenter', onPointerEnter);
-            frameEl.removeEventListener('pointermove', onPointerMove);
-            frameEl.removeEventListener('pointerleave', onPointerLeave);
+            tiltEl.removeEventListener('pointerenter', onPointerEnter);
+            tiltEl.removeEventListener('pointermove', onPointerMove);
+            tiltEl.removeEventListener('pointerleave', onPointerLeave);
           };
         }
       );
@@ -213,7 +269,35 @@ export function ArtworkFrame({
         mm.revert();
       };
     },
-    { scope: rootRef, dependencies: [isReducedMotion] }
+    { scope: rootRef, dependencies: [isReducedMotion, isFlipped] }
+  );
+
+  // 2. Dual-Sided 180deg Y-Axis Flip Animation (bypassed in Reduced Motion)
+  useGSAP(
+    () => {
+      const flipperEl = flipperRef.current;
+      if (!flipperEl) {
+        return;
+      }
+
+      if (isReducedMotion) {
+        gsap.killTweensOf(flipperEl);
+        gsap.set(flipperEl, {
+          rotationY: 0,
+          z: 0,
+          clearProps: 'transform',
+        });
+        return;
+      }
+
+      gsap.to(flipperEl, {
+        rotationY: isFlipped ? 180 : 0,
+        duration: 0.68,
+        ease: 'power3.inOut',
+        overwrite: 'auto',
+      });
+    },
+    { scope: rootRef, dependencies: [isFlipped, isReducedMotion] }
   );
 
   const isAiArt = artwork.category === ARTWORK_CATEGORIES.AI_ART;
@@ -251,84 +335,293 @@ export function ArtworkFrame({
         {
           '--artwork-tint': artwork.image.dominantTint,
           '--artwork-aspect': `${artwork.image.width} / ${artwork.image.height}`,
-        } as React.CSSProperties
+        } as CSSProperties
       }
     >
-      <div ref={perspectiveStageRef} className={styles.perspectiveStage}>
-        <div
-          ref={frameBodyRef}
-          role={onSelect ? 'button' : undefined}
-          tabIndex={onSelect ? 0 : undefined}
-          aria-label={`${artwork.title} (${artwork.categoryBadge})`}
-          className={styles.outerBevelFrame}
-          onClick={() => onSelect?.(artwork)}
-          onKeyDown={(e) => {
-            if (onSelect && (e.key === 'Enter' || e.key === ' ')) {
-              e.preventDefault();
-              onSelect(artwork);
-            }
-          }}
-        >
-          {/* Ambient back-glow matching artwork dominant tint */}
-          <div className={styles.ambientAura} aria-hidden="true" />
+      {/* Non-rotating outer geometric anchor for GSAP Flip measurements */}
+      <div
+        ref={outerAnchorRef}
+        className={styles.frameViewportAnchor}
+        data-artwork-frame-id={artwork.id}
+      >
+        <div ref={perspectiveStageRef} className={styles.perspectiveStage}>
+          <div ref={hoverTiltStageRef} className={styles.hoverTiltStage}>
+            <div
+              ref={flipperRef}
+              className={styles.frameFlipper}
+              data-flipped={isFlipped ? 'true' : 'false'}
+              data-reduced-motion={isReducedMotion ? 'true' : 'false'}
+            >
+              {/* ============================================================
+                  FRONT FACE: Sculpted Pearl Bevel + Matboard + Artwork Plate
+                  ============================================================ */}
+              <div
+                className={`${styles.outerBevelFrame} ${styles.frameFaceFront}`}
+                inert={isFlipped ? true : undefined}
+                aria-hidden={isFlipped}
+              >
+                <div className={styles.ambientAura} aria-hidden="true" />
 
-          {/* Layer 2: Matboard Passepartout (Ivory / Pearl Inner Mat) */}
-          <div className={styles.matboardPassepartout}>
-            {/* Layer 3: Canvas Viewport locked to intrinsic aspect-ratio */}
-            <div className={styles.canvasViewport}>
-              <div ref={imageWrapRef} className={styles.imageMotionWrap}>
-                {!showFallbackPlate ? (
-                  <img
-                    src={artwork.image.display}
-                    alt={`${artwork.title} — ${artwork.subtitle}`}
-                    width={artwork.image.width}
-                    height={artwork.image.height}
-                    decoding="async"
-                    {...(priority
-                      ? {
-                          loading: 'eager' as const,
-                          fetchPriority: 'high' as const,
-                        }
-                      : { loading: 'lazy' as const })}
-                    className={`${styles.artworkImage} ${
-                      imgLoaded ? styles.artworkImageLoaded : ''
-                    }`}
-                    onLoad={() => setImgLoaded(true)}
-                    onError={() => setImgFailed(true)}
-                  />
-                ) : (
-                  <div
-                    className={styles.fallbackArchivePlate}
-                    role="img"
-                    aria-label={`${artwork.title} archive placeholder plate`}
-                  >
-                    <div className={styles.fallbackArchGraphic} aria-hidden="true" />
-                    <span className={styles.fallbackCode}>
-                      {artwork.catalogNumber} · ARCHIVE PLATE
-                    </span>
-                    <strong className={styles.fallbackTitle}>
-                      {artwork.title}
-                    </strong>
-                    <span className={styles.fallbackHint}>
-                      Archive Plate Preparing
-                    </span>
+                <div className={styles.matboardPassepartout}>
+                  <div className={styles.canvasViewport}>
+                    {/* Primary Frame Body Trigger -> Flips Frame 180deg */}
+                    <div
+                      ref={frontTriggerRef}
+                      role="button"
+                      tabIndex={isFlipped ? -1 : 0}
+                      aria-expanded={isFlipped}
+                      aria-label={`${artwork.title} (${artwork.categoryBadge}) — Click or press Enter to flip frame and read archival record`}
+                      className={styles.frameFrontTrigger}
+                      onClick={handleFlipToBack}
+                      onKeyDown={handleFrontKeyDown}
+                    >
+                      <div ref={imageWrapRef} className={styles.imageMotionWrap}>
+                        {!showFallbackPlate ? (
+                          <img
+                            src={artwork.image.display}
+                            alt={`${artwork.title} — ${artwork.subtitle}`}
+                            width={artwork.image.width}
+                            height={artwork.image.height}
+                            decoding="async"
+                            {...(priority
+                              ? {
+                                  loading: 'eager' as const,
+                                  fetchPriority: 'high' as const,
+                                }
+                              : { loading: 'lazy' as const })}
+                            className={`${styles.artworkImage} ${
+                              imgLoaded ? styles.artworkImageLoaded : ''
+                            }`}
+                            onLoad={() => setImgLoaded(true)}
+                            onError={() => setImgFailed(true)}
+                          />
+                        ) : (
+                          <div
+                            className={styles.fallbackArchivePlate}
+                            role="img"
+                            aria-label={`${artwork.title} archive placeholder plate`}
+                          >
+                            <div
+                              className={styles.fallbackArchGraphic}
+                              aria-hidden="true"
+                            />
+                            <span className={styles.fallbackCode}>
+                              {artwork.catalogNumber} · ARCHIVE PLATE
+                            </span>
+                            <strong className={styles.fallbackTitle}>
+                              {artwork.title}
+                            </strong>
+                            <span className={styles.fallbackHint}>
+                              Archive Plate Preparing
+                            </span>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Subtle Glass Refraction Glaze */}
+                      <div
+                        ref={glazeRef}
+                        className={styles.refractionGlaze}
+                        aria-hidden="true"
+                      />
+
+                      {/* Top-left Explicit Placeholder Status Pill */}
+                      {artwork.isPlaceholder && (
+                        <span className={styles.placeholderBadge}>
+                          Placeholder · {artwork.aspectRatio}
+                        </span>
+                      )}
+
+                      {/* Bottom-right Subtle Flip Hint */}
+                      <span className={styles.flipHintBadge} aria-hidden="true">
+                        <span>↻</span>
+                        <span>Flip Archive</span>
+                      </span>
+                    </div>
+
+                    {/* Dedicated Fullscreen Expand Control (Isolated from 3D Flip) */}
+                    {onSelect && (
+                      <button
+                        type="button"
+                        tabIndex={isFlipped ? -1 : 0}
+                        className={styles.expandViewerBtn}
+                        aria-label={`Expand ${artwork.title} in fullscreen viewer`}
+                        title="Expand in Fullscreen Viewer (GSAP Flip)"
+                        onClick={handleExpandViewer}
+                      >
+                        <span
+                          className={styles.expandViewerIcon}
+                          aria-hidden="true"
+                        >
+                          ⤢
+                        </span>
+                        <span className={styles.expandViewerLabel}>Expand</span>
+                      </button>
+                    )}
                   </div>
-                )}
+                </div>
               </div>
 
-              {/* Subtle Glass Refraction Glaze */}
+              {/* ============================================================
+                  BACK FACE: Pearl White Archival Dossier Card (rotateY 180deg)
+                  ============================================================ */}
               <div
-                ref={glazeRef}
-                className={styles.refractionGlaze}
-                aria-hidden="true"
-              />
+                className={`${styles.outerBevelFrame} ${styles.frameFaceBack}`}
+                inert={!isFlipped ? true : undefined}
+                aria-hidden={!isFlipped}
+                onKeyDown={handleBackKeyDown}
+              >
+                <div className={styles.backArchiveMatboard}>
+                  {/* Back Header Bar */}
+                  <div className={styles.backHeaderBar}>
+                    <span className={styles.backArchiveCode}>
+                      ARCHIVE · {artwork.catalogNumber}
+                    </span>
+                    <div className={styles.backHeaderActions}>
+                      {onSelect && (
+                        <button
+                          type="button"
+                          tabIndex={isFlipped ? 0 : -1}
+                          className={styles.backActionBtn}
+                          aria-label={`Expand ${artwork.title} in fullscreen viewer`}
+                          onClick={handleExpandViewer}
+                        >
+                          ⤢ Fullscreen
+                        </button>
+                      )}
+                      <button
+                        ref={backReturnBtnRef}
+                        type="button"
+                        tabIndex={isFlipped ? 0 : -1}
+                        className={`${styles.backActionBtn} ${styles.backActionBtnPrimary}`}
+                        aria-label={`Flip ${artwork.title} back to artwork front`}
+                        onClick={handleFlipToFront}
+                      >
+                        ↺ Flip to Front
+                      </button>
+                    </div>
+                  </div>
 
-              {/* Top-left Explicit Placeholder Status Pill */}
-              {artwork.isPlaceholder && (
-                <span className={styles.placeholderBadge}>
-                  Placeholder · {artwork.aspectRatio}
-                </span>
-              )}
+                  {/* Scrollable Archival Body (Scroll & Text Selection Safe) */}
+                  <div
+                    className={styles.backScrollBody}
+                    tabIndex={isFlipped ? 0 : -1}
+                    role="region"
+                    aria-label={`${artwork.title} creation archive`}
+                  >
+                    <div className={styles.backTitleGroup}>
+                      <h4 className={styles.backTitle}>{artwork.title}</h4>
+                      <p className={styles.backSubtitle}>
+                        {artwork.subtitle} · {artwork.createdAt}
+                      </p>
+                    </div>
+
+                    {/* Primary Narrative / Story / Note */}
+                    <div className={styles.backSectionBlock}>
+                      <span className={styles.backSectionLabel}>
+                        {archive.primaryNarrativeLabel}
+                      </span>
+                      <p className={styles.backNarrativeText}>
+                        {archive.primaryNarrative}
+                      </p>
+                    </div>
+
+                    {archive.secondaryNote && (
+                      <div className={styles.backSectionBlock}>
+                        <span className={styles.backSectionLabel}>
+                          {archive.secondaryNoteLabel}
+                        </span>
+                        <p className={styles.backNarrativeText}>
+                          {archive.secondaryNote}
+                        </p>
+                      </div>
+                    )}
+
+                    {/* Technical Parameters Grid */}
+                    {archive.specRows.length > 0 && (
+                      <div className={styles.backSectionBlock}>
+                        <span className={styles.backSectionLabel}>
+                          {archive.isAiArt
+                            ? 'Synthesis Parameters'
+                            : 'Optical & Exposure Record'}
+                        </span>
+                        <div className={styles.backSpecGrid}>
+                          {archive.specRows.map((row) => (
+                            <div
+                              key={row.label}
+                              className={styles.backSpecCell}
+                            >
+                              <span className={styles.backSpecKey}>
+                                {row.label}
+                              </span>
+                              <span className={styles.backSpecVal}>
+                                {row.value}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* NovelAI Prompt / Selective Disclosure Section */}
+                    {archive.isAiArt &&
+                      (archive.publicPrompt || archive.isPromptRestricted) && (
+                        <div className={styles.backSectionBlock}>
+                          <span className={styles.backSectionLabel}>
+                            Prompt Archive
+                          </span>
+                          {archive.publicPrompt ? (
+                            <p className={styles.backPromptBox}>
+                              {archive.publicPrompt}
+                            </p>
+                          ) : (
+                            <p
+                              className={`${styles.backPromptBox} ${styles.backPromptBoxMuted}`}
+                            >
+                              Prompt string archived privately by the curator
+                              (selective disclosure enabled).
+                            </p>
+                          )}
+                        </div>
+                      )}
+
+                    {archive.isAiArt && archive.publicNegativePrompt && (
+                      <div className={styles.backSectionBlock}>
+                        <span className={styles.backSectionLabel}>
+                          Undesired Tags (Negative Prompt)
+                        </span>
+                        <p className={styles.backPromptBox}>
+                          {archive.publicNegativePrompt}
+                        </p>
+                      </div>
+                    )}
+
+                    {!archive.hasDetailedMeta && (
+                      <p className={styles.backArchivalNotice}>
+                        Detailed technical parameters archived privately by the
+                        curator.
+                      </p>
+                    )}
+
+                    {archive.isPlaceholder && (
+                      <p className={styles.backArchivalNotice}>
+                        Sample placeholder record — replace with real work &amp;
+                        metadata in <code>src/data/artworks.ts</code>.
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Back Footer Return Bar */}
+                  <button
+                    type="button"
+                    tabIndex={isFlipped ? 0 : -1}
+                    className={styles.backFooterBar}
+                    onClick={handleFlipToFront}
+                  >
+                    ↺ Return to Artwork Front (or press Esc)
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -354,12 +647,27 @@ export function ArtworkFrame({
 
         <p className={styles.artworkSubtitle}>{artwork.subtitle}</p>
 
-        {(aiMetaSummary || photoMetaSummary) && (
-          <div className={styles.captionMetaRow}>
-            {aiMetaSummary && <span>{aiMetaSummary}</span>}
-            {photoMetaSummary && <span>{photoMetaSummary}</span>}
+        <div className={styles.captionMetaRow}>
+          <span>{aiMetaSummary || photoMetaSummary || artwork.aspectRatio}</span>
+          <div className={styles.captionActionLinks}>
+            <button
+              type="button"
+              className={styles.captionFlipLink}
+              onClick={handleToggleFlip}
+            >
+              {isFlipped ? '↺ View Artwork' : '↻ Archive Back'}
+            </button>
+            {onSelect && (
+              <button
+                type="button"
+                className={styles.captionFlipLink}
+                onClick={handleExpandViewer}
+              >
+                ⤢ Fullscreen
+              </button>
+            )}
           </div>
-        )}
+        </div>
       </footer>
     </article>
   );

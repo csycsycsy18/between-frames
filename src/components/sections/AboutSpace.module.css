@@ -1,0 +1,559 @@
+.aboutSection {
+  position: relative;
+  width: 100%;
+  padding: clamp(4.5rem, 8vw, 7.5rem) var(--space-gutter) clamp(4rem, 7vw, 6rem);
+  z-index: 2;
+}
+
+.aboutContainer {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2.75rem, 5vw, 4.5rem);
+}
+
+/* ============================================================================
+   1. Pavilion Header & Asymmetric Curatorial Grid (12 Columns)
+   ============================================================================ */
+.pavilionGrid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(1.75rem, 3.5vw, 3rem);
+  align-items: start;
+}
+
+.essayColumn {
+  grid-column: 1 / span 7;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.eyebrowRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.roomIndexBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.32rem 0.78rem;
+  border-radius: var(--radius-pill);
+  background: var(--glass-gallery-surface);
+  border: 1px solid rgba(157, 184, 211, 0.48);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-active-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.roomIndexBadge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-active-ink);
+  box-shadow: 0 0 0 3px rgba(59, 73, 94, 0.18);
+}
+
+.roomSubtleTag {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-stone-subtle);
+}
+
+.pavilionTitle {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 4vw, 3.6rem);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  color: var(--text-charcoal);
+  margin: 0;
+}
+
+.pavilionTitleSub {
+  display: block;
+  margin-top: 0.38rem;
+  font-family: var(--font-sans);
+  font-size: clamp(0.95rem, 1.3vw, 1.125rem);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--text-warm-gray);
+}
+
+.philosophyQuote {
+  margin: 0;
+  padding: 1.15rem 1.4rem;
+  border-left: 2px solid var(--accent-silver-blue);
+  background: linear-gradient(
+    135deg,
+    rgba(248, 249, 251, 0.84) 0%,
+    rgba(234, 242, 248, 0.52) 100%
+  );
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1.8vw, 1.55rem);
+  font-style: italic;
+  line-height: 1.48;
+  color: var(--text-charcoal);
+}
+
+.curatorialEssay {
+  font-family: var(--font-sans);
+  font-size: 0.96875rem;
+  line-height: 1.78;
+  color: var(--text-warm-gray);
+  margin: 0;
+}
+
+/* Dual Medium Dialogue Cards (AI Illustration <-> Photography) */
+.dualMediumRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.mediumDialogueCard {
+  padding: 1.15rem 1.25rem;
+  border-radius: var(--radius-md);
+  background: rgba(248, 249, 251, 0.82);
+  border: 1px solid var(--line-architectural);
+  box-shadow: var(--shadow-ambient-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.mediumCardAi {
+  border-top: 2px solid var(--accent-silver-blue);
+}
+
+.mediumCardPhoto {
+  border-top: 2px solid var(--accent-pale-gold);
+}
+
+.mediumCardEyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-stone-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.mediumCardHeading {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 500;
+  color: var(--text-charcoal);
+  margin: 0;
+}
+
+.mediumCardBody {
+  font-family: var(--font-sans);
+  font-size: 0.84375rem;
+  line-height: 1.64;
+  color: var(--text-warm-gray);
+  margin: 0;
+}
+
+/* ============================================================================
+   2. Right Column: Sculpted Pearl White Curator Dossier Card
+   ============================================================================ */
+.dossierColumn {
+  grid-column: 8 / span 5;
+}
+
+.curatorDossierFrame {
+  padding: 10px;
+  border-radius: var(--radius-frame-outer);
+  background: var(--frame-outer-gradient);
+  border-top: 1px solid rgba(255, 255, 255, 0.96);
+  border-left: 1px solid rgba(255, 255, 255, 0.92);
+  border-right: 1px solid rgba(157, 184, 211, 0.36);
+  border-bottom: 1px solid rgba(157, 184, 211, 0.44);
+  box-shadow: var(--shadow-frame-rest);
+}
+
+.curatorDossierInner {
+  padding: clamp(1.35rem, 2.5vw, 1.85rem);
+  border-radius: 3px;
+  background: var(--bg-pearl-surface);
+  border: 1px solid var(--line-architectural);
+  box-shadow: var(--frame-inner-cut);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.dossierHeaderBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--line-architectural);
+}
+
+.dossierCode {
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-stone-subtle);
+}
+
+.curatorName {
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 2.2vw, 1.9rem);
+  font-weight: 500;
+  color: var(--text-charcoal);
+  margin: 0;
+}
+
+.curatorRole {
+  font-family: var(--font-sans);
+  font-size: 0.84375rem;
+  color: var(--text-warm-gray);
+  margin: 0;
+}
+
+.archiveStatsRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-radius: var(--radius-sm);
+  background: rgba(247, 243, 236, 0.75);
+  border: 1px solid var(--line-architectural);
+}
+
+.statItem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.statValue {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--text-charcoal);
+  font-variant-numeric: tabular-nums;
+}
+
+.statLabel {
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-stone-subtle);
+}
+
+.interestsBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.blockHeading {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-stone-subtle);
+}
+
+.interestList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.interestItem {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-sans);
+  font-size: 0.84375rem;
+  color: var(--text-charcoal);
+}
+
+.interestDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent-silver-blue);
+  flex-shrink: 0;
+}
+
+.linksBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--line-architectural);
+}
+
+.linkCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: rgba(247, 243, 236, 0.65);
+  border: 1px solid var(--line-architectural);
+  text-decoration: none;
+  color: var(--text-charcoal);
+  transition:
+    background-color var(--duration-fast) var(--ease-out-quart),
+    border-color var(--duration-fast) var(--ease-out-quart);
+}
+
+.linkCard:hover {
+  background: var(--bg-warm-ivory);
+  border-color: var(--accent-silver-blue);
+}
+
+.linkTopRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.linkLabel {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--accent-active-ink);
+}
+
+.linkPlaceholderTag {
+  font-family: var(--font-sans);
+  font-size: 0.65rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: var(--radius-pill);
+  background: rgba(216, 199, 166, 0.3);
+  color: var(--text-stone-subtle);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.linkNote {
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  color: var(--text-stone-subtle);
+}
+
+/* ============================================================================
+   3. Architectural & Creative Craft Matrix (3 Columns)
+   ============================================================================ */
+.craftMatrixBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--line-architectural);
+}
+
+.craftHeaderRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.craftSectionTitle {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.3vw, 2rem);
+  font-weight: 400;
+  color: var(--text-charcoal);
+  margin: 0;
+}
+
+.craftSectionHint {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-stone-subtle);
+}
+
+.craftCardsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.craftCard {
+  padding: 1.15rem 1.3rem;
+  border-radius: var(--radius-md);
+  background: rgba(248, 249, 251, 0.8);
+  border: 1px solid var(--line-architectural);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.craftCategoryTitle {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-active-ink);
+  margin: 0;
+}
+
+.craftChipList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.craftChip {
+  padding: 0.28rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background: var(--bg-cream-canvas);
+  border: 1px solid var(--line-architectural);
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  color: var(--text-charcoal);
+}
+
+/* ============================================================================
+   4. Future Wing Preview: Room 06 · Creative Lab (Phase 2 Roadmap)
+   ============================================================================ */
+.creativeLabBanner {
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(
+    135deg,
+    rgba(248, 249, 251, 0.88) 0%,
+    rgba(220, 231, 242, 0.56) 52%,
+    rgba(243, 238, 230, 0.78) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: var(--shadow-ambient-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-lg);
+}
+
+.labCopyGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  max-width: 64ch;
+}
+
+.labEyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--accent-active-ink);
+}
+
+.labTitle {
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 2.1vw, 1.85rem);
+  font-weight: 500;
+  color: var(--text-charcoal);
+  margin: 0;
+}
+
+.labDesc {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.65;
+  color: var(--text-warm-gray);
+  margin: 0;
+}
+
+.labActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.labBtn {
+  appearance: none;
+  border: 1px solid var(--line-architectural-strong);
+  background: var(--bg-pearl-surface);
+  color: var(--text-charcoal);
+  padding: 0.58rem 1.1rem;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out-quart),
+    border-color var(--duration-fast) var(--ease-out-quart),
+    color var(--duration-fast) var(--ease-out-quart),
+    transform var(--duration-fast) var(--ease-out-quart);
+}
+
+.labBtn:hover {
+  background: var(--accent-active-ink);
+  border-color: var(--accent-active-ink);
+  color: var(--bg-pearl-surface);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 1023px) {
+  .pavilionGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .essayColumn,
+  .dossierColumn {
+    grid-column: 1 / -1;
+  }
+
+  .craftCardsGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 767px) {
+  .dualMediumRow {
+    grid-template-columns: 1fr;
+  }
+
+  .creativeLabBanner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .labActions {
+    width: 100%;
+  }
+
+  .labBtn {
+    flex: 1;
+    text-align: center;
+  }
+}

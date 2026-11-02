@@ -14,7 +14,11 @@ import styles from './AiArtWing.module.css';
 export interface AiArtWingProps {
   artworks: readonly ArtworkItem[];
   isReducedMotion: boolean;
-  onSelectArtwork?: (artwork: ArtworkItem) => void;
+  onSelectArtwork?: (
+    artwork: ArtworkItem,
+    triggerEl?: HTMLElement | null,
+    contextCollection?: readonly ArtworkItem[]
+  ) => void;
   onNavigateToPhotography?: () => void;
 }
 
@@ -313,7 +317,18 @@ export function AiArtWing({
                     <ArtworkFrame
                       artwork={artwork}
                       isReducedMotion={isReducedMotion}
-                      onSelect={onSelectArtwork}
+                      onSelect={
+                        onSelectArtwork
+                          ? (selected, triggerEl) =>
+                              onSelectArtwork(
+                                selected,
+                                triggerEl,
+                                activeFilter === SALON_FORMAT_FILTERS.ALL
+                                  ? undefined
+                                  : filteredArtworks
+                              )
+                          : undefined
+                      }
                     />
                   </div>
 

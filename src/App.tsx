@@ -7,13 +7,18 @@ import {
   getPublishedArtworks,
   getPublishedArtworksByCategory,
 } from './data/artworks';
+import { CURATOR_PROFILE } from './data/profile';
 import { useReducedMotion } from './hooks/useReducedMotion';
+import { useArtworkNavigation } from './hooks/useArtworkNavigation';
 import { AmbientArchitecture } from './components/layout/AmbientArchitecture';
 import { GalleryHeader } from './components/layout/GalleryHeader';
+import { GalleryFooter } from './components/layout/GalleryFooter';
 import { EntranceHero } from './components/sections/EntranceHero';
 import { AtriumHall } from './components/sections/AtriumHall';
 import { AiArtWing } from './components/sections/AiArtWing';
 import { PhotographyWing } from './components/sections/PhotographyWing';
+import { AboutSpace } from './components/sections/AboutSpace';
+import { ArtworkViewer } from './components/viewer/ArtworkViewer';
 import { DesignSystemShowcase } from './components/atelier/DesignSystemShowcase';
 import styles from './App.module.css';
 
@@ -37,9 +42,6 @@ export function App() {
     useReducedMotion();
   const [isAtelierOpen, setIsAtelierOpen] = useState<boolean>(false);
   const [activeZone, setActiveZone] = useState<string>('entrance');
-  const [selectedArtwork, setSelectedArtwork] = useState<ArtworkItem | null>(
-    null
-  );
 
   const [showArchLines, setShowArchLines] = useState<boolean>(true);
   const [showMistLight, setShowMistLight] = useState<boolean>(true);
@@ -91,6 +93,17 @@ export function App() {
       photoArtworks.find((item) => item.featuredInAtrium) ?? photoArtworks[0],
     [photoArtworks]
   );
+
+  const {
+    activeArtwork,
+    activeIndex,
+    totalCount,
+    openArtwork,
+    closeArtwork,
+    selectNextArtwork,
+    selectPreviousArtwork,
+    getSourceAnchorElement,
+  } = useArtworkNavigation(publishedArtworks);
 
   const scrollToElementById = useCallback(
     (targetId: string) => {
@@ -191,6 +204,9 @@ export function App() {
     abortCleanupRef.current = null;
     gsap.killTweensOf(window);
     isProgrammaticScrollRef.current = false;
+    if (activeArtwork) {
+      closeArtwork();
+    }
     setIsAtelierOpen((prev) => {
       const next = !prev;
       setActiveZone(next ? 'overview' : 'entrance');
@@ -206,9 +222,30 @@ export function App() {
     [handleSelectZone]
   );
 
-  const handleSelectArtwork = (artwork: ArtworkItem) => {
-    setSelectedArtwork(artwork);
-  };
+  const handleSelectGlobalArtwork = useCallback(
+    (artwork: ArtworkItem, triggerEl?: HTMLElement | null) => {
+      openArtwork(artwork, triggerEl, publishedArtworks);
+    },
+    [openArtwork, publishedArtworks]
+  );
+
+  const handleSelectAiArtwork = useCallback(
+    (
+      artwork: ArtworkItem,
+      triggerEl?: HTMLElement | null,
+      visibleCollection?: readonly ArtworkItem[]
+    ) => {
+      openArtwork(artwork, triggerEl, visibleCollection ?? aiArtworks);
+    },
+    [openArtwork, aiArtworks]
+  );
+
+  const handleSelectPhotoArtwork = useCallback(
+    (artwork: ArtworkItem, triggerEl?: HTMLElement | null) => {
+      openArtwork(artwork, triggerEl, photoArtworks);
+    },
+    [openArtwork, photoArtworks]
+  );
 
   // Track active spatial section on manual scroll when in Gallery mode
   useEffect(() => {
@@ -226,8 +263,14 @@ export function App() {
       const atriumEl = document.getElementById('atrium');
       const aiArtEl = document.getElementById('ai-art');
       const photoEl = document.getElementById('photography');
+      const aboutEl = document.getElementById('about');
 
       if (
+        aboutEl &&
+        scrollY >= getLayoutOffsetTop(aboutEl) - viewportH * 0.42
+      ) {
+        setActiveZone('about');
+      } else if (
         photoEl &&
         scrollY >= getLayoutOffsetTop(photoEl) - viewportH * 0.38
       ) {
@@ -281,112 +324,74 @@ export function App() {
           onChangeIntensity={setAtmosphereIntensity}
         />
       ) : (
-        <main className={styles.galleryMain}>
-          {/* 5.1 Entrance — Immersive Hero & Layered Pointer Parallax */}
-          <EntranceHero
-            featuredArtwork={entranceArtwork}
+        <>
+          <main className={styles.galleryMain}>
+            {/* 5.1 Entrance — Immersive Hero & Layered Pointer Parallax */}
+            <EntranceHero
+              featuredArtwork={entranceArtwork}
+              totalPublishedCount={publishedArtworks.length}
+              isReducedMotion={isReducedMotion}
+              onNavigateSection={handleSelectZone}
+              onSelectArtwork={handleSelectGlobalArtwork}
+            />
+
+            {/* 5.2 Atrium — Central Glass Hall & Dual Wing Portals */}
+            <AtriumHall
+              aiPortalArtwork={aiPortalArtwork}
+              photoPortalArtwork={photoPortalArtwork}
+              aiArtworks={aiArtworks}
+              photoArtworks={photoArtworks}
+              isReducedMotion={isReducedMotion}
+              onEnterWing={handleEnterWing}
+              onSelectArtwork={handleSelectGlobalArtwork}
+            />
+
+            {/* 5.3 Wing I — AI Art · NovelAI Asymmetric Salon */}
+            <AiArtWing
+              artworks={aiArtworks}
+              isReducedMotion={isReducedMotion}
+              onSelectArtwork={handleSelectAiArtwork}
+              onNavigateToPhotography={() => handleSelectZone('photography')}
+            />
+
+            {/* 5.4 Wing II — Photography Horizontal Collector Corridor */}
+            <PhotographyWing
+              artworks={photoArtworks}
+              isReducedMotion={isReducedMotion}
+              onSelectArtwork={handleSelectPhotoArtwork}
+            />
+
+            {/* 5.5 Room 05 — Curator & Creative Space (About Pavilion) */}
+            <AboutSpace
+              profile={CURATOR_PROFILE}
+              totalArtworksCount={publishedArtworks.length}
+              aiArtworksCount={aiArtworks.length}
+              photoArtworksCount={photoArtworks.length}
+              isReducedMotion={isReducedMotion}
+              onNavigateZone={handleSelectZone}
+              onOpenAtelier={handleToggleAtelier}
+            />
+          </main>
+
+          <GalleryFooter
+            siteTitle={CURATOR_PROFILE.siteTitle}
+            tagline={CURATOR_PROFILE.tagline}
             totalPublishedCount={publishedArtworks.length}
-            isReducedMotion={isReducedMotion}
-            onNavigateSection={handleSelectZone}
-            onSelectArtwork={handleSelectArtwork}
+            isReducedMotion={isAmbientReduced}
+            onSelectZone={handleSelectZone}
           />
 
-          {/* 5.2 Atrium — Central Glass Hall & Dual Wing Portals */}
-          <AtriumHall
-            aiPortalArtwork={aiPortalArtwork}
-            photoPortalArtwork={photoPortalArtwork}
-            aiArtworks={aiArtworks}
-            photoArtworks={photoArtworks}
+          <ArtworkViewer
+            artwork={activeArtwork}
+            activeIndex={activeIndex}
+            totalCount={totalCount}
             isReducedMotion={isReducedMotion}
-            onEnterWing={handleEnterWing}
-            onSelectArtwork={handleSelectArtwork}
+            getSourceAnchorElement={getSourceAnchorElement}
+            onClose={closeArtwork}
+            onNext={selectNextArtwork}
+            onPrevious={selectPreviousArtwork}
           />
-
-          {/* 5.3 Wing I — AI Art · NovelAI Asymmetric Salon */}
-          <AiArtWing
-            artworks={aiArtworks}
-            isReducedMotion={isReducedMotion}
-            onSelectArtwork={handleSelectArtwork}
-            onNavigateToPhotography={() => handleSelectZone('photography')}
-          />
-
-          {/* 5.4 Wing II — Photography Horizontal Collector Corridor */}
-          <PhotographyWing
-            artworks={photoArtworks}
-            isReducedMotion={isReducedMotion}
-            onSelectArtwork={handleSelectArtwork}
-          />
-
-          {/* Architectural Horizon Threshold (Links to Batch D Dual-Sided Frame Flip, Viewer & About) */}
-          <section
-            id="wings-horizon-preview"
-            className={styles.horizonPreviewSection}
-            aria-label="Curator Pavilion Threshold"
-          >
-            <div className={styles.horizonCard}>
-              <div className={styles.horizonCopy}>
-                <span className={styles.horizonEyebrow}>
-                  SPATIAL THRESHOLD · UPCOMING IN BATCH D (STAGE 1.4)
-                </span>
-                <h2 className={styles.horizonTitle}>
-                  Dual-Sided Frame Archive, FLIP Lightbox & Curator Pavilion
-                </h2>
-                <p className={styles.horizonDescription}>
-                  当前为交付 C（Wing I NovelAI 12 列非对称沙龙 + Wing II
-                  摄影水平典藏长廊 + 动态馆藏数据流）。画框 3D 翻转背面档案卡（180°
-                  Back Archive Card）、原位无缝 FLIP 全屏检视器（ArtworkViewer）与策展人空间（About
-                  Space）将在下一阶段（Batch D）开启。
-                </p>
-              </div>
-
-              <div className={styles.horizonActions}>
-                <button
-                  type="button"
-                  className={styles.horizonBtn}
-                  onClick={() => handleSelectZone('entrance')}
-                >
-                  ↑ Back to Entrance
-                </button>
-                <button
-                  type="button"
-                  className={styles.horizonBtn}
-                  onClick={() => handleSelectZone('ai-art')}
-                >
-                  ↑ Wing I · AI Art
-                </button>
-                <button
-                  type="button"
-                  className={styles.horizonBtn}
-                  onClick={handleToggleAtelier}
-                >
-                  Open Design System Atelier →
-                </button>
-              </div>
-            </div>
-          </section>
-
-          {selectedArtwork && (
-            <div
-              className={styles.selectionStatusToast}
-              role="status"
-              aria-live="polite"
-            >
-              <span>
-                已选中画框：<strong>{selectedArtwork.title}</strong> (
-                {selectedArtwork.catalogNumber} · {selectedArtwork.aspectRatio})
-                — 180° 背面档案卡翻转与原位 FLIP 全屏检视器将在{' '}
-                <em>交付 D (Stage 1.4)</em> 中连接。
-              </span>
-              <button
-                type="button"
-                className={styles.toastDismissBtn}
-                onClick={() => setSelectedArtwork(null)}
-              >
-                Dismiss
-              </button>
-            </div>
-          )}
-        </main>
+        </>
       )}
     </>
   );

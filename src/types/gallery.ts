@@ -149,6 +149,7 @@ export interface CuratorProfile {
   curatorName: string;
   curatorRole: string;
   philosophy: string;
+  dualPracticeEssay?: string;
   interests: string[];
   techStack: {
     category: string;
@@ -158,5 +159,6 @@ export interface CuratorProfile {
     label: string;
     href: string;
     note: string;
+    isPlaceholder?: boolean;
   }[];
 }

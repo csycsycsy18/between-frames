@@ -14,6 +14,7 @@ const GALLERY_ZONES = [
   { id: 'atrium', label: 'Atrium Hall' },
   { id: 'ai-art', label: 'Wing I · AI Art' },
   { id: 'photography', label: 'Wing II · Photography' },
+  { id: 'about', label: 'Curator · About' },
 ] as const;
 
 const ATELIER_ZONES = [

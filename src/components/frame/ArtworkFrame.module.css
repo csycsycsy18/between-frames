@@ -5,12 +5,34 @@
   width: 100%;
 }
 
-.perspectiveStage {
-  perspective: 1200px;
+/* Outer Non-Rotating Geometric Anchor for GSAP Flip Shared Transitions */
+.frameViewportAnchor {
+  position: relative;
   width: 100%;
 }
 
-/* Layer 1: Pearl White / Warm Ivory Sculpted Outer Bevel */
+.perspectiveStage {
+  perspective: 1400px;
+  width: 100%;
+}
+
+/* Hover Tilt Wrapper (Desktop ±4.8deg tilt, paused when flipped) */
+.hoverTiltStage {
+  position: relative;
+  width: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* Inner 3D Y-Axis Flipper (0deg <-> 180deg) */
+.frameFlipper {
+  position: relative;
+  width: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/*Layer 1: Pearl White / Warm Ivory Sculpted Outer Bevel (Front & Back Faces) */
 .outerBevelFrame {
   position: relative;
   width: 100%;
@@ -22,14 +44,79 @@
   border-right: 1px solid rgba(157, 184, 211, 0.34);
   border-bottom: 1px solid rgba(157, 184, 211, 0.42);
   box-shadow: var(--shadow-frame-rest);
-  transform-style: preserve-3d;
-  will-change: transform;
   transition: box-shadow 0.45s var(--ease-out-quart);
 }
 
 .outerBevelFrame:hover,
-.outerBevelFrame:focus-visible {
+.outerBevelFrame:focus-within {
   box-shadow: var(--shadow-frame-hover);
+}
+
+.frameFaceFront {
+  position: relative;
+  width: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: rotateY(0deg) translateZ(1px);
+  z-index: 2;
+}
+
+.frameFaceBack {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: rotateY(180deg) translateZ(1px);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.frameFlipper[data-flipped='true'] .frameFaceFront {
+  pointer-events: none;
+}
+
+.frameFlipper[data-flipped='false'] .frameFaceBack {
+  pointer-events: none;
+}
+
+/* Reduced Motion Mode: Instant/Fade Cross-Switch without 3D Rotation */
+.frameFlipper[data-reduced-motion='true'] {
+  transform: none !important;
+  transform-style: flat;
+}
+
+.frameFlipper[data-reduced-motion='true'] .frameFaceFront {
+  transform: none;
+  transition: opacity 0.18s ease-out, visibility 0.18s ease-out;
+}
+
+.frameFlipper[data-reduced-motion='true'] .frameFaceBack {
+  transform: none;
+  transition: opacity 0.18s ease-out, visibility 0.18s ease-out;
+}
+
+.frameFlipper[data-reduced-motion='true'][data-flipped='false'] .frameFaceFront {
+  opacity: 1;
+  visibility: visible;
+}
+
+.frameFlipper[data-reduced-motion='true'][data-flipped='false'] .frameFaceBack {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.frameFlipper[data-reduced-motion='true'][data-flipped='true'] .frameFaceFront {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.frameFlipper[data-reduced-motion='true'][data-flipped='true'] .frameFaceBack {
+  opacity: 1;
+  visibility: visible;
+  z-index: 3;
 }
 
 .ambientAura {
@@ -86,6 +173,20 @@
   box-shadow: var(--frame-inner-cut);
 }
 
+/* Interactive Front Body Trigger (Flips Frame to Back Archive Card) */
+.frameFrontTrigger {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  outline: none;
+}
+
+.frameFrontTrigger:focus-visible {
+  outline: 2px solid var(--accent-active-ink);
+  outline-offset: -2px;
+}
+
 .imageMotionWrap {
   width: 100%;
   height: 100%;
@@ -125,17 +226,330 @@
   position: absolute;
   top: 0.65rem;
   left: 0.65rem;
-  z-index: 2;
+  z-index: 3;
   padding: 0.2rem 0.55rem;
   border-radius: var(--radius-pill);
-  background: rgba(248, 249, 251, 0.86);
+  background: rgba(248, 249, 251, 0.88);
   backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.92);
   font-size: 0.68rem;
   font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-stone-subtle);
+  pointer-events: none;
+}
+
+/* Dedicated Fullscreen Viewer Expand Button (Top-Right Corner, Isolated from Flip) */
+.expandViewerBtn {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  z-index: 4;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.34rem 0.68rem;
+  border-radius: var(--radius-pill);
+  background: rgba(248, 249, 251, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(47, 52, 64, 0.16);
+  box-shadow: 0 4px 14px -3px rgba(47, 52, 64, 0.14);
+  color: var(--text-charcoal);
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out-quart),
+    color var(--duration-fast) var(--ease-out-quart),
+    border-color var(--duration-fast) var(--ease-out-quart),
+    transform var(--duration-fast) var(--ease-out-quart);
+}
+
+.expandViewerBtn:hover {
+  background: var(--accent-active-ink);
+  border-color: var(--accent-active-ink);
+  color: var(--bg-pearl-surface);
+  transform: translateY(-1px);
+}
+
+.expandViewerIcon {
+  font-size: 0.82rem;
+  line-height: 1;
+}
+
+/* Subtle Bottom-Right Flip Hint Pill on Front Face */
+.flipHintBadge {
+  position: absolute;
+  bottom: 0.65rem;
+  right: 0.65rem;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.24rem 0.6rem;
+  border-radius: var(--radius-pill);
+  background: rgba(248, 249, 251, 0.86);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  color: var(--text-stone-subtle);
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  pointer-events: none;
+  opacity: 0.86;
+  transition:
+    opacity var(--duration-fast) var(--ease-out-quart),
+    color var(--duration-fast) var(--ease-out-quart),
+    background-color var(--duration-fast) var(--ease-out-quart);
+}
+
+.frameFrontTrigger:hover .flipHintBadge,
+.frameFrontTrigger:focus-visible .flipHintBadge {
+  opacity: 1;
+  background: rgba(248, 249, 251, 0.96);
+  color: var(--text-charcoal);
+}
+
+/* ============================================================================
+   Back Face: Pearl White Archival Dossier Card
+   ============================================================================ */
+.backArchiveMatboard {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    165deg,
+    var(--bg-pearl-surface) 0%,
+    var(--bg-cream-canvas) 55%,
+    var(--bg-warm-ivory) 100%
+  );
+  border-radius: 3px;
+  border: 1px solid var(--line-architectural);
+  box-shadow: var(--frame-inner-cut);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.backHeaderBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding: 0.65rem 0.85rem;
+  background: rgba(248, 249, 251, 0.92);
+  border-bottom: 1px solid var(--line-architectural);
+  flex-shrink: 0;
+}
+
+.backArchiveCode {
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-stone-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.backHeaderActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.backActionBtn {
+  appearance: none;
+  border: 1px solid var(--line-architectural-strong);
+  background: var(--bg-pearl-surface);
+  color: var(--text-charcoal);
+  padding: 0.26rem 0.62rem;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out-quart),
+    color var(--duration-fast) var(--ease-out-quart),
+    border-color var(--duration-fast) var(--ease-out-quart);
+}
+
+.backActionBtn:hover {
+  background: var(--accent-active-ink);
+  border-color: var(--accent-active-ink);
+  color: var(--bg-pearl-surface);
+}
+
+.backActionBtnPrimary {
+  background: var(--accent-active-ink);
+  border-color: var(--accent-active-ink);
+  color: var(--bg-pearl-surface);
+}
+
+.backActionBtnPrimary:hover {
+  background: var(--text-charcoal);
+  border-color: var(--text-charcoal);
+}
+
+/* Scrollable Backface Content Area (Isolated from Frame Flip Click) */
+.backScrollBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: clamp(0.85rem, 2vw, 1.25rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent-silver-blue) rgba(47, 52, 64, 0.06);
+}
+
+.backTitleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--line-architectural);
+}
+
+.backTitle {
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 1.5vw, 1.4rem);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--text-charcoal);
+  margin: 0;
+}
+
+.backSubtitle {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  color: var(--text-warm-gray);
+  margin: 0;
+}
+
+.backSectionBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+}
+
+.backSectionLabel {
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-stone-subtle);
+}
+
+.backNarrativeText {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--text-charcoal);
+  margin: 0;
+}
+
+.backSpecGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem 0.65rem;
+  padding: 0.6rem 0.7rem;
+  border-radius: var(--radius-sm);
+  background: rgba(248, 249, 251, 0.78);
+  border: 1px solid var(--line-architectural);
+}
+
+.backSpecCell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.backSpecKey {
+  font-family: var(--font-sans);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-stone-subtle);
+}
+
+.backSpecVal {
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--text-charcoal);
+  font-variant-numeric: tabular-nums;
+  word-break: break-word;
+}
+
+.backPromptBox {
+  padding: 0.55rem 0.7rem;
+  border-radius: var(--radius-sm);
+  background: rgba(234, 242, 248, 0.52);
+  border: 1px solid rgba(157, 184, 211, 0.38);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  line-height: 1.55;
+  color: var(--text-charcoal);
+  margin: 0;
+  word-break: break-word;
+}
+
+.backPromptBoxMuted {
+  background: rgba(243, 238, 230, 0.65);
+  border: 1px dashed var(--line-architectural-strong);
+  color: var(--text-warm-gray);
+  font-style: italic;
+}
+
+.backArchivalNotice {
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  color: var(--text-stone-subtle);
+  padding-top: 0.35rem;
+  border-top: 1px dashed var(--line-architectural);
+  margin: 0;
+}
+
+.backFooterBar {
+  appearance: none;
+  width: 100%;
+  border: none;
+  border-top: 1px solid var(--line-architectural);
+  background: rgba(248, 249, 251, 0.9);
+  color: var(--text-stone-subtle);
+  padding: 0.5rem 0.85rem;
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-align: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background-color var(--duration-fast) var(--ease-out-quart),
+    color var(--duration-fast) var(--ease-out-quart);
+}
+
+.backFooterBar:hover {
+  background: var(--bg-warm-ivory);
+  color: var(--text-charcoal);
 }
 
 /* Graceful Missing/Error Image Archive Plate */
@@ -262,4 +676,47 @@
   font-size: var(--text-micro);
   font-variant-numeric: tabular-nums;
   color: var(--text-stone-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.captionActionLinks {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.captionFlipLink {
+  appearance: none;
+  border: none;
+  background: none;
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-micro);
+  font-weight: 600;
+  color: var(--accent-active-ink);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.captionFlipLink:hover {
+  color: var(--text-charcoal);
+}
+
+@media (max-width: 640px) {
+  .backSpecGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .expandViewerLabel {
+    display: none;
+  }
+
+  .expandViewerBtn {
+    padding: 0.38rem 0.52rem;
+  }
 }

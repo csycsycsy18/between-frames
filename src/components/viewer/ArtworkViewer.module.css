@@ -1,0 +1,615 @@
+/* ============================================================================
+   ArtworkViewer — Native Top-Layer <dialog> Modal & GSAP Flip Lightbox
+   ============================================================================ */
+.viewerDialog {
+  border: none;
+  padding: 0;
+  margin: 0;
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  background: transparent;
+  color: var(--text-charcoal);
+  z-index: var(--z-viewer);
+}
+
+.viewerDialog[open] {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* MANDATORY per modern-web-guidance (prevent-page-scroll-under-modal-dialog) */
+.viewerDialog:modal {
+  overscroll-behavior: contain;
+}
+
+.viewerDialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: linear-gradient(
+    145deg,
+    rgba(247, 243, 236, 0.9) 0%,
+    rgba(220, 231, 242, 0.88) 52%,
+    rgba(248, 249, 251, 0.92) 100%
+  );
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.viewerShell {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(0.85rem, 2vw, 1.5rem) var(--space-gutter);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* ============================================================================
+   1. Top HUD Bar (Counter, Category, Archive Dossier Toggle, Close)
+   ============================================================================ */
+.viewerTopBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  padding: 0.65rem 1rem;
+  border-radius: var(--radius-pill);
+  background: rgba(248, 249, 251, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.94);
+  box-shadow: var(--shadow-glass-pill);
+  flex-shrink: 0;
+  z-index: 3;
+}
+
+.topMetaLeft {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.sequenceBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.26rem 0.68rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent-active-ink);
+  color: var(--bg-pearl-surface);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.catalogTag {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-stone-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.categoryBadge {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-pill);
+}
+
+.categoryBadgeAi {
+  background: rgba(157, 184, 211, 0.24);
+  color: var(--accent-active-ink);
+  border: 1px solid rgba(157, 184, 211, 0.48);
+}
+
+.categoryBadgePhoto {
+  background: rgba(216, 199, 166, 0.3);
+  color: var(--text-charcoal);
+  border: 1px solid rgba(216, 199, 166, 0.6);
+}
+
+.topControlsRight {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hudActionBtn {
+  appearance: none;
+  border: 1px solid var(--line-architectural-strong);
+  background: var(--bg-pearl-surface);
+  color: var(--text-charcoal);
+  padding: 0.42rem 0.9rem;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition:
+    background-color var(--duration-fast) var(--ease-out-quart),
+    color var(--duration-fast) var(--ease-out-quart),
+    border-color var(--duration-fast) var(--ease-out-quart);
+}
+
+.hudActionBtn:hover {
+  border-color: var(--accent-active-ink);
+  background: var(--bg-warm-ivory);
+}
+
+.hudActionBtnActive {
+  background: var(--accent-active-ink);
+  border-color: var(--accent-active-ink);
+  color: var(--bg-pearl-surface);
+}
+
+.hudActionBtnActive:hover {
+  background: var(--text-charcoal);
+  border-color: var(--text-charcoal);
+  color: var(--bg-pearl-surface);
+}
+
+.closeViewerBtn {
+  appearance: none;
+  border: 1px solid var(--text-charcoal);
+  background: var(--text-charcoal);
+  color: var(--bg-pearl-surface);
+  padding: 0.42rem 0.95rem;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  transition:
+    background-color var(--duration-fast) var(--ease-out-quart),
+    transform var(--duration-fast) var(--ease-out-quart);
+}
+
+.closeViewerBtn:hover {
+  background: var(--accent-active-ink);
+  border-color: var(--accent-active-ink);
+  transform: translateY(-1px);
+}
+
+/* ============================================================================
+   2. Center Workspace: Framed Artwork Stage + Optional Archive Dossier Panel
+   ============================================================================ */
+.viewerMainStage {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1rem, 2.5vw, 2.25rem);
+  padding: clamp(0.75rem, 1.8vh, 1.5rem) 0;
+  position: relative;
+}
+
+.canvasStageColumn {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  touch-action: pan-y;
+}
+
+/* Pearl White Museum Frame inside Viewer (Shared GSAP Flip Target) */
+.viewerFrameBevel {
+  position: relative;
+  padding: clamp(10px, 1.4vw, 16px);
+  border-radius: var(--radius-frame-outer);
+  background: var(--frame-outer-gradient);
+  border-top: 1px solid rgba(255, 255, 255, 0.98);
+  border-left: 1px solid rgba(255, 255, 255, 0.94);
+  border-right: 1px solid rgba(157, 184, 211, 0.38);
+  border-bottom: 1px solid rgba(157, 184, 211, 0.48);
+  box-shadow: var(--shadow-frame-hover);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  max-height: 100%;
+  will-change: transform;
+}
+
+.viewerMatboard {
+  padding: clamp(12px, 2vw, 26px);
+  background: var(--frame-matboard-ivory);
+  border-radius: 3px;
+  box-shadow:
+    inset 0 1px 3px rgba(255, 255, 255, 0.9),
+    0 0 0 1px rgba(47, 52, 64, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.viewerImageViewport {
+  position: relative;
+  aspect-ratio: var(--viewer-aspect, 3 / 4);
+  max-height: min(66dvh, 760px);
+  max-width: min(82vw, 1060px);
+  width: auto;
+  height: auto;
+  border-radius: var(--radius-frame-inner);
+  overflow: hidden;
+  background: var(--space-pale-sky);
+  box-shadow: var(--frame-inner-cut);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.viewerMainStage[data-dossier-open='true'] .viewerImageViewport {
+  max-width: min(52vw, 720px);
+}
+
+.viewerFullImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: min(66dvh, 760px);
+  object-fit: contain;
+}
+
+.viewerFallbackPlate {
+  min-width: 280px;
+  min-height: 320px;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.5rem;
+  background: linear-gradient(
+    155deg,
+    var(--space-pale-sky) 0%,
+    var(--bg-cream-canvas) 55%,
+    var(--bg-warm-ivory) 100%
+  );
+}
+
+/* ============================================================================
+   3. Collapsible Creation Archive Dossier Side Panel
+   ============================================================================ */
+.dossierSidePanel {
+  width: min(38vw, 430px);
+  max-height: min(72dvh, 780px);
+  height: 100%;
+  border-radius: var(--radius-lg);
+  background: rgba(248, 249, 251, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: var(--shadow-frame-rest);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.dossierHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.85rem 1.1rem;
+  border-bottom: 1px solid var(--line-architectural);
+  background: rgba(243, 238, 230, 0.58);
+}
+
+.dossierHeaderLabel {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-stone-subtle);
+}
+
+.dossierCloseMiniBtn {
+  appearance: none;
+  border: 1px solid var(--line-architectural-strong);
+  background: var(--bg-pearl-surface);
+  color: var(--text-charcoal);
+  padding: 0.22rem 0.6rem;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dossierScrollContent {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 1.1rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent-silver-blue) rgba(47, 52, 64, 0.06);
+}
+
+.dossierTitleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--line-architectural);
+}
+
+.dossierTitle {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.18;
+  color: var(--text-charcoal);
+  margin: 0;
+}
+
+.dossierSubtitle {
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  color: var(--text-warm-gray);
+  margin: 0;
+}
+
+.dossierSection {
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+}
+
+.dossierSectionHeading {
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--text-stone-subtle);
+}
+
+.dossierParagraph {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.65;
+  color: var(--text-charcoal);
+  margin: 0;
+}
+
+.dossierSpecGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem 0.75rem;
+  padding: 0.75rem;
+  border-radius: var(--radius-md);
+  background: rgba(247, 243, 236, 0.72);
+  border: 1px solid var(--line-architectural);
+}
+
+.dossierSpecItem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.dossierSpecKey {
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-stone-subtle);
+}
+
+.dossierSpecValue {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-charcoal);
+  font-variant-numeric: tabular-nums;
+  word-break: break-word;
+}
+
+.dossierPromptCode {
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--radius-md);
+  background: rgba(234, 242, 248, 0.58);
+  border: 1px solid rgba(157, 184, 211, 0.42);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--text-charcoal);
+  margin: 0;
+  word-break: break-word;
+}
+
+.dossierPromptRestricted {
+  background: rgba(243, 238, 230, 0.65);
+  border: 1px dashed var(--line-architectural-strong);
+  color: var(--text-warm-gray);
+  font-style: italic;
+}
+
+.dossierFootnote {
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  color: var(--text-stone-subtle);
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--line-architectural);
+  margin: 0;
+}
+
+/* ============================================================================
+   4. Bottom HUD Bar (Title Summary + Prev / Next Navigation Controls)
+   ============================================================================ */
+.viewerBottomBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  padding: 0.75rem 1.15rem;
+  border-radius: var(--radius-lg);
+  background: rgba(248, 249, 251, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.94);
+  box-shadow: var(--shadow-glass-pill);
+  flex-shrink: 0;
+  z-index: 3;
+}
+
+.bottomTitleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.bottomArtworkTitle {
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 1.8vw, 1.55rem);
+  font-weight: 500;
+  color: var(--text-charcoal);
+  margin: 0;
+}
+
+.bottomArtworkSub {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  color: var(--text-warm-gray);
+  margin: 0;
+}
+
+.bottomNavControls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.navStepBtn {
+  appearance: none;
+  border: 1px solid var(--line-architectural-strong);
+  background: var(--bg-pearl-surface);
+  color: var(--text-charcoal);
+  padding: 0.48rem 1rem;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out-quart),
+    color var(--duration-fast) var(--ease-out-quart),
+    border-color var(--duration-fast) var(--ease-out-quart),
+    opacity var(--duration-fast) var(--ease-out-quart);
+}
+
+.navStepBtn:hover:not(:disabled) {
+  background: var(--accent-active-ink);
+  border-color: var(--accent-active-ink);
+  color: var(--bg-pearl-surface);
+}
+
+.navStepBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.keyboardHintText {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  color: var(--text-stone-subtle);
+  letter-spacing: 0.06em;
+  margin-right: 0.35rem;
+}
+
+/* ============================================================================
+   5. Responsive Breakpoints (Tablet & Mobile < 1024px)
+   ============================================================================ */
+@media (max-width: 1023px) {
+  .viewerMainStage {
+    flex-direction: column;
+    overflow-y: auto;
+    justify-content: flex-start;
+  }
+
+  .viewerMainStage[data-dossier-open='true'] .viewerImageViewport {
+    max-width: 88vw;
+    max-height: 44dvh;
+  }
+
+  .dossierSidePanel {
+    width: 100%;
+    max-height: 42dvh;
+  }
+
+  .keyboardHintText {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .viewerShell {
+    padding: 0.65rem 0.75rem;
+  }
+
+  .viewerTopBar {
+    border-radius: var(--radius-md);
+    padding: 0.55rem 0.75rem;
+  }
+
+  .catalogTag {
+    display: none;
+  }
+
+  .viewerImageViewport {
+    max-height: 54dvh;
+    max-width: 90vw;
+  }
+
+  .viewerBottomBar {
+    padding: 0.65rem 0.85rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.55rem;
+  }
+
+  .bottomNavControls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .navStepBtn {
+    flex: 1;
+    text-align: center;
+  }
+}
