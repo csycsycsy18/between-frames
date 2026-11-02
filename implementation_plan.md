@@ -624,7 +624,7 @@ flowchart LR
 | **Stage 1.3 (Batch C)**<br/>动态作品集、双面元数据预留与 AI Art / Photography 双展区 | 扩展动态作品集管理与背面元数据结构；实现 AI Art 错落沙龙画廊与 Photography 桌面横向走廊 + 手机横向触控吸附长廊 | Stage 1.2 | 扩展后的 `gallery.ts` 与 `artworks.ts`、`AiArtWing`、`PhotographyWing` | 1. 展区动态渲染 `published !== false` 且按 `order` 排序的作品，绝不硬编码 12；兼容 0 / 1 / 少量 / 20+ 幅作品<br/>2. 预留类型安全的 `aiMeta`（Prompt/Seed/采样器/选择性公开）与 `photoMeta`（拍摄时间/地点/故事/EXIF）<br/>3. Photography 桌面端支持 `ScrollTrigger` 横向平滑浏览，手机端支持原生横向触摸滑动 + `scroll-snap-type: x mandatory` 单张居中吸附且不阻塞纵向滚出（备选纵向吸附）<br/>4. 所有图片预留精确宽高比，目标 CLS ≤ 0.02 |
 | **Stage 1.4 (Batch D)**<br/>双面画框翻转、Artwork Viewer 无缝展开与 About 空间 | 实现点击画框主体 3D 翻转背面档案卡、点击专属放大按钮触发 GSAP `Flip` 全屏检视器，以及策展人风格 About 页面 | Stage 1.3 | 升级版双面 `ArtworkFrame`、`ArtworkViewer`、`useArtworkNavigation`、`AboutSpace`、`GalleryFooter` | 1. 点击画框主体平滑 `rotateY(180deg)` 翻转至背面档案卡（背面文字不镜像，支持长文本内部滚动，`Reduced Motion` 下瞬时/淡入切换，缺省字段优雅回退）<br/>2. 点击画框专属放大按钮从原位置自然展开全屏 `ArtworkViewer`，与 3D 翻转互不冲突<br/>3. 支持 `Esc`、`←`/`→`、`Enter`/`Space` 键盘操作与手机触控，关闭后精确回到原画廊滚动位置<br/>4. About 自然融入展馆风格，展示个人介绍、技术栈与 GitHub/联系方式 |
 | **Stage 1.5**<br/>全链路质量保障与性能优化 | 完成桌面/移动端响应式、可访问性、60 FPS 动画性能与构建产物校验 | Stage 1.4 | 生产构建包 `dist/`、性能与无障碍自检报告 | 1. `tsc -b && vite build` 及 `eslint` 100% 通过<br/>2. 开启 `prefers-reduced-motion` 后所有复杂位移/视差优雅降级<br/>3. 桌面端滚动与悬停稳定 60 FPS，无未清理的 ScrollTrigger 内存泄漏 |
-| **Stage 1.6**<br/>Azure Nginx 静态发布 | 将本地 `dist/` 安全发布至 Azure 80 端口，严格隔离 443 `sing-box` | Stage 1.5 + 远程配置只读核实 | 线上可访问的 HTTP 站点、备份与一键回滚机制 | 1. 80 端口正常返回网站首页及静态资源<br/>2. `sing-box` 服务与 TCP 443 端口零中断、零配置变更 |
+| **Stage 1.6**<br/>Azure Nginx 静态发布 | 将本地 `dist/` 安全发布至 Azure Nginx（`80/443`，先验证 HTTP，证书配置成功后再启用 HTTPS），严格保护 `8443` `sing-box` 服务 | Stage 1.5 + 远程监听状态与代理连通性只读核实 | 线上可访问的静态站点、版本目录软链接切换与可验证回滚机制 | 1. 先验证 80 端口 HTTP 正常返回网站首页及静态资源，证书就绪后再启用 443 HTTPS<br/>2. `sing-box`（`8443`）服务零中断、零配置修改、零重启 |
 | **Phase 2 (v2.0)**<br/>3D 沉浸式展厅与 Shader（后续版本） | 在 v1.0 稳定运行后，按设备性能分级引入 Three.js / R3F 空间相机与 GLSL 悬停波纹 | Stage 1.6 完成且有真实作品库 | 异步懒加载的 `Spatial3DStage`、GLSL 液态色散画框材质、GPU 分级检测器 | 1. 高性能桌面端可开启 WebGL 3D 镜头漫游与 Shader 画框交互<br/>2. 低功耗设备与移动端自动回退至 v1.0 2.5D 模式 |
 
 ---
@@ -677,29 +677,35 @@ npm audit --omit=dev
 
 ## 10. Azure Ubuntu 24.04 部署与代理隔离方案
 
-### 10.1 部署红线与架构约束
-- **严格构建与运行分离**：Azure 虚拟机仅有 **约 836 MiB 物理内存**，绝不在 Azure 上运行 `npm install`、`tsc` 或 `vite build`（极易触发 OOM 导致系统卡死并波及 `sing-box`）。所有编译构建 100% 在本地 WSL2 完成，仅上传编译后的纯静态产物 `dist/`（总大小仅数 MB）。
-- **严格隔离 TCP 443 (`sing-box`)**：
-  - 绝不修改 `/etc/sing-box/` 任何配置，绝不重启或停止 `sing-box` 服务。
-  - Nginx 站点配置**仅监听 `80` 端口**（`listen 80; listen [::]:80;`），**严禁在 Nginx 中添加 `listen 443`**，避免与 `sing-box` VLESS + Reality 产生端口抢占。
+### 10.1 部署红线与架构约束（`[2026-11-02 更新]`）
+- **严格构建与运行分离（本地 WSL2 构建，Azure 仅运行 Nginx 静态站点）**：Azure 虚拟机仅有 **约 836 MiB 物理内存**，绝不在 Azure 上运行 `npm install`、`tsc` 或 `vite build`（极易触发 OOM 导致系统卡死并波及 `sing-box`）。所有编译构建 100% 在本地 WSL2 完成，Azure 仅运行 Nginx 静态托管编译后的 `dist/` 产物。
+- **端口分配调整（`sing-box` 使用 `8443`，Nginx 计划使用 `80/443`）与实测核验**：
+  - 用户已将现有 `sing-box` 代理节点端口从 `443` 迁移至 `8443`，Nginx 计划使用 `80` 与 `443`。
+  - **状态核验铁律**：端口迁移状态与可用性**必须以 Azure 服务器实际监听状态（`ss -tlnp`）与代理连通性检查为准**。
+- **严禁触碰 `sing-box` 服务**：
+  - 绝不允许修改 `/etc/sing-box/` 任何配置，绝不允许重启、停止或破坏现有 `sing-box` 服务。
+- **渐进式协议启用（先 HTTP，后 HTTPS）**：
+  - 部署时先配置并验证 HTTP（`80` 端口）访问正常；待 TLS 证书配置成功并验证无误后，再启用 HTTPS（`443` 端口）。
+- **阶段边界约束（Batch D 稳定版提前部署说明）**：
+  - 针对已验收通过的 `Batch D` 稳定版本（`batch-d-approved`）进行的提前部署属于阶段性上线预览，**不自动视为 `Batch E`（Stage 1.5）或 `Batch F`（Stage 1.6）完成**。
 
 ### 10.2 上线前只读安全检查清单（Pre-flight Audit on Azure）
-在首次发布前，先通过 SSH 在 Azure 虚拟机上执行以下**纯只读命令**确认环境现状：
+在发布前，先通过 SSH 在 Azure 虚拟机上执行以下**纯只读命令**确认环境与端口迁移现状：
 
 ```bash
 # 1. 确认内存与磁盘余量
 free -m && df -h /var/www
 
-# 2. 确认端口占用：443 必须属于 sing-box，80 属于 nginx
-sudo ss -tlnp | grep -E ':(80|443)\b'
+# 2. 确认实际端口监听状态：核实 sing-box 已在 8443 监听，且 80/443 端口无冲突
+sudo ss -tlnp | grep -E ':(80|443|8443)\b'
 
 # 3. 确认现有 Nginx 配置结构，检查是否已有 default 站点
 sudo nginx -T | grep -E 'listen |server_name |root '
 
-# 4. 确认 UFW 防火墙状态（确认 80/tcp 是否已放行，且切勿影响 22/tcp 与 443/tcp）
+# 4. 确认 UFW 防火墙状态（确认 80/443/8443 及 22/tcp 规则状态，切勿破坏现有代理端口）
 sudo ufw status verbose
 ```
-*(同时在 Azure Portal 虚拟机的 **Networking / Network Security Group (NSG)** 中确认 Inbound Rule 已放行 `TCP 80`)*。
+*(同时结合代理客户端实际连通性检查与 Azure Portal **Network Security Group (NSG)** 规则核实)*。
 
 ### 10.3 版本化目录结构与 Nginx 站点配置
 采用**时间戳版本目录 + 软链接（Symlink）**结构，配合配置校验与重载实现可验证的静态版本发布与回滚流程：
@@ -708,11 +714,11 @@ sudo ufw status verbose
 /var/www/between-frames/
 ├── releases/
 │   ├── 20261101-180000/     # 历史版本静态文件
-│   └── 20261101-203000/     # 当前版本静态文件
-└── current -> /var/www/between-frames/releases/20261101-203000
+│   └── 20261102-193000/     # 当前版本静态文件 (如 batch-d-approved)
+└── current -> /var/www/between-frames/releases/20261102-193000
 ```
 
-建议的 `/etc/nginx/sites-available/between-frames.conf` 配置（仅监听 80 端口，开启 Gzip 与静态资源分级缓存）：
+建议的 `/etc/nginx/sites-available/between-frames.conf` 初始 HTTP 验证配置（先通过 80 端口验证 HTTP 静态服务，证书配置成功后再补充 `listen 443 ssl;` 启用 HTTPS）：
 
 ```nginx
 server {
@@ -762,19 +768,19 @@ server {
    ```
 2. **上传并切换软链接（Azure）**：
    ```bash
-   # 上传压缩包至 /tmp，解压至新时间戳目录，原子更新 current 软链接
+   # 上传压缩包至 /tmp，解压至新版本目录，更新 current 软链接
    sudo ln -sfn /var/www/between-frames/releases/$NEW_TAG /var/www/between-frames/current
-   # 仅测试并平滑重载 Nginx 80 端口配置，完全不触碰 sing-box
+   # 测试并平滑重载 Nginx 配置，完全不触碰 sing-box (8443)
    sudo nginx -t && sudo systemctl reload nginx
    ```
 3. **软链接版本回滚方案（Rollback）**：
-   若新版本发现任何视觉或资源异常，将 `current` 软链接切回上一个已验证的时间戳目录，并执行 `sudo nginx -t && sudo systemctl reload nginx` 及 HTTP 状态核验：
+   若新版本发现任何视觉或资源异常，将 `current` 软链接切回上一个已验证的时间戳目录，并执行 `sudo nginx -t && sudo systemctl reload nginx` 及 HTTP/HTTPS 状态核验：
    ```bash
    sudo ln -sfn /var/www/between-frames/releases/$PREV_TAG /var/www/between-frames/current
    sudo nginx -t && sudo systemctl reload nginx
    ```
-4. **后期域名与 HTTPS 演进路径**：
-   待购买域名后，由于 `TCP 443` 已被 `sing-box` Reality 占用，推荐采用 **Cloudflare Tunnel (`cloudflared`)** 或 **Cloudflare Flexible/Origin Rule 转发至本地 80 端口**（或利用 `sing-box` Reality 的 `fallback` 回落机制将非代理流量回落至本地 `127.0.0.1:80`），无需改动前端代码即可平滑升级全站 HTTPS。
+4. **分步启用 HTTPS 路径（先 HTTP 后 HTTPS）**：
+   由于 `sing-box` 已迁移至 `8443`（需先经 `ss -tlnp` 与代理连通性实测确认 `443` 空闲且代理正常），可先在 `80` 端口完成 HTTP 站点验证，待域名与 TLS 证书配置验证成功后再在 Nginx 中启用 `443` HTTPS。
 
 ---
 
@@ -831,7 +837,7 @@ server {
 | **交付 C**<br/>AI Art 与 Photography 双展区<br/>*(Stage 1.3 · 强制视觉关卡 · `[2026-11-02 更新]`)* | 1. **动态作品集合与背面数据结构预留**：在 `gallery.ts` 与 `artworks.ts` 中扩展 `published`、`order`、稳定 `id`、动态过滤/排序选择器，以及可选 `aiMeta`（Prompt/Negative Prompt/Seed/Steps/Sampler/Model/选择性公开）与 `photoMeta`（拍摄时间/公开地点/背后故事/相机/镜头/焦段/光圈/快门/ISO）；**不提前实现背面翻转动画**<br/>2. 实现 `AiArtWing`（12 列非对称沙龙网格，支持动态数量 0 / 1 / 少量 / 20+ 幅自适应排布）<br/>3. 实现 `PhotographyWing`（桌面端 `ScrollTrigger` 动态宽度横向平滑走廊 + **手机端原生横向触摸滑动 `scroll-snap-type: x mandatory` 摄影长廊**；备选回退为纵向分段吸附） | - `src/types/gallery.ts`<br/>- `src/data/artworks.ts`<br/>- `src/components/sections/AiArtWing.tsx` (+ `.module.css`)<br/>- `src/components/sections/PhotographyWing.tsx` (+ `.module.css`)<br/>- `src/components/sections/AtriumHall.tsx` (动态读取已发布作品计数)<br/>- `src/App.tsx` | 可从首屏/Atrium/顶栏顺畅游览、支持动态增删/隐藏/排序作品的 **AI Art 插画馆** 与 **Photography 摄影长廊（含手机端横向滑动吸附长廊）** | **自动化**：`tsc -b`、`npm run lint`、`npm run build`、`npm audit --omit=dev` 通过。<br/>**人工（强制视觉关卡）**：AI Art 错落有致；Photography 桌面端横向推进与手机端横向触控滑动吸附均自然顺畅且不卡死纵向滚动；修改 `artworks.ts` 的 `published` / `order` 可实时改变展厅展示而无需改组件代码。 | - 提交：`feat(batch-c): build dynamic AI Art wing, horizontal Photography corridor, and backface metadata schema`<br/>- 稳定 Tag（验收批准后）：`batch-c-approved`<br/>- 安全回滚：`git revert <batch-c-sha>` 或 `git switch -c rollback/batch-c <batch-b-sha>` |
 | **交付 D**<br/>双面画框翻转、Artwork Viewer 与 About<br/>*(Stage 1.4 · `[2026-11-02 更新]`)* | 1. **实现双面画框 3D 翻转（`ArtworkFrame` Backface Flip）**：点击画框主体原位 `rotateY(180deg)` 翻转展示珍珠白背面档案卡（NovelAI 参数或摄影故事/EXIF，支持内部滚动、`inert` 焦点管理、`Reduced Motion` 无旋转淡入切换、缺省数据优雅兜底）；翻转时暂停 `±4.8°` 悬停倾角<br/>2. **实现专属放大按钮与 `ArtworkViewer`（GSAP `Flip`）**：点击画框角落放大按钮从外层非旋转几何锚点无缝展开至全屏检视器，支持上下张切换、键盘 `Esc`/`←`/`→`、URL Hash 同步与相邻大图预加载<br/>3. 实现 `AboutSpace` 与 `GalleryFooter`（策展人个人空间、技术栈、GitHub/联系入口与 Creative Lab 预留位） | - `src/components/frame/ArtworkFrame.tsx` (+ `.module.css`)<br/>- `src/hooks/useArtworkNavigation.ts`<br/>- `src/components/viewer/ArtworkViewer.tsx` (+ `.module.css`)<br/>- `src/components/sections/AboutSpace.tsx` (+ `.module.css`)<br/>- `src/components/layout/GalleryFooter.tsx` (+ `.module.css`)<br/>- `src/utils/imageAssets.ts`<br/>- `src/App.tsx` | **点击画框主体原位 180° 翻转看背面档案 + 点击放大按钮无缝展开全屏大图检视器**的双重交互闭环，以及融入艺术馆美学的 About 个人空间 | **自动化**：`tsc -b`、`npm run lint`、`npm run build`、`npm audit --omit=dev` 通过。<br/>**人工**：点击画框主体 3D 翻转平滑、背面文字正立不反字、长文可框内滚动；点击放大按钮全屏展开与关闭缩回自然，两者零冲突；键盘与触控完备；About 无简历模板感。 | - 提交：`feat(batch-d): add dual-sided ArtworkFrame 3D flip, FLIP ArtworkViewer modal, and curator About space`<br/>- 稳定 Tag（验收批准后）：`batch-d-approved`<br/>- 安全回滚：`git revert <batch-d-sha>` 或 `git switch -c rollback/batch-d <batch-c-sha>` |
 | **交付 E**<br/>性能、响应式、无障碍与完整验收<br/>*(Stage 1.5)* | 1. 全站桌面/平板/手机多断点精细调优<br/>2. 键盘 `Tab` 焦点环、双面画框 `inert` 焦点隔离、模态框焦点陷阱、`aria-*` 语义及 `prefers-reduced-motion` 全面核查<br/>3. 结合实际测试环境测量帧率表现、LCP、CLS 与包体积，修复潜在重渲染或未释放监听器 | - 各组件 `.module.css` 与无障碍属性微调<br/>- `src/styles/animations.css`<br/>- `README.md`（更新项目运行与动态增删/替换作品及背面元数据说明） | 达到生产上线标准的 **Between Frames V1.0 完整候选发布版（RC）** 及实测质量报告 | **自动化**：`tsc -b`、`npm run lint`、`npm run build`、`npm audit --omit=dev` 全部通过。<br/>**人工**：桌面与移动端视口无溢出；纯键盘可完整浏览；开启减少动画后立即静态化；输出真实构建体积与性能测量数据。 | - 提交：`perf(batch-e): polish responsive layout, accessibility focus, and animation cleanup`<br/>- 稳定 Tag（验收批准后）：`batch-e-approved`<br/>- 安全回滚：`git revert <batch-e-sha>` 或 `git switch -c rollback/batch-e <batch-d-sha>` |
-| **交付 F**<br/>Azure Nginx 正式部署<br/>*(Stage 1.6)* | 1. 编写本地构建与远程发布/回滚脚本 `scripts/deploy-azure.sh`<br/>2. 只读核实 Azure Ubuntu 24.04 内存、磁盘、UFW、NSG、Nginx 及 `sing-box` 443 端口状态<br/>3. 将本地 `dist/` 发布至 `/var/www/between-frames/releases/<timestamp>` 并切换 `current` 软链接，配置 Nginx 80 端口 | - `scripts/deploy-azure.sh`<br/>- `scripts/nginx-between-frames.conf`<br/>- *(经用户确认后)* 远程 `/var/www/between-frames/` 与 `/etc/nginx/sites-available/between-frames.conf` | 线上公网 IP（80 端口）可正式访问的 **Between Frames** 网站，且 `sing-box` 443 代理服务零受影响 | **自动化**：`sudo nginx -t` 通过，`curl -I http://<azure-ip>` 返回 `200 OK`。<br/>**人工**：公网浏览器访问正常；验证 `sing-box` 进程 PID 与 TCP 443 监听前后完全一致；验证软链接一键回滚有效。 | - 提交：`ops(batch-f): add Azure Nginx static deployment config and atomic release script`<br/>- 稳定 Tag（验收批准后）：`batch-f-approved`<br/>- 线上回滚：`ln -sfn <prev-release> current && systemctl reload nginx` |
+| **交付 F**<br/>Azure Nginx 正式部署<br/>*(Stage 1.6 · `[2026-11-02 更新]`)* | 1. 编写本地构建与远程发布/回滚脚本 `scripts/deploy-azure.sh`<br/>2. 只读核实 Azure Ubuntu 24.04 内存、磁盘、UFW、NSG、Nginx 及 `sing-box`（`8443`）实际监听状态与代理连通性<br/>3. 将本地 `dist/` 发布至 `/var/www/between-frames/releases/<timestamp>` 并切换 `current` 软链接，先配置并验证 Nginx 80 端口 HTTP，证书配置成功后再启用 443 HTTPS | - `scripts/deploy-azure.sh`<br/>- `scripts/nginx-between-frames.conf`<br/>- *(经用户确认后)* 远程 `/var/www/between-frames/` 与 `/etc/nginx/sites-available/between-frames.conf` | 线上公网（80/443 端口）可正式访问的 **Between Frames** 网站，且 `sing-box`（`8443`）代理服务零受影响 | **自动化**：`sudo nginx -t` 通过，HTTP（及启用证书后的 HTTPS）返回 `200 OK`。<br/>**人工**：公网浏览器访问正常；验证 `sing-box` 进程 PID、8443 端口监听与代理连通性前后完全一致；验证软链接回滚有效。 | - 提交：`ops(batch-f): add Azure Nginx static deployment config and release script`<br/>- 稳定 Tag（验收批准后）：`batch-f-approved`<br/>- 线上回滚：`ln -sfn <prev-release> current && sudo nginx -t && sudo systemctl reload nginx` |
 
 ### 13.2 各批次之间的依赖关系与核心风险管控
 
@@ -842,17 +848,17 @@ flowchart LR
   BB -->|用户批准| BC["交付 C: AI Art & Photo 双展区<br/>(强制视觉关卡 2)"]
   BC -->|用户批准| BD["交付 D: 作品检视器与 About<br/>(功能闭环关卡)"]
   BD -->|用户批准| BE["交付 E: 性能/响应式/无障碍<br/>(上线准入关卡)"]
-  BE -->|用户批准| BF["交付 F: Azure Nginx 部署<br/>(443 隔离与回滚验证)"]
+  BE -->|用户批准| BF["交付 F: Azure Nginx 部署<br/>(80/443 发布与 8443 代理保护)"]
 ```
 
 - **批次依赖关系**：
   - **交付 B、C、D** 均强依赖 **交付 A** 确立的 CSS 令牌、`ArtworkFrame` 画框组件与 `artworks.ts` 数据契约；因此在交付 A 中提前通过可视化样板间确认配色、字体、背景光影与画框材质，可从源头避免后续返工。
   - **交付 D（Artwork Viewer）** 依赖 **交付 B、C** 中画廊画框的 DOM 节点与 `data-flip-id` 标记以实现原位缩放过渡。
-  - **交付 F（Azure 部署）** 严格依赖 **交付 E** 验收通过的本地 `dist/` 静态产物，绝不在 836 MiB 内存的 Azure 主机上执行构建。
+  - **交付 F（Azure 正式部署）与 Batch D 稳定版提前部署说明**：绝不在 836 MiB 内存的 Azure 主机上执行构建（仅在本地 WSL2 构建静态 `dist/`）。用户可在 `Batch D` 验收通过后对 `batch-d-approved` 稳定版执行提前预览部署，但该提前部署**不自动视为 `Batch E` 或 `Batch F` 完成**。
 - **阶段关键风险**：
   - **交付 A/B/C 审美偏差风险**：若背景过暗、画框玻璃感过重或字体比例失调，立即在当前批次迭代样式令牌，绝不带病进入下一批。
   - **交付 C/D 动画与滚动冲突风险**：横向 `ScrollTrigger` 与全屏 `Flip` 检视器同时存在时，打开检视器必须锁定原滚动位置而不触发 `ScrollTrigger.refresh()` 重排。
-  - **交付 F 代理服务冲突风险**：Nginx 配置严禁包含 `443` 端口监听，部署前后必须对比 `ss -tlnp` 中 `sing-box` 的监听状态。
+  - **部署阶段代理服务保护与端口核验风险**：`sing-box` 迁移至 `8443` 必须以服务器实际 `ss -tlnp` 监听状态与代理连通性实测为准，严禁修改、重启、停止或破坏 `sing-box`；Nginx 必须先验证 HTTP（80），待证书配置成功后再启用 HTTPS（443）。
 
 ### 13.3 每批次完成后提交给用户的标准报告模板与共享进度维护要求
 

@@ -12,8 +12,8 @@
 | **开发状态** | **已完成交付 D 全部功能编码（`0ea26a3`）、核心交互修正（`e6bd4d6`）、独立审查 6 项定点修复（`253b82a`）与画框上沿操作栏统一修复（`7efd2a1`），于 `2026-11-02` 正式通过用户最终验收并归档 `batch-d-approved`** |
 | **审查状态 (`between-frames-reviewer`)** | **已完成交付 D 独立审查并落实全部修复项（`P1-1`, `P1-2`, `P1-3`, `P2-1`, `P2-7`, `P2-8`）及上沿操作栏 UI/UX 统一，全部通过** |
 | **用户验收状态** | **交付 A 已验收（`3b0bc30`，Tag: `batch-a-approved`）；交付 B 已验收（`c579364`，Tag: `batch-b-approved`）；交付 C 已验收（`0271745`，Tag: `batch-c-approved`）；交付 D 已最终验收通过（`2026-11-02`，代码终态 `7efd2a1`，Tag: `batch-d-approved`）** |
-| **GitHub 私有仓库备份状态** | **已连接 `origin` (`https://github.com/csycsycsy18/between-frames`)；`batch-a-approved` 与 `batch-b-approved` 已同步至远程；`batch-c-approved` 与 `batch-d-approved` 已在本地完成归档，等待用户下达远程推送授权** |
-| **阶段门禁（Stage Gate）** | 🔒 **LOCKED — 已完成 Batch D 归档；未获用户明确启动指令前，严禁提前进入交付 E（Batch E）** |
+| **GitHub 私有仓库备份状态** | **已连接 `origin` (`https://github.com/csycsycsy18/between-frames`)；`batch-a-approved`、`batch-b-approved`、`batch-c-approved`、`batch-d-approved`（`05b8b4e`）均已归档；后续本轮部署规则文档更新仅在本地提交，不自动推送远程** |
+| **阶段门禁（Stage Gate）** | 🔒 **LOCKED — 已完成 Batch D 归档（`batch-d-approved`）；现计划对已验收的 Batch D 稳定版进行提前部署，该提前部署不自动视为交付 E（Batch E）或交付 F（Batch F）完成** |
 | **最近更新日期** | `2026-11-02` |
 
 ---
@@ -30,7 +30,7 @@
 | **交付 C** | Stage 1.3 | **动态作品集合（增删/隐藏 `published`/排序 `order`）+ 背面元数据预留（`aiMeta`/`photoMeta`）**、`AiArtWing`（12 列非对称沙龙画廊）与 `PhotographyWing`（桌面端 `ScrollTrigger` 横向长廊 + **手机端横向触摸滑动 `scroll-snap-type: x mandatory` 摄影长廊**）（强制视觉关卡 2） | ✅ **已完成（用户验收通过 · `batch-c-approved`）** | `3565d7c`, `0271745` | 已通过 |
 | **交付 D** | Stage 1.4 | **双面画框对称 3D 翻转（正反面直接单击翻转 `rotateY(180deg)` + 滚动/复制防误触）+ 统一画框上沿操作栏（`Frame Top Rail` 移出画面零遮挡、正反面 `Expand` 位置尺寸样式完全一致）+ 触发 `ArtworkViewer`（GSAP `Flip` 原位放大 + `cqw`/`cqh` 容器自适应最大化 + 1×~3× 细节缩放/Pointer Capture 拖拽/双指捏合）** + `AboutSpace` 策展人空间与 `GalleryFooter`（功能闭环关卡） | ✅ **已完成（用户最终验收通过 · `batch-d-approved`）** | `0ea26a3`, `e6bd4d6`, `253b82a`, `7efd2a1` | 已通过 |
 | **交付 E** | Stage 1.5 | 全站多视口响应式校准、无障碍焦点环与 `prefers-reduced-motion` 全面核验、性能实测与 `README.md` | ⏳ 未开始（门禁锁定） | — | — |
-| **交付 F** | Stage 1.6 | Azure Ubuntu 24.04 Nginx 80 端口静态原子化发布、回滚脚本与 `sing-box` 443 严格隔离验证 | ⏳ 未开始（门禁锁定） | — | — |
+| **交付 F** | Stage 1.6 | Azure Ubuntu 24.04 Nginx `80/443` 静态发布（先验证 HTTP `80`，证书配置成功后再启用 HTTPS `443`）、版本目录与可验证软链接切换/回滚流程，以及 `sing-box`（`8443`）实际监听与代理连通性严格保护验证 | ⏳ 未开始（门禁锁定；计划先行提前部署 `batch-d-approved` 稳定版，不自动计入 Batch F 完成） | — | — |
 
 ### 2.2 每批次稳定版本 Git Tag 与 GitHub 私有仓库备份台账（Version Protection & GitHub Backup Ledger）
 
@@ -171,6 +171,7 @@
 
 | Commit SHA | 提交时间 | Commit Message | 变更规模 | 阶段角色 |
 | :--- | :--- | :--- | :--- | :--- |
+| `05b8b4e` | `2026-11-02 19:01:47 +0800` | `docs(progress): mark Batch D as approved and archive final acceptance status` | `1 file changed, 28 insertions(+), 23 deletions(-)` | **交付 D 用户最终验收归档提交（Tag: `batch-d-approved`）** |
 | `cda3499` | `2026-11-02 17:37:41 +0800` | `docs(progress): record ArtworkFrame top rail UI/UX unification and build metrics` | `1 file changed, 16 insertions(+), 10 deletions(-)` | **交付 D 上沿操作栏修复进度同步** |
 | `7efd2a1` | `2026-11-02 17:36:24 +0800` | `fix(batch-d): unify ArtworkFrame top rail and move Expand outside artwork canvas` | `2 files changed, 225 insertions(+), 191 deletions(-)` | **交付 D 画框上沿操作栏统一与零遮挡修复（代码终态）** |
 | `2da29c2` | `2026-11-02 17:26:12 +0800` | `docs(progress): record Batch D review fixes and updated verification metrics` | `1 file changed, 23 insertions(+), 16 deletions(-)` | **交付 D 审查修复进度同步** |
@@ -204,11 +205,11 @@
 
 ## 7. 下一步计划（Next Steps）
 
-1. **等待用户授权推送远程备份（`origin`：`csycsycsy18/between-frames`）**：
-   - 本地已完成 `batch-c-approved`（指向 `0271745`）与 `batch-d-approved`（指向 Batch D 最终验收归档提交）稳定版本标签创建，并完成敏感信息与私有资产扫描。
-   - 待用户明确授权后，可将 `master` 分支及 `batch-c-approved`、`batch-d-approved` 标签同步推送至 GitHub 私有仓库 `origin`。
+1. **已验收 Batch D 稳定版（`batch-d-approved`）的提前部署准备（不改变阶段门禁）**：
+   - 长期部署规则已更新为：`sing-box` 使用 `8443`，Nginx 计划使用 `80/443`；迁移状态以 Azure 服务器实际监听状态与代理连通性检查为准；严禁修改、重启、停止或破坏现有 `sing-box` 服务；本地 WSL2 构建、Azure 仅运行 Nginx 静态站点；采用版本目录（`/var/www/between-frames/releases/<timestamp>`）、可验证的软链接切换（`current`）与回滚流程；先验证 HTTP（`80`），证书配置成功后再启用 HTTPS（`443`）。
+   - 本次属于 `Batch D` 稳定版的提前部署，**不自动视为交付 E（Batch E）或交付 F（Batch F）完成**。在未获用户明确指令前，不自动更改服务器配置，也不自动推送 GitHub。
 2. **等待用户明确批准启动交付 E（Batch E — Stage 1.5 · 性能、响应式与无障碍全面打磨）**：
-   - 在用户正式下达进入 **交付 E** 的指令前，严格停留在当前阶段，绝不提前修改任何业务代码。
+   - 在用户正式下达进入 **交付 E** 的指令前，严格保持阶段门禁 `LOCKED`，不提前修改任何业务代码。
 
 ---
 
