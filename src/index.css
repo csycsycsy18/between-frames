@@ -15,10 +15,17 @@ html {
   background-color: var(--bg-cream-canvas);
   color-scheme: light;
   scroll-behavior: auto;
+  scrollbar-gutter: stable;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Fallback page scroll lock when native modal <dialog> is open (preserves scrollbar gutter & ScrollTrigger pin) */
+html:has(dialog:modal) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
 }
 
 section[id],

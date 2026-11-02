@@ -17,6 +17,9 @@ import {
  * - REORDER: Adjust `order` (smaller numbers appear first within each wing) or reorder array entries; `id` remains stable.
  * - REPLACE PLACEHOLDER WITH REAL WORK: Put WebP/AVIF files in `public/artworks/ai-art/` or `public/artworks/photography/`,
  *   update `image.display`, `image.full`, `width`, `height`, set `isPlaceholder: false`, and provide only real `aiMeta` / `photoMeta` fields.
+ * - PRIVACY & PROMPT DISCLOSURE SECURITY NOTE:
+ *   `aiMeta.publicPromptVisible: false` only controls UI display in the browser; because this file is compiled into the client bundle,
+ *   genuinely private prompts, unpublished personal notes, or raw GPS coordinates must NEVER be written into `src/data/artworks.ts`.
  */
 export const ARTWORKS_COLLECTION: ArtworkItem[] = [
   {

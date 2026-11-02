@@ -1,11 +1,11 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   CSSProperties,
   KeyboardEvent,
   MouseEvent,
+  PointerEvent as ReactPointerEvent,
   SyntheticEvent,
   TouchEvent,
-  WheelEvent,
 } from 'react';
 import gsap from 'gsap';
 import { Flip } from 'gsap/Flip';
@@ -51,9 +51,13 @@ export function ArtworkViewer({
   const dossierRef = useRef<HTMLElement>(null);
   const isClosingRef = useRef(false);
 
-  // Mouse drag & touch gesture refs (only accessed in event handlers)
+  // Suppress backdrop click immediately after a drag gesture that crossed frame boundaries
+  const suppressBackdropClickRef = useRef(false);
+
+  // Pointer drag & touch gesture refs (only accessed in event handlers)
   const dragStateRef = useRef({
     active: false,
+    pointerId: -1,
     startX: 0,
     startY: 0,
     originPanX: 0,
@@ -120,18 +124,24 @@ export function ArtworkViewer({
   );
 
   const applyZoom = useCallback(
-    (nextScaleRaw: number, focalPoint?: { clientX: number; clientY: number }) => {
-      const nextScale = Number(
-        gsap.utils.clamp(MIN_ZOOM, MAX_ZOOM, nextScaleRaw).toFixed(2)
-      );
-
-      if (nextScale <= MIN_ZOOM + 0.005) {
-        setZoomScale(MIN_ZOOM);
-        setPanOffset({ x: 0, y: 0 });
-        return;
-      }
-
+    (
+       scaleOrUpdater: number | ((prev: number) => number),
+       focalPoint?: { clientX: number; clientY: number }
+    ) => {
       setZoomScale((prevScale) => {
+        const nextScaleRaw =
+          typeof scaleOrUpdater === 'function'
+            ? scaleOrUpdater(prevScale)
+            : scaleOrUpdater;
+        const nextScale = Number(
+          gsap.utils.clamp(MIN_ZOOM, MAX_ZOOM, nextScaleRaw).toFixed(2)
+        );
+
+        if (nextScale <= MIN_ZOOM + 0.005) {
+          setPanOffset({ x: 0, y: 0 });
+          return MIN_ZOOM;
+        }
+
         setPanOffset((prevPan) => {
           if (focalPoint && viewportRef.current && prevScale > 0) {
             const rect = viewportRef.current.getBoundingClientRect();
@@ -143,7 +153,11 @@ export function ArtworkViewer({
             return clampPanOffset(targetX, targetY, nextScale);
           }
           const ratio = prevScale > 0 ? nextScale / prevScale : 1;
-          return clampPanOffset(prevPan.x * ratio, prevPan.y * ratio, nextScale);
+          return clampPanOffset(
+            prevPan.x * ratio,
+            prevPan.y * ratio,
+            nextScale
+          );
         });
         return nextScale;
       });
@@ -152,12 +166,12 @@ export function ArtworkViewer({
   );
 
   const handleZoomIn = useCallback(() => {
-    applyZoom(zoomScale + ZOOM_STEP);
-  }, [applyZoom, zoomScale]);
+    applyZoom((prev) => prev + ZOOM_STEP);
+  }, [applyZoom]);
 
   const handleZoomOut = useCallback(() => {
-    applyZoom(zoomScale - ZOOM_STEP);
-  }, [applyZoom, zoomScale]);
+    applyZoom((prev) => prev - ZOOM_STEP);
+  }, [applyZoom]);
 
   const handleZoomReset = useCallback(() => {
     setZoomScale(MIN_ZOOM);
@@ -166,8 +180,42 @@ export function ArtworkViewer({
     setIsPinching(false);
   }, []);
 
+  // [P1-1] Native non-passive wheel listener on viewportRef (handles mouse wheel & ctrlKey trackpad pinch)
+  useEffect(() => {
+    const viewportEl = viewportRef.current;
+    if (!viewportEl || !artwork) {
+      return undefined;
+    }
+
+    const handleNativeWheel = (event: globalThis.WheelEvent) => {
+      event.preventDefault();
+      event.stopPropagation();
+
+      // Trackpad pinch-to-zoom dispatches wheel events with ctrlKey === true
+      const delta = event.ctrlKey
+        ? gsap.utils.clamp(-0.4, 0.4, -event.deltaY * 0.015)
+        : event.deltaY < 0
+          ? 0.25
+          : -0.25;
+
+      applyZoom((prev) => prev + delta, {
+        clientX: event.clientX,
+        clientY: event.clientY,
+      });
+    };
+
+    viewportEl.addEventListener('wheel', handleNativeWheel, {
+      passive: false,
+    });
+
+    return () => {
+      viewportEl.removeEventListener('wheel', handleNativeWheel);
+    };
+  }, [artwork, applyZoom]);
+
   const finalizeClose = useCallback(() => {
     isClosingRef.current = false;
+    suppressBackdropClickRef.current = false;
     setZoomScale(MIN_ZOOM);
     setPanOffset({ x: 0, y: 0 });
     setIsDragging(false);
@@ -386,19 +434,13 @@ export function ArtworkViewer({
   };
 
   const handleBackdropClick = (event: MouseEvent<HTMLElement>) => {
+    if (suppressBackdropClickRef.current) {
+      suppressBackdropClickRef.current = false;
+      return;
+    }
     if (event.target === event.currentTarget) {
       handleRequestClose();
     }
-  };
-
-  // Desktop Wheel Zoom (1x – 3x)
-  const handleViewportWheel = (event: WheelEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    const delta = event.deltaY < 0 ? 0.25 : -0.25;
-    applyZoom(zoomScale + delta, {
-      clientX: event.clientX,
-      clientY: event.clientY,
-    });
   };
 
   // Double-Click Toggle Zoom (1x <-> 2x)
@@ -414,14 +456,25 @@ export function ArtworkViewer({
     }
   };
 
-  // Desktop Mouse Drag Panning when Zoomed > 1x
-  const handleMouseDown = (event: MouseEvent<HTMLDivElement>) => {
-    if (event.button !== 0 || zoomScale <= MIN_ZOOM + 0.01) {
+  // [P1-3] Pointer Events + setPointerCapture for Panning when Zoomed > 1x (Safe across frame boundaries)
+  const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (
+      event.pointerType === 'touch' ||
+      event.button !== 0 ||
+      zoomScale <= MIN_ZOOM + 0.01
+    ) {
       return;
     }
     event.preventDefault();
+    suppressBackdropClickRef.current = false;
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      // Ignore if pointer capture is unavailable in synthetic environments
+    }
     dragStateRef.current = {
       active: true,
+      pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
       originPanX: panOffset.x,
@@ -431,8 +484,11 @@ export function ArtworkViewer({
     setIsDragging(true);
   };
 
-  const handleMouseMove = (event: MouseEvent<HTMLDivElement>) => {
-    if (!dragStateRef.current.active) {
+  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (
+      !dragStateRef.current.active ||
+      dragStateRef.current.pointerId !== event.pointerId
+    ) {
       return;
     }
     const dx = event.clientX - dragStateRef.current.startX;
@@ -449,11 +505,33 @@ export function ArtworkViewer({
     );
   };
 
-  const handleMouseUpOrLeave = () => {
-    if (dragStateRef.current.active) {
-      dragStateRef.current.active = false;
-      setIsDragging(false);
+  const handlePointerUpOrCancel = (
+    event: ReactPointerEvent<HTMLDivElement>
+  ) => {
+    if (
+      !dragStateRef.current.active ||
+      dragStateRef.current.pointerId !== event.pointerId
+    ) {
+      return;
     }
+    try {
+      if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+        event.currentTarget.releasePointerCapture(event.pointerId);
+      }
+    } catch {
+      // Ignore release errors
+    }
+
+    if (dragStateRef.current.moved) {
+      suppressBackdropClickRef.current = true;
+      window.setTimeout(() => {
+        suppressBackdropClickRef.current = false;
+      }, 120);
+    }
+
+    dragStateRef.current.active = false;
+    dragStateRef.current.pointerId = -1;
+    setIsDragging(false);
   };
 
   // Mobile Touch: 2-Finger Pinch-to-Zoom + 1-Finger Pan (when zoomed) vs Swipe Navigation (when 1x)
@@ -746,12 +824,11 @@ export function ArtworkViewer({
                     data-dragging={isDragging ? 'true' : 'false'}
                     data-pinching={isPinching ? 'true' : 'false'}
                     data-reduced-motion={isReducedMotion ? 'true' : 'false'}
-                    onWheel={handleViewportWheel}
                     onDoubleClick={handleViewportDoubleClick}
-                    onMouseDown={handleMouseDown}
-                    onMouseMove={handleMouseMove}
-                    onMouseUp={handleMouseUpOrLeave}
-                    onMouseLeave={handleMouseUpOrLeave}
+                    onPointerDown={handlePointerDown}
+                    onPointerMove={handlePointerMove}
+                    onPointerUp={handlePointerUpOrCancel}
+                    onPointerCancel={handlePointerUpOrCancel}
                     onTouchStart={handleTouchStart}
                     onTouchMove={handleTouchMove}
                     onTouchEnd={handleTouchEnd}

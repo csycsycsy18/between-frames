@@ -570,7 +570,7 @@ export function ArtworkFrame({
               >
                 <div
                   ref={backSurfaceRef}
-                  role="button"
+                  role="group"
                   tabIndex={isFlipped ? 0 : -1}
                   aria-label={`Creation archive for ${artwork.title} — Click or press Enter, Space, or Escape to flip back to artwork`}
                   className={styles.backArchiveMatboard}
@@ -600,9 +600,12 @@ export function ArtworkFrame({
                     )}
                   </div>
 
-                  {/* Scrollable Archival Body (Scroll & Text Selection Safe) */}
+                  {/* Scrollable Archival Body (Keyboard Scrollable & Text Selection Safe) */}
                   <div
                     ref={backScrollRef}
+                    tabIndex={0}
+                    role="region"
+                    aria-label={`${artwork.title} scrollable creation archive`}
                     className={styles.backScrollBody}
                     onScroll={handleBackScroll}
                   >

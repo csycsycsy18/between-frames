@@ -330,6 +330,17 @@
   border-color: var(--accent-silver-blue);
 }
 
+.linkCardStatic {
+  border-style: dashed;
+  background: rgba(243, 238, 230, 0.55);
+  cursor: default;
+}
+
+.linkCardStatic:hover {
+  background: rgba(243, 238, 230, 0.55);
+  border-color: var(--line-architectural);
+}
+
 .linkTopRow {
   display: flex;
   align-items: center;
@@ -342,6 +353,13 @@
   font-size: 0.8125rem;
   font-weight: 600;
   color: var(--accent-active-ink);
+}
+
+.linkLabelMuted {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-warm-gray);
 }
 
 .linkPlaceholderTag {

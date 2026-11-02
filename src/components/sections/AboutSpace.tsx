@@ -203,6 +203,27 @@ export function AboutSpace({
                     Archive Channels &amp; Editable Links
                   </span>
                   {profile.links.map((link) => {
+                    if (link.isPlaceholder || !link.href) {
+                      return (
+                        <div
+                          key={link.label}
+                          className={`${styles.linkCard} ${styles.linkCardStatic}`}
+                        >
+                          <div className={styles.linkTopRow}>
+                            <span className={styles.linkLabelMuted}>
+                              {link.label}
+                            </span>
+                            <span className={styles.linkPlaceholderTag}>
+                              Editable Slot
+                            </span>
+                          </div>
+                          {link.note && (
+                            <span className={styles.linkNote}>{link.note}</span>
+                          )}
+                        </div>
+                      );
+                    }
+
                     const isExternal = link.href.startsWith('http');
                     return (
                       <a
@@ -216,11 +237,6 @@ export function AboutSpace({
                           <span className={styles.linkLabel}>
                             {link.label} {isExternal ? '↗' : ''}
                           </span>
-                          {link.isPlaceholder && (
-                            <span className={styles.linkPlaceholderTag}>
-                              Editable Slot
-                            </span>
-                          )}
                         </div>
                         {link.note && (
                           <span className={styles.linkNote}>{link.note}</span>

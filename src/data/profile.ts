@@ -59,8 +59,8 @@ export const CURATOR_PROFILE: CuratorProfile = {
     },
     {
       label: 'Curatorial Contact (Placeholder)',
-      href: '#about',
-      note: 'Editable contact channel — replace href & label in src/data/profile.ts when ready',
+      href: '',
+      note: 'Editable contact channel — replace href, label & set isPlaceholder: false in src/data/profile.ts when ready',
       isPlaceholder: true,
     },
   ],
