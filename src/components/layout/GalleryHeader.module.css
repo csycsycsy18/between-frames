@@ -4,10 +4,11 @@
   z-index: var(--z-header);
   width: 100%;
   padding: 0.9rem var(--gutter-page);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   background: var(--surface-glass-header);
   border-bottom: 1px solid var(--line-architectural);
+  box-shadow: 0 4px 20px -8px rgba(47, 52, 64, 0.06);
 }
 
 .headerInner {
@@ -169,25 +170,93 @@
 }
 
 @media (max-width: 960px) {
+  .headerRoot {
+    padding: 0.6rem var(--gutter-page) 0.5rem;
+    background: var(--surface-glass-header-mobile);
+  }
+
   .headerInner {
     flex-wrap: wrap;
+    row-gap: 0.42rem;
+    column-gap: 0.5rem;
+  }
+
+  .brandGroup {
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .controlsGroup {
+    gap: 0.4rem;
+    margin-left: auto;
+    flex-shrink: 0;
   }
 
   .navLinks {
     order: 3;
     width: 100%;
     overflow-x: auto;
-    padding-bottom: 0.2rem;
+    padding-top: 0.35rem;
+    padding-bottom: 0.05rem;
+    border-top: 1px solid var(--line-architectural);
     flex-wrap: nowrap;
+    gap: 0.25rem;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .navLinks::-webkit-scrollbar {
+    display: none;
   }
 
   .navLink {
     white-space: nowrap;
+    flex-shrink: 0;
+    padding: 0.28rem 0.68rem;
+    font-size: 0.76rem;
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 640px) {
+  .headerRoot {
+    padding: 0.5rem var(--gutter-page) 0.42rem;
+  }
+
   .batchTag {
     display: none;
+  }
+
+  .brandFrameMark {
+    width: 13px;
+    height: 17px;
+    flex-shrink: 0;
+  }
+
+  .brandWordmark {
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    white-space: nowrap;
+  }
+
+  .atelierToggleBtn,
+  .motionToggleBtn {
+    padding: 0.26rem 0.54rem;
+    font-size: 0.68rem;
+    gap: 0.3rem;
+    white-space: nowrap;
+  }
+
+  .motionDot {
+    width: 6px;
+    height: 6px;
+  }
+
+  .navLinks {
+    justify-content: space-between;
+  }
+
+  .navLink {
+    padding: 0.24rem 0.56rem;
+    font-size: 0.73rem;
   }
 }

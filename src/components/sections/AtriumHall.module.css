@@ -362,7 +362,7 @@
 
 @media (max-width: 1023px) {
   .portalsGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .wingPortalCard {
@@ -379,6 +379,16 @@
 @media (max-width: 640px) {
   .atriumSection {
     padding: var(--space-2xl) var(--space-gutter);
+  }
+
+  .vaultColonnadeArch {
+    padding: 1.05rem;
+    border-radius: 20px;
+  }
+
+  .wingPortalCard {
+    padding: 1.15rem;
+    border-radius: 14px;
   }
 
   .portalFooter {

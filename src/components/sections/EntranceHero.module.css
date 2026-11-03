@@ -429,7 +429,7 @@
   }
 
   .entranceContainer {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-xl);
   }
 
@@ -440,15 +440,25 @@
 
   .focalStageColumn {
     grid-column: 1 / -1;
+    width: 100%;
   }
 
   .heroParallaxWrapper,
   .frameCoordinatePlaque {
     max-width: 480px;
+    margin-inline: auto;
   }
 }
 
 @media (max-width: 640px) {
+  .entranceSection {
+    padding-top: var(--space-lg);
+  }
+
+  .heroHalo {
+    inset: 0;
+  }
+
   .titleLineOffset {
     padding-left: var(--space-md);
     flex-wrap: wrap;

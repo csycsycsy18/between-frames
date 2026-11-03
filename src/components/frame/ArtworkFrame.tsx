@@ -26,6 +26,25 @@ export interface ArtworkFrameProps {
   onSelect?: (artwork: ArtworkItem, triggerEl?: HTMLElement | null) => void;
 }
 
+function getSelectedTextWithin(container: HTMLElement | null): string {
+  if (!container || typeof window === 'undefined') {
+    return '';
+  }
+  const selection = window.getSelection();
+  if (!selection || selection.isCollapsed || selection.rangeCount === 0) {
+    return '';
+  }
+  const anchorNode = selection.anchorNode;
+  const focusNode = selection.focusNode;
+  const isInside =
+    (anchorNode !== null && container.contains(anchorNode)) ||
+    (focusNode !== null && container.contains(focusNode));
+  if (!isInside) {
+    return '';
+  }
+  return selection.toString().trim();
+}
+
 export function ArtworkFrame({
   artwork,
   priority = false,
@@ -44,16 +63,18 @@ export function ArtworkFrame({
   const imageWrapRef = useRef<HTMLDivElement>(null);
   const glazeRef = useRef<HTMLDivElement>(null);
 
-  // Prevent rapid repeated clicks during 0.68s 3D flip animation from desyncing state
-  const isFlippingRef = useRef(false);
+  // Guard only against synthetic duplicate click events (<45ms) while allowing rapid mid-flight flip reversals
+  const lastFlipTimeRef = useRef(0);
 
-  // Track backface pointer & scroll gesture so scrolling or selecting text never triggers a flip
+  // Track backface pointer & scroll gesture so scrolling or long-press text selection never triggers a flip
   const backGestureRef = useRef({
     startX: 0,
     startY: 0,
+    startTime: 0,
     startScrollTop: 0,
     didMove: false,
     didScroll: false,
+    selectionBeforeDown: '',
   });
 
   const [isFlipped, setIsFlipped] = useState(false);
@@ -77,30 +98,55 @@ export function ArtworkFrame({
 
   const archive = useMemo(() => resolveArtworkArchive(artwork), [artwork]);
 
-  const handleFlipToBack = () => {
-    if (isFlippingRef.current || isFlipped) {
+  const handleFlipToBack = (viaKeyboard = false) => {
+    if (isFlipped) {
       return;
     }
-    if (!isReducedMotion) {
-      isFlippingRef.current = true;
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    if (now - lastFlipTimeRef.current < 45) {
+      return;
     }
+    lastFlipTimeRef.current = now;
+
     setIsFlipped(true);
-    requestAnimationFrame(() => {
-      backSurfaceRef.current?.focus({ preventScroll: true });
-    });
+    if (viaKeyboard) {
+      requestAnimationFrame(() => {
+        backSurfaceRef.current?.focus({ preventScroll: true });
+      });
+    } else if (
+      typeof document !== 'undefined' &&
+      frontTriggerRef.current?.contains(document.activeElement)
+    ) {
+      (document.activeElement as HTMLElement | null)?.blur?.();
+    }
   };
 
-  const handleFlipToFront = () => {
-    if (isFlippingRef.current || !isFlipped) {
+  const handleFlipToFront = (viaKeyboard = false) => {
+    if (!isFlipped) {
       return;
     }
-    if (!isReducedMotion) {
-      isFlippingRef.current = true;
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    if (now - lastFlipTimeRef.current < 45) {
+      return;
     }
+    lastFlipTimeRef.current = now;
+
+    // Clear any accidental double-tap word highlight inside the backface when flipping back to front
+    if (getSelectedTextWithin(backSurfaceRef.current).length > 0) {
+      window.getSelection()?.removeAllRanges();
+    }
+
     setIsFlipped(false);
-    requestAnimationFrame(() => {
-      frontTriggerRef.current?.focus({ preventScroll: true });
-    });
+    if (viaKeyboard) {
+      requestAnimationFrame(() => {
+        frontTriggerRef.current?.focus({ preventScroll: true });
+      });
+    } else if (
+      typeof document !== 'undefined' &&
+      backSurfaceRef.current?.contains(document.activeElement)
+    ) {
+      (document.activeElement as HTMLElement | null)?.blur?.();
+    }
   };
 
   const handleExpandViewer = (event: MouseEvent<HTMLButtonElement>) => {
@@ -117,31 +163,43 @@ export function ArtworkFrame({
     ) {
       return;
     }
-    handleFlipToBack();
+    handleFlipToBack(event.detail === 0);
+  };
+
+  const handleFrontClick = (event: MouseEvent<HTMLDivElement>) => {
+    handleFlipToBack(event.detail === 0);
   };
 
   const handleFrontKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      handleFlipToBack();
+      handleFlipToBack(true);
     }
   };
 
   const handleBackPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
     backGestureRef.current = {
       startX: event.clientX,
       startY: event.clientY,
+      startTime: now,
       startScrollTop: backScrollRef.current?.scrollTop ?? 0,
       didMove: false,
       didScroll: false,
+      selectionBeforeDown: getSelectedTextWithin(backSurfaceRef.current),
     };
   };
 
   const handleBackPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
     const { startX, startY, didMove } = backGestureRef.current;
-    if (!didMove && Math.hypot(event.clientX - startX, event.clientY - startY) > 7) {
+    // Use 14px mobile touch slop so natural finger roll on high-DPI phones is not treated as a drag
+    if (!didMove && Math.hypot(event.clientX - startX, event.clientY - startY) > 14) {
       backGestureRef.current.didMove = true;
     }
+  };
+
+  const handleBackPointerCancel = () => {
+    backGestureRef.current.didMove = true;
   };
 
   const handleBackScroll = () => {
@@ -149,7 +207,7 @@ export function ArtworkFrame({
   };
 
   const handleBackSurfaceClick = (event: MouseEvent<HTMLDivElement>) => {
-    if (isFlippingRef.current || !isFlipped) {
+    if (!isFlipped) {
       return;
     }
 
@@ -168,23 +226,24 @@ export function ArtworkFrame({
     if (
       backGestureRef.current.didMove ||
       backGestureRef.current.didScroll ||
-      Math.abs(currentScrollTop - backGestureRef.current.startScrollTop) > 2
+      Math.abs(currentScrollTop - backGestureRef.current.startScrollTop) > 4
     ) {
       return;
     }
 
-    // 3. Ignore if the user has selected text (e.g. highlighting/copying a Prompt or story)
-    const selection =
-      typeof window !== 'undefined' ? window.getSelection() : null;
-    if (
-      selection &&
-      !selection.isCollapsed &&
-      selection.toString().trim().length > 0
-    ) {
+    // 3. Preserve intentional long-press text selection (e.g. highlighting/copying a Prompt or story on mobile)
+    // while allowing short taps (<420ms) to always flip back even if rapid tapping triggered browser double-tap word selection
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const pressDuration =
+      backGestureRef.current.startTime > 0
+        ? now - backGestureRef.current.startTime
+        : 0;
+    const selectedInBack = getSelectedTextWithin(backSurfaceRef.current);
+    if (pressDuration >= 420 && selectedInBack.length > 0) {
       return;
     }
 
-    handleFlipToFront();
+    handleFlipToFront(false);
   };
 
   const handleBackKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -194,7 +253,7 @@ export function ArtworkFrame({
     if (event.key === 'Escape') {
       event.preventDefault();
       event.stopPropagation();
-      handleFlipToFront();
+      handleFlipToFront(true);
       return;
     }
     if (
@@ -202,7 +261,7 @@ export function ArtworkFrame({
       event.target === event.currentTarget
     ) {
       event.preventDefault();
-      handleFlipToFront();
+      handleFlipToFront(true);
     }
   };
 
@@ -382,12 +441,10 @@ export function ArtworkFrame({
     () => {
       const flipperEl = flipperRef.current;
       if (!flipperEl) {
-        isFlippingRef.current = false;
         return;
       }
 
       if (isReducedMotion) {
-        isFlippingRef.current = false;
         gsap.killTweensOf(flipperEl);
         gsap.set(flipperEl, {
           rotationY: 0,
@@ -399,15 +456,9 @@ export function ArtworkFrame({
 
       gsap.to(flipperEl, {
         rotationY: isFlipped ? 180 : 0,
-        duration: 0.68,
-        ease: 'power3.inOut',
-        overwrite: 'auto',
-        onComplete: () => {
-          isFlippingRef.current = false;
-        },
-        onInterrupt: () => {
-          isFlippingRef.current = false;
-        },
+        duration: 0.58,
+        ease: 'power3.out',
+        overwrite: true,
       });
     },
     { scope: rootRef, dependencies: [isFlipped, isReducedMotion] }
@@ -525,7 +576,7 @@ export function ArtworkFrame({
                     aria-expanded={isFlipped}
                     aria-label={`${artwork.title} (${artwork.categoryBadge}) — Click or press Enter to flip frame to creation archive`}
                     className={`${styles.matboardPassepartout} ${styles.frameFrontTrigger}`}
-                    onClick={handleFlipToBack}
+                    onClick={handleFrontClick}
                     onKeyDown={handleFrontKeyDown}
                   >
                     <div className={styles.canvasViewport}>
@@ -536,6 +587,7 @@ export function ArtworkFrame({
                             alt={`${artwork.title} — ${artwork.subtitle}`}
                             width={artwork.image.width}
                             height={artwork.image.height}
+                            draggable={false}
                             decoding="async"
                             {...(priority
                               ? {
@@ -601,6 +653,7 @@ export function ArtworkFrame({
                   className={styles.backArchiveMatboard}
                   onPointerDown={handleBackPointerDown}
                   onPointerMove={handleBackPointerMove}
+                  onPointerCancel={handleBackPointerCancel}
                   onClick={handleBackSurfaceClick}
                   onKeyDown={handleBackKeyDown}
                 >

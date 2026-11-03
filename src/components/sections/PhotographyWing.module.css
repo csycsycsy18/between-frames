@@ -146,6 +146,8 @@
 .corridorPinStage {
   position: relative;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -314,6 +316,8 @@
 .corridorScroller {
   position: relative;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   flex: 1;
   display: flex;
   align-items: center;
@@ -596,7 +600,7 @@
    ============================================================================ */
 @media (max-width: 1023px) {
   .wingHeader {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-md);
   }
 
@@ -607,7 +611,7 @@
 
   .corridorTrack {
     gap: clamp(1.25rem, 3.5vw, 2rem);
-    padding-inline: max(var(--space-gutter), calc((100vw - min(74vw, 540px)) / 2));
+    padding-inline: max(var(--space-gutter), calc((100% - min(74vw, 540px)) / 2));
   }
 
   .corridorSlide,
@@ -633,12 +637,12 @@
   }
 
   .hudIndexStrip {
-    max-width: calc(100vw - 11.5rem);
+    max-width: calc(100% - 8.5rem);
   }
 
   .corridorTrack {
     gap: 1.15rem;
-    padding-inline: max(var(--space-gutter), calc((100vw - min(84vw, 390px)) / 2));
+    padding-inline: max(var(--space-gutter), calc((100% - min(84vw, 390px)) / 2));
   }
 
   .corridorSlide,
@@ -646,6 +650,10 @@
   .corridorSlide[data-slide-orientation='portrait'],
   .corridorSlide[data-slide-orientation='square'] {
     width: min(84vw, 390px);
+  }
+
+  .slideAmbientHalo {
+    inset: 0;
   }
 
   .slideStoryExcerpt {

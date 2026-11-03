@@ -543,22 +543,23 @@
 
 @media (max-width: 1023px) {
   .pavilionGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .essayColumn,
   .dossierColumn {
     grid-column: 1 / -1;
+    min-width: 0;
   }
 
   .craftCardsGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 767px) {
   .dualMediumRow {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .creativeLabBanner {

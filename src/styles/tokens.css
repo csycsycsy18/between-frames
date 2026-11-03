@@ -26,7 +26,8 @@
   --accent-active-ink: #3B495E;
 
   /* Translucent Surfaces & Architectural Hairlines */
-  --surface-glass-header: rgba(248, 249, 251, 0.78);
+  --surface-glass-header: rgba(248, 249, 251, 0.92);
+  --surface-glass-header-mobile: rgba(248, 249, 251, 0.95);
   --surface-glass-panel: rgba(248, 249, 251, 0.66);
   --surface-ivory-card: rgba(243, 238, 230, 0.72);
   --border-pearl-spec: rgba(255, 255, 255, 0.92);
