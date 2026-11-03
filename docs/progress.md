@@ -9,12 +9,12 @@
 | 维度 | 当前状态 |
 | :--- | :--- |
 | **当前所处批次** | **交付 D（Batch D：双面画框 3D 翻转、`ArtworkViewer` FLIP 全屏检视器、`AboutSpace` 策展人空间与 `GalleryFooter` / Stage 1.4 · 功能闭环关卡）** |
-| **开发状态** | **已完成交付 D 全部功能编码（`0ea26a3`）、核心交互修正（`e6bd4d6`）、独立审查 6 项定点修复（`253b82a`）与画框上沿操作栏统一修复（`7efd2a1`），于 `2026-11-02` 正式通过用户最终验收并归档 `batch-d-approved`** |
-| **审查状态 (`between-frames-reviewer`)** | **已完成交付 D 独立审查并落实全部修复项（`P1-1`, `P1-2`, `P1-3`, `P2-1`, `P2-7`, `P2-8`）及上沿操作栏 UI/UX 统一，全部通过** |
-| **用户验收状态** | **交付 A 已验收（`3b0bc30`，Tag: `batch-a-approved`）；交付 B 已验收（`c579364`，Tag: `batch-b-approved`）；交付 C 已验收（`0271745`，Tag: `batch-c-approved`）；交付 D 已最终验收通过（`2026-11-02`，代码终态 `7efd2a1`，Tag: `batch-d-approved`）** |
-| **GitHub 私有仓库备份状态** | **已连接 `origin` (`https://github.com/csycsycsy18/between-frames`)；`batch-a-approved`、`batch-b-approved`、`batch-c-approved`、`batch-d-approved`（`05b8b4e`）均已归档；后续本轮部署规则文档更新仅在本地提交，不自动推送远程** |
-| **阶段门禁（Stage Gate）** | 🔒 **LOCKED — 已完成 Batch D 归档（`batch-d-approved`）；现计划对已验收的 Batch D 稳定版进行提前部署，该提前部署不自动视为交付 E（Batch E）或交付 F（Batch F）完成** |
-| **最近更新日期** | `2026-11-02` |
+| **开发状态** | **已完成交付 D 全部功能编码（`0ea26a3`）、核心交互修正（`e6bd4d6`）、独立审查 6 项定点修复（`253b82a`）与画框上沿操作栏统一修复（`7efd2a1`），于 `2026-11-02` 通过用户最终验收并归档 `batch-d-approved`（`05b8b4e`）；于 `2026-11-03` 完成上线后 Android 真机 3 项移动端独立 Hotfix（`a7bb5f2`，未改动 `batch-d-approved` 标签）** |
+| **审查状态 (`between-frames-reviewer`)** | **已完成交付 D 独立审查并落实全部修复项（`P1-1`, `P1-2`, `P1-3`, `P2-1`, `P2-7`, `P2-8`）、上沿操作栏 UI/UX 统一及真机移动端 Hotfix** |
+| **用户验收状态** | **交付 A 已验收（`3b0bc30`，Tag: `batch-a-approved`）；交付 B 已验收（`c579364`，Tag: `batch-b-approved`）；交付 C 已验收（`0271745`，Tag: `batch-c-approved`）；交付 D 已最终验收通过（`2026-11-02`，基线 Tag: `batch-d-approved` → `05b8b4e`；移动端 Hotfix `a7bb5f2` 待用户真机复测验收）** |
+| **GitHub 私有仓库备份状态** | **已连接 `origin` (`https://github.com/csycsycsy18/between-frames`)；`batch-a-approved`、`batch-b-approved`、`batch-c-approved`、`batch-d-approved`（`05b8b4e`）均已归档；最新移动端 Hotfix 仅在本地提交，不自动推送远程或自动部署** |
+| **阶段门禁（Stage Gate）** | 🔒 **LOCKED — 已完成 Batch D 归档（`batch-d-approved`）与上线后移动端 Hotfix（`a7bb5f2`）；严禁未获授权进入交付 E（Batch E）或交付 F（Batch F）** |
+| **最近更新日期** | `2026-11-03` |
 
 ---
 
@@ -111,6 +111,10 @@
 - [x] **交付 D 画框上沿操作栏（`Frame Top Rail`）UI/UX 统一修复（Commit `7efd2a1`）**：
   - **彻底消除正面遮挡作品画面**：将 `⤢ Expand` 按钮与 `Placeholder · {aspectRatio}` 标签从 `.canvasViewport` 图像层移出至画框上沿专属操作栏 `.frameTopRail`（预留真实布局高度 `min-height: 2.35rem`），使 `.canvasViewport` 100% 纯净展示作品画面、零覆盖物。
   - **正反面 `Expand` 位置、尺寸与视觉样式 100% 一致**：正面 `.frontFrameSurface` 与背面 `.backArchiveMatboard` 均紧贴 `.outerBevelFrame`（`padding: 10px`）内侧，在各自顶部首行共享同一个 `.frameTopRail` 与 `.frameExpandBtn` 样式结构，不受 `data-variant`（`hero-museum` / `salon-compact` / `collector-mat`）卡纸厚度或作品宽高比影响，翻转前后 `Expand` 处于完全相同的像素坐标且背面滚动时保持固定。
+- [x] **交付 D 上线后 Android 真机移动端 3 项独立 Hotfix（Commit `a7bb5f2`）**：
+  - **[P1-1] 消除画框触摸异常大面积蓝色高亮（[`src/index.css`](file:///home/csy/projects/personal_website/src/index.css)、[`ArtworkFrame.tsx`](file:///home/csy/projects/personal_website/src/components/frame/ArtworkFrame.tsx)、[`ArtworkFrame.module.css`](file:///home/csy/projects/personal_website/src/components/frame/ArtworkFrame.module.css)）**：为交互元素与画框正反面容器显式设置 `-webkit-tap-highlight-color: transparent`，对正面图像与结构标签设置 `user-select: none` 及 `<img draggable={false}>`，同时保留背面 `.backNarrativeText`、`.backPromptBox`、`.backSpecVal`、`.backTitle` 的 `user-select: text` 可复制能力与键盘 `:focus-visible` 焦点环；翻转时仅在键盘触发（`viaKeyboard === true`）下转移焦点，避免触屏点击强制聚焦整卡。
+  - **[P1-2] 修复连续翻转后背面锁死无法翻回正面（[`ArtworkFrame.tsx`](file:///home/csy/projects/personal_website/src/components/frame/ArtworkFrame.tsx)、[`ArtworkFrame.module.css`](file:///home/csy/projects/personal_website/src/components/frame/ArtworkFrame.module.css)）**：移除阻塞点击 `0.68s` 的 `isFlippingRef` 锁，改为 `45ms` 合成重复事件去重 + GSAP `overwrite: true`（`0.58s power3.out`）支持中途平滑反向翻转；修复快速连点触发浏览器双击自动选词导致 `window.getSelection()` 永久阻塞背面点击的问题（仅在长按 `>= 420ms` 选中文本、拖拽位移 `> 14px` 或发生滚动时保留背面不翻转，普通短按 `< 420ms` 自动清理双击误选并稳定翻回正面）；根据 `data-flipped` 显式切换正反面 `z-index` 与 `pointer-events`，并将常驻 `will-change: transform` 限定于桌面端 `@media (min-width: 1024px)`。
+  - **[P1-3] 修复移动端顶部导航冗余透字与主体布局偏右/横向溢出（[`src/index.css`](file:///home/csy/projects/personal_website/src/index.css)、[`src/styles/tokens.css`](file:///home/csy/projects/personal_website/src/styles/tokens.css)、[`GalleryHeader.module.css`](file:///home/csy/projects/personal_website/src/components/layout/GalleryHeader.module.css)、[`AiArtWing.module.css`](file:///home/csy/projects/personal_website/src/components/sections/AiArtWing.module.css)、[`AtriumHall.module.css`](file:///home/csy/projects/personal_website/src/components/sections/AtriumHall.module.css)、[`EntranceHero.module.css`](file:///home/csy/projects/personal_website/src/components/sections/EntranceHero.module.css)、[`PhotographyWing.module.css`](file:///home/csy/projects/personal_website/src/components/sections/PhotographyWing.module.css)、[`AboutSpace.module.css`](file:///home/csy/projects/personal_website/src/components/sections/AboutSpace.module.css)、[`src/App.module.css`](file:///home/csy/projects/personal_website/src/App.module.css)）**：在 `html`、`body`、`#root`、`.galleryMain` 统一增加 `overflow-x: clip`，并将 `scrollbar-gutter: stable` 限定于桌面端 `@media (min-width: 1024px)`；移除 `AiArtWing.module.css` 移动端（`<= 767px`）对 Slot 1/4 施加的左内边距偏移并重置所有高优先级 `grid-column` 选择器为 `1 / -1 !important`；收敛移动端光晕（`.heroHalo`、`.pedestalAura`、`.slideAmbientHalo`）边界防止撑宽 `documentElement.scrollWidth`；将移动端 `GalleryHeader` 重构为高遮蔽度（`rgba(248, 249, 251, 0.95)` + `blur(18px)`）紧凑双行布局（高度由 `173.7px` 降至 `81.5px`）。
 
 ---
 
@@ -145,10 +149,10 @@
 ### 4.3 自动化验证真实结果
 - **TypeScript 类型检查 (`npx tsc -b`)**：通过（`0 errors`，零输出）。
 - **ESLint 静态检查 (`npm run lint`)**：通过（`0 errors, 0 warnings`）。
-- **生产构建 (`npm run build`)**：通过（耗时 `295ms`）：
+- **生产构建 (`npm run build`)**：通过（耗时 `311ms`）：
   - `dist/index.html`：`1.12 kB` (`gzip: 0.59 kB`)
-  - `dist/assets/index-B_k1Ucf8.css`：`96.66 kB` (`gzip: 16.50 kB`)
-  - `dist/assets/index-Dg-dltt1.js`：`488.53 kB` (`gzip: 159.33 kB` — 列入第 5 节交付 E 拆包优化跟踪项)
+  - `dist/assets/index-Cdr6aegD.css`：`99.77 kB` (`gzip: 16.94 kB`)
+  - `dist/assets/index-Hu-cptYY.js`：`489.38 kB` (`gzip: 159.54 kB` — 列入第 5 节交付 E 拆包优化跟踪项)
 - **生产依赖安全审计 (`npm audit --omit=dev`)**：通过（`found 0 vulnerabilities`）。
 
 ---
@@ -171,6 +175,8 @@
 
 | Commit SHA | 提交时间 | Commit Message | 变更规模 | 阶段角色 |
 | :--- | :--- | :--- | :--- | :--- |
+| `a7bb5f2` | `2026-11-03 12:04:21 +0800` | `fix(batch-d): resolve mobile blue tap highlight, backface flip lock, and mobile layout alignment` | `11 files changed, 314 insertions(+), 79 deletions(-)` | **交付 D 上线后 Android 真机 3 项移动端独立 Hotfix** |
+| `1431608` | `2026-11-02 19:21:14 +0800` | `docs: update Azure Nginx 80/443 and sing-box 8443 deployment rules` | `3 files changed, 71 insertions(+), 39 deletions(-)` | **Azure `80/443` 与 `sing-box` `8443` 部署规则同步** |
 | `05b8b4e` | `2026-11-02 19:01:47 +0800` | `docs(progress): mark Batch D as approved and archive final acceptance status` | `1 file changed, 28 insertions(+), 23 deletions(-)` | **交付 D 用户最终验收归档提交（Tag: `batch-d-approved`）** |
 | `cda3499` | `2026-11-02 17:37:41 +0800` | `docs(progress): record ArtworkFrame top rail UI/UX unification and build metrics` | `1 file changed, 16 insertions(+), 10 deletions(-)` | **交付 D 上沿操作栏修复进度同步** |
 | `7efd2a1` | `2026-11-02 17:36:24 +0800` | `fix(batch-d): unify ArtworkFrame top rail and move Expand outside artwork canvas` | `2 files changed, 225 insertions(+), 191 deletions(-)` | **交付 D 画框上沿操作栏统一与零遮挡修复（代码终态）** |
