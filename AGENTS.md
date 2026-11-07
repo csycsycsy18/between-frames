@@ -159,8 +159,8 @@ The v1.0 roadmap is fixed into six sequential batches defined in [`implementatio
 | **Batch B** | Stage 1.2: Immersive Entrance & Atrium Hall | Mandatory Visual Gate 1 | `usePointerParallax`, `EntranceHero` (morning reveal + skip on scroll/click), `AtriumHall` (CSS 3D spatial scrub + wing portals) |
 | **Batch C** | Stage 1.3: AI Art & Photography Dual Exhibition Wings | Mandatory Visual Gate 2 | Dynamic collection schema (`published`, `order`) + reserved backface metadata (`aiMeta`/`photoMeta`), `AiArtWing` (12-col asymmetric salon grid), `PhotographyWing` (desktop `ScrollTrigger` horizontal corridor + mobile horizontal touch-swipe scroll-snap corridor; vertical snap fallback) |
 | **Batch D** | Stage 1.4: Dual-Sided Frame Flip, FLIP Artwork Viewer & Curator About Space | Functional Closure Gate | Dual-sided `ArtworkFrame` 3D Y-axis flip (front artwork / back archive card) + dedicated expand control, `useArtworkNavigation`, `ArtworkViewer` (GSAP `Flip` shared transition + keyboard/touch controls), `AboutSpace`, `GalleryFooter` |
-| **Batch E** | Stage 1.5: Performance, Responsive & Accessibility Polish | Release Candidate Gate | Multi-viewport tuning, focus trap & reduced-motion audit, bundle/FPS/LCP/CLS verification, updated `README.md` |
-| **Batch F** | Stage 1.6: Azure Nginx Static Deployment | Production Safety Gate | `scripts/deploy-azure.sh`, `scripts/nginx-between-frames.conf`, Nginx 80/443 progressive release (HTTP first, HTTPS after cert verification), verified symlink switch & rollback, strict `sing-box` (`8443`) service protection |
+| **Batch E** | Stage 1.5: Performance, Responsive, Accessibility & Mobile Gyroscope Parallax Polish | Release Candidate Gate | Multi-viewport tuning (`360px`–`1440px`), optional mobile `DeviceOrientationEvent` spatial parallax, SVG expand icon, focus trap & reduced-motion audit, bundle/FPS/LCP/CLS verification, updated `README.md` |
+| **Batch F** | Stage 1.6: Azure Nginx Static Deployment | Production Safety Gate | `scripts/deploy-azure.sh`, `scripts/nginx-between-frames.conf`, Nginx 80/443 progressive release (`https://csyverse.dev`, HTTP first, HTTPS after cert verification), verified symlink switch & rollback, strict `sing-box` (`8443`) service protection |
 
 ### Mandatory Automated Verification Commands (Per Batch)
 ```bash
@@ -177,9 +177,9 @@ npm audit --omit=dev
 
 1. **Local WSL2 Build Only (Azure Static Serving Only)**:
    - The target Azure VM has only ~836 MiB physical RAM. All dependency installation, TypeScript compilation, and Vite bundling must execute locally in WSL2.
-   - Azure runs exclusively the Nginx static site serving compiled `dist/` files.
+   - Azure runs exclusively the Nginx static site serving compiled `dist/` files for production domain `https://csyverse.dev`.
 2. **Port Allocation (`sing-box` on `8443`, Nginx on `80/443`) & Live State Verification**:
-   - The user has migrated the existing `sing-box` proxy node from TCP `443` to `8443`, and Nginx is planned to use TCP `80` and `443`.
+   - The existing `sing-box` proxy node operates on TCP `8443`, and Nginx serves `https://csyverse.dev` on TCP `80` (HTTP → HTTPS redirect) and `443` (HTTPS/TLS).
    - **Mandatory Pre-flight Verification**: Port migration status and availability must always be verified against the Azure server's actual listening state (e.g., `sudo ss -tlnp`) and live proxy connectivity checks before applying Nginx port changes.
 3. **Strict `sing-box` Service Protection**:
    - Never modify, restart, stop, or disrupt the existing `sing-box` service or its `/etc/sing-box/` configurations.

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import type {
   CSSProperties,
   KeyboardEvent,
@@ -11,8 +11,31 @@ import {
   ARTWORK_CATEGORIES,
   type ArtworkItem,
 } from '../../types/gallery';
+import { useArtworkFrameGyroscope } from '../../hooks/useGyroscopeParallax';
 import { resolveArtworkArchive } from '../../utils/imageAssets';
 import styles from './ArtworkFrame.module.css';
+
+function FrameExpandSvgIcon() {
+  return (
+    <svg
+      className={styles.frameExpandIcon}
+      width="11"
+      height="11"
+      viewBox="0 0 12 12"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <path
+        d="M7.25 1.75H10.25V4.75M10.25 1.75L6.5 5.5M4.75 10.25H1.75V7.25M1.75 10.25L5.5 6.5"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 
 export interface ArtworkFrameProps {
   artwork: ArtworkItem;
@@ -436,6 +459,151 @@ export function ArtworkFrame({
     { scope: rootRef, dependencies: [isReducedMotion, isFlipped] }
   );
 
+  // 1b. Mobile / Tablet Gyroscope Spatial Parallax (±4.2deg max, paused when flipped or reduced motion)
+  const gyroQuickToRef = useRef<{
+    rotYTo: gsap.QuickToFunc;
+    rotXTo: gsap.QuickToFunc;
+    frameYTo: gsap.QuickToFunc;
+    imgXTo: gsap.QuickToFunc;
+    imgYTo: gsap.QuickToFunc;
+    imgScaleTo: gsap.QuickToFunc;
+    glazeXPercentTo: gsap.QuickToFunc | null;
+    glazeYPercentTo: gsap.QuickToFunc | null;
+    glazeOpacityTo: gsap.QuickToFunc | null;
+  } | null>(null);
+
+  useGSAP(
+    () => {
+      const tiltEl = hoverTiltStageRef.current;
+      const imageEl = imageWrapRef.current;
+      const glazeEl = glazeRef.current;
+
+      if (!tiltEl || !imageEl || isReducedMotion || isFlipped) {
+        gyroQuickToRef.current = null;
+        return undefined;
+      }
+
+      gyroQuickToRef.current = {
+        rotYTo: gsap.quickTo(tiltEl, 'rotationY', {
+          duration: 0.38,
+          ease: 'power2.out',
+        }),
+        rotXTo: gsap.quickTo(tiltEl, 'rotationX', {
+          duration: 0.38,
+          ease: 'power2.out',
+        }),
+        frameYTo: gsap.quickTo(tiltEl, 'y', {
+          duration: 0.38,
+          ease: 'power2.out',
+        }),
+        imgXTo: gsap.quickTo(imageEl, 'x', {
+          duration: 0.45,
+          ease: 'power2.out',
+        }),
+        imgYTo: gsap.quickTo(imageEl, 'y', {
+          duration: 0.45,
+          ease: 'power2.out',
+        }),
+        imgScaleTo: gsap.quickTo(imageEl, 'scale', {
+          duration: 0.45,
+          ease: 'power2.out',
+        }),
+        glazeXPercentTo: glazeEl
+          ? gsap.quickTo(glazeEl, 'xPercent', {
+              duration: 0.38,
+              ease: 'power2.out',
+            })
+          : null,
+        glazeYPercentTo: glazeEl
+          ? gsap.quickTo(glazeEl, 'yPercent', {
+              duration: 0.38,
+              ease: 'power2.out',
+            })
+          : null,
+        glazeOpacityTo: glazeEl
+          ? gsap.quickTo(glazeEl, 'opacity', {
+              duration: 0.38,
+              ease: 'power2.out',
+            })
+          : null,
+      };
+
+      return () => {
+        gyroQuickToRef.current = null;
+      };
+    },
+    { scope: rootRef, dependencies: [isReducedMotion, isFlipped] }
+  );
+
+  const handleGyroTilt = useCallback((relX: number, relY: number) => {
+    const q = gyroQuickToRef.current;
+    if (!q) {
+      return;
+    }
+    const clampedX = gsap.utils.clamp(-0.5, 0.5, relX);
+    const clampedY = gsap.utils.clamp(-0.5, 0.5, relY);
+
+    // Strictly clamped within ±4.2deg (below AGENTS.md ±4.8deg / ±5deg ceiling)
+    q.rotYTo(clampedX * 8.4);
+    q.rotXTo(-clampedY * 8.4);
+    q.frameYTo(-4);
+
+    q.imgXTo(-clampedX * 6.5);
+    q.imgYTo(-clampedY * 6.5);
+    q.imgScaleTo(1.024);
+
+    q.glazeXPercentTo?.(clampedX * 15);
+    q.glazeYPercentTo?.(clampedY * 15);
+    q.glazeOpacityTo?.(0.84);
+  }, []);
+
+  const handleGyroReset = useCallback(() => {
+    const q = gyroQuickToRef.current;
+    if (q) {
+      q.rotYTo(0);
+      q.rotXTo(0);
+      q.frameYTo(0);
+      q.imgXTo(0);
+      q.imgYTo(0);
+      q.imgScaleTo(1);
+      q.glazeXPercentTo?.(0);
+      q.glazeYPercentTo?.(0);
+      q.glazeOpacityTo?.(0.45);
+      return;
+    }
+    if (hoverTiltStageRef.current) {
+      gsap.set(hoverTiltStageRef.current, {
+        rotationX: 0,
+        rotationY: 0,
+        y: 0,
+        clearProps: 'transform',
+      });
+    }
+    if (imageWrapRef.current) {
+      gsap.set(imageWrapRef.current, {
+        scale: 1,
+        x: 0,
+        y: 0,
+        clearProps: 'transform',
+      });
+    }
+    if (glazeRef.current) {
+      gsap.set(glazeRef.current, {
+        xPercent: 0,
+        yPercent: 0,
+        opacity: 0.45,
+      });
+    }
+  }, []);
+
+  useArtworkFrameGyroscope({
+    stageRef: rootRef,
+    isFlipped,
+    isReducedMotion,
+    onTilt: handleGyroTilt,
+    onReset: handleGyroReset,
+  });
+
   // 2. Dual-Sided 180deg Y-Axis Flip Animation (bypassed in Reduced Motion)
   useGSAP(
     () => {
@@ -554,12 +722,7 @@ export function ArtworkFrame({
                           title="Expand in Fullscreen Viewer"
                           onClick={handleExpandViewer}
                         >
-                          <span
-                            className={styles.frameExpandIcon}
-                            aria-hidden="true"
-                          >
-                            ⤢
-                          </span>
+                          <FrameExpandSvgIcon />
                           <span className={styles.frameExpandLabel}>
                             Expand
                           </span>
@@ -674,12 +837,7 @@ export function ArtworkFrame({
                           title="Expand in Fullscreen Viewer"
                           onClick={handleExpandViewer}
                         >
-                          <span
-                            className={styles.frameExpandIcon}
-                            aria-hidden="true"
-                          >
-                            ⤢
-                          </span>
+                          <FrameExpandSvgIcon />
                           <span className={styles.frameExpandLabel}>
                             Expand
                           </span>

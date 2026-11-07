@@ -66,13 +66,15 @@
 
 .navLink {
   font-size: var(--text-caption);
-  font-weight: 400;
+  font-weight: 500;
   color: var(--text-stone-subtle);
   padding: 0.38rem 0.78rem;
   border-radius: var(--radius-pill);
+  border: 1px solid transparent;
   transition:
     color 0.25s var(--ease-out-quart),
-    background-color 0.25s var(--ease-out-quart);
+    background-color 0.25s var(--ease-out-quart),
+    border-color 0.25s var(--ease-out-quart);
 }
 
 .navLink:hover {
@@ -132,6 +134,63 @@
   border-color: var(--accent-active-ink);
 }
 
+.atelierLabelMobile,
+.controlLabelMobile {
+  display: none;
+}
+
+.gyroToggleBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.82rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-mist-subtle);
+  background: rgba(248, 249, 251, 0.85);
+  color: var(--text-warm-gray);
+  font-size: var(--text-caption);
+  font-weight: 500;
+  box-shadow: var(--shadow-glass-pill);
+  cursor: pointer;
+  transition:
+    transform 0.25s var(--ease-out-quart),
+    border-color 0.25s var(--ease-out-quart),
+    background-color 0.25s var(--ease-out-quart),
+    color 0.25s var(--ease-out-quart),
+    opacity 0.25s var(--ease-out-quart);
+}
+
+.gyroToggleBtn:hover:not(:disabled) {
+  color: var(--text-charcoal);
+  background: var(--bg-pearl-surface);
+  border-color: var(--accent-silver-blue);
+  transform: translateY(-1px);
+}
+
+.gyroToggleBtn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.gyroToggleBtnActive {
+  background: var(--bg-pearl-surface);
+  color: var(--text-charcoal);
+  border-color: var(--accent-active-ink);
+}
+
+.gyroDotOff {
+  background-color: rgba(91, 98, 112, 0.45);
+}
+
+.gyroDotActive {
+  background-color: var(--accent-active-ink);
+  box-shadow: 0 0 0 3px rgba(59, 73, 94, 0.2);
+}
+
+.gyroDotMuted {
+  background-color: var(--accent-pale-gold);
+}
+
 .motionToggleBtn {
   display: inline-flex;
   align-items: center;
@@ -167,6 +226,41 @@
 
 .motionDotReduced {
   background-color: var(--accent-pale-gold);
+}
+
+@media (max-width: 1280px) {
+  .batchTag {
+    display: none;
+  }
+
+  .headerInner {
+    gap: 0.45rem;
+  }
+
+  .brandWordmark {
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+  }
+
+  .navLinks {
+    gap: 0.15rem;
+  }
+
+  .navLink {
+    padding: 0.28rem 0.5rem;
+    font-size: 0.73rem;
+  }
+
+  .controlsGroup {
+    gap: 0.35rem;
+  }
+
+  .atelierToggleBtn,
+  .gyroToggleBtn,
+  .motionToggleBtn {
+    padding: 0.3rem 0.56rem;
+    font-size: 0.72rem;
+  }
 }
 
 @media (max-width: 960px) {
@@ -219,30 +313,45 @@
 
 @media (max-width: 640px) {
   .headerRoot {
-    padding: 0.5rem var(--gutter-page) 0.42rem;
+    padding: 0.46rem var(--gutter-page) 0.4rem;
   }
 
   .batchTag {
     display: none;
   }
 
+  .atelierLabelDesktop,
+  .controlLabelDesktop {
+    display: none;
+  }
+
+  .atelierLabelMobile,
+  .controlLabelMobile {
+    display: inline;
+  }
+
   .brandFrameMark {
-    width: 13px;
-    height: 17px;
+    width: 12px;
+    height: 16px;
     flex-shrink: 0;
   }
 
   .brandWordmark {
-    font-size: 0.7rem;
-    letter-spacing: 0.14em;
+    font-size: 0.66rem;
+    letter-spacing: 0.11em;
     white-space: nowrap;
   }
 
+  .controlsGroup {
+    gap: 0.28rem;
+  }
+
   .atelierToggleBtn,
+  .gyroToggleBtn,
   .motionToggleBtn {
-    padding: 0.26rem 0.54rem;
-    font-size: 0.68rem;
-    gap: 0.3rem;
+    padding: 0.24rem 0.48rem;
+    font-size: 0.65rem;
+    gap: 0.26rem;
     white-space: nowrap;
   }
 
@@ -256,7 +365,7 @@
   }
 
   .navLink {
-    padding: 0.24rem 0.56rem;
-    font-size: 0.73rem;
+    padding: 0.24rem 0.54rem;
+    font-size: 0.72rem;
   }
 }

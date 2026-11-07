@@ -278,8 +278,10 @@
 }
 
 .frameExpandIcon {
-  font-size: 0.78rem;
-  line-height: 1;
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+  display: block;
 }
 
 /* Layer 2: Matboard Passepartout (Inner Mount Card below Frame Top Rail) */

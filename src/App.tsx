@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ARTWORK_CATEGORIES, type ArtworkItem } from './types/gallery';
@@ -10,6 +18,7 @@ import {
 import { CURATOR_PROFILE } from './data/profile';
 import { useReducedMotion } from './hooks/useReducedMotion';
 import { useArtworkNavigation } from './hooks/useArtworkNavigation';
+import { useGyroscopeController } from './hooks/useGyroscopeParallax';
 import { AmbientArchitecture } from './components/layout/AmbientArchitecture';
 import { GalleryHeader } from './components/layout/GalleryHeader';
 import { GalleryFooter } from './components/layout/GalleryFooter';
@@ -19,8 +28,13 @@ import { AiArtWing } from './components/sections/AiArtWing';
 import { PhotographyWing } from './components/sections/PhotographyWing';
 import { AboutSpace } from './components/sections/AboutSpace';
 import { ArtworkViewer } from './components/viewer/ArtworkViewer';
-import { DesignSystemShowcase } from './components/atelier/DesignSystemShowcase';
 import styles from './App.module.css';
+
+const LazyDesignSystemShowcase = lazy(() =>
+  import('./components/atelier/DesignSystemShowcase').then((module) => ({
+    default: module.DesignSystemShowcase,
+  }))
+);
 
 /**
  * Compute layout-true document top offset by walking the offsetParent chain.
@@ -104,6 +118,11 @@ export function App() {
     selectPreviousArtwork,
     getSourceAnchorElement,
   } = useArtworkNavigation(publishedArtworks);
+
+  const { gyroStatus, toggleGyroscope } = useGyroscopeController({
+    isReducedMotion,
+    isModalOpen: Boolean(activeArtwork),
+  });
 
   const scrollToElementById = useCallback(
     (targetId: string) => {
@@ -247,52 +266,78 @@ export function App() {
     [openArtwork, photoArtworks]
   );
 
-  // Track active spatial section on manual scroll when in Gallery mode
+  // Track active spatial section on manual scroll when in Gallery mode (rAF-throttled + cached layout offsets)
   useEffect(() => {
     if (isAtelierOpen) {
       return undefined;
     }
 
-    const handleScrollSpy = () => {
+    let rafId: number | null = null;
+    let cachedOffsets = {
+      atrium: 0,
+      aiArt: 0,
+      photo: 0,
+      about: 0,
+      viewportH: window.innerHeight || 900,
+    };
+
+    const refreshOffsets = () => {
+      const atriumEl = document.getElementById('atrium');
+      const aiArtEl = document.getElementById('ai-art');
+      const photoEl = document.getElementById('photography');
+      const aboutEl = document.getElementById('about');
+      cachedOffsets = {
+        atrium: atriumEl ? getLayoutOffsetTop(atriumEl) : 0,
+        aiArt: aiArtEl ? getLayoutOffsetTop(aiArtEl) : 0,
+        photo: photoEl ? getLayoutOffsetTop(photoEl) : 0,
+        about: aboutEl ? getLayoutOffsetTop(aboutEl) : 0,
+        viewportH: window.innerHeight || 900,
+      };
+    };
+
+    refreshOffsets();
+
+    const evaluateActiveZone = () => {
+      rafId = null;
       if (isProgrammaticScrollRef.current) {
         return;
       }
 
       const scrollY = window.scrollY;
-      const viewportH = window.innerHeight || 900;
-      const atriumEl = document.getElementById('atrium');
-      const aiArtEl = document.getElementById('ai-art');
-      const photoEl = document.getElementById('photography');
-      const aboutEl = document.getElementById('about');
+      const { atrium, aiArt, photo, about, viewportH } = cachedOffsets;
 
-      if (
-        aboutEl &&
-        scrollY >= getLayoutOffsetTop(aboutEl) - viewportH * 0.42
-      ) {
-        setActiveZone('about');
-      } else if (
-        photoEl &&
-        scrollY >= getLayoutOffsetTop(photoEl) - viewportH * 0.38
-      ) {
-        setActiveZone('photography');
-      } else if (
-        aiArtEl &&
-        scrollY >= getLayoutOffsetTop(aiArtEl) - viewportH * 0.38
-      ) {
-        setActiveZone('ai-art');
-      } else if (
-        atriumEl &&
-        scrollY >= getLayoutOffsetTop(atriumEl) - viewportH * 0.45
-      ) {
-        setActiveZone('atrium');
-      } else {
-        setActiveZone('entrance');
+      let nextZone = 'entrance';
+      if (about > 0 && scrollY >= about - viewportH * 0.42) {
+        nextZone = 'about';
+      } else if (photo > 0 && scrollY >= photo - viewportH * 0.38) {
+        nextZone = 'photography';
+      } else if (aiArt > 0 && scrollY >= aiArt - viewportH * 0.38) {
+        nextZone = 'ai-art';
+      } else if (atrium > 0 && scrollY >= atrium - viewportH * 0.45) {
+        nextZone = 'atrium';
       }
+
+      setActiveZone((prev) => (prev === nextZone ? prev : nextZone));
+    };
+
+    const handleScrollSpy = () => {
+      if (isProgrammaticScrollRef.current || rafId !== null) {
+        return;
+      }
+      rafId = window.requestAnimationFrame(evaluateActiveZone);
     };
 
     window.addEventListener('scroll', handleScrollSpy, { passive: true });
+    window.addEventListener('resize', refreshOffsets, { passive: true });
+    ScrollTrigger.addEventListener('refresh', refreshOffsets);
+
     return () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
       window.removeEventListener('scroll', handleScrollSpy);
+      window.removeEventListener('resize', refreshOffsets);
+      ScrollTrigger.removeEventListener('refresh', refreshOffsets);
     };
   }, [isAtelierOpen]);
 
@@ -311,18 +356,22 @@ export function App() {
         onSelectZone={handleSelectZone}
         isAtelierOpen={isAtelierOpen}
         onToggleAtelier={handleToggleAtelier}
+        gyroStatus={gyroStatus}
+        onToggleGyroscope={toggleGyroscope}
       />
 
       {isAtelierOpen ? (
-        <DesignSystemShowcase
-          isReducedMotion={isReducedMotion}
-          showArchLines={showArchLines}
-          onToggleArchLines={() => setShowArchLines((prev) => !prev)}
-          showMistLight={showMistLight}
-          onToggleMistLight={() => setShowMistLight((prev) => !prev)}
-          atmosphereIntensity={atmosphereIntensity}
-          onChangeIntensity={setAtmosphereIntensity}
-        />
+        <Suspense fallback={<main className={styles.galleryMain} />}>
+          <LazyDesignSystemShowcase
+            isReducedMotion={isReducedMotion}
+            showArchLines={showArchLines}
+            onToggleArchLines={() => setShowArchLines((prev) => !prev)}
+            showMistLight={showMistLight}
+            onToggleMistLight={() => setShowMistLight((prev) => !prev)}
+            atmosphereIntensity={atmosphereIntensity}
+            onChangeIntensity={setAtmosphereIntensity}
+          />
+        </Suspense>
       ) : (
         <>
           <main className={styles.galleryMain}>

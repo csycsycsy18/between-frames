@@ -119,3 +119,15 @@
   --z-header: 40;
   --z-viewer: 80;
 }
+
+@media (max-width: 960px) {
+  :root {
+    --header-height: 5.25rem;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --header-height: 4.9rem;
+  }
+}

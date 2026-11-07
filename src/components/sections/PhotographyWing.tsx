@@ -119,6 +119,8 @@ export function PhotographyWing({
         scrollTrigger: {
           trigger: pinStageEl,
           pin: true,
+          pinType: 'transform',
+          anticipatePin: 1,
           scrub: 0.65,
           start: 'top top',
           end: () => `+=${getScrollDistance()}`,
@@ -382,12 +384,9 @@ export function PhotographyWing({
                 </span>
                 {activeArtwork && (
                   <span className={styles.hudActiveMeta}>
-                    {activeArtwork.title}
-                    {activeArtwork.photoMeta?.location && (
-                      <span className={styles.hudActiveLocation}>
-                        · {activeArtwork.photoMeta.location}
-                      </span>
-                    )}
+                    {activeArtwork.photoMeta?.location
+                      ? `${activeArtwork.title} · ${activeArtwork.photoMeta.location}`
+                      : activeArtwork.title}
                   </span>
                 )}
               </div>

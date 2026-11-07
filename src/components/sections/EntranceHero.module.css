@@ -480,3 +480,27 @@
     gap: var(--space-xs);
   }
 }
+
+@media (max-width: 420px) {
+  .datumLedger {
+    gap: 0.45rem;
+  }
+
+  .datumValue {
+    font-size: 1.15rem;
+  }
+
+  .datumLabel {
+    font-size: 0.66rem;
+    letter-spacing: 0.06em;
+  }
+
+  .wingQuickGroup {
+    width: 100%;
+  }
+
+  .wingQuickBtn {
+    flex: 1;
+    justify-content: center;
+  }
+}
