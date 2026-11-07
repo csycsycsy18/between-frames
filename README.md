@@ -94,10 +94,38 @@ npm audit --omit=dev
 
 ---
 
-## 5. 生产环境部署架构与安全红线（Azure Ubuntu 24.04）
+## 5. 生产环境部署架构与自动化运维（Azure Ubuntu 24.04）
 
-- **线上域名**：[`https://csyverse.dev`](https://csyverse.dev)
-- **构建与运行分离**：Azure 主机内存约 `836 MiB`，**严禁在服务器上执行 `npm install` 或 `npm run build`**；必须在本地 WSL2 完成构建后，将 `dist/` 静态产物发布至 `/var/www/between-frames/releases/<timestamp>` 并切换 `/var/www/between-frames/current` 软链接。
+- **线上域名**：主域名 [`https://csyverse.dev`](https://csyverse.dev) / 备用域名 [`https://www.csyverse.dev`](https://www.csyverse.dev)（Let's Encrypt / Certbot ECDSA 证书自动续期）。
+- **构建与运行分离**：Azure 主机（`csyfreemachine`）物理内存约 `836 MiB`，**严禁在服务器上执行 `npm install`、`tsc` 或 `npm run build`**；所有编译构建必须在本地 WSL2 完成。
 - **端口与服务隔离**：
-  - Nginx 运行于 TCP `80`（HTTP 跳转 HTTPS）与 `443`（HTTPS/TLS）。
-  - 既有 `sing-box` 服务运行于 TCP `8443`；任何部署操作**严禁修改、重启或停止 `sing-box` 服务**。
+  - Nginx 运行于 TCP `80`（HTTP 301 跳转 HTTPS）与 `443`（HTTPS/TLS），站点配置位于 `/etc/nginx/sites-available/between-frames`（仓库标准模板：[`scripts/nginx-between-frames.conf`](file:///home/csy/projects/personal_website/scripts/nginx-between-frames.conf)）。
+  - 既有 `sing-box` 服务独立运行于 TCP `8443`；任何部署或回滚操作**严禁修改、重启或停止 `sing-box` 服务**。
+- **版本目录与原子发布/回滚机制**：
+  ```text
+  /var/www/between-frames/
+  ├── releases/
+  │   ├── batch-d-05b8b4e/      # Batch D 稳定验收版
+  │   ├── hotfix-1d18475/       # Batch D 移动端真机 Hotfix 版
+  │   └── batch-e-1a18c05/      # Batch E 候选发布版（含 .release-meta.json 与 SHA256SUMS）
+  ├── current -> /var/www/between-frames/releases/batch-e-1a18c05
+  └── deploy-history.log        # 每次发布与回滚的审计日志
+  ```
+- **一键原子发布与安全回滚脚本**：
+  ```bash
+  # 1. 本地预检与干跑测试（仅本地构建打包 + 远程只读预检，不上传不切换）
+  ./scripts/deploy-azure.sh --release-id <release-id> --dry-run
+
+  # 2. 正式一键构建、SHA256 校验、上传与 flock + mv -Tf 原子切换发布
+  ./scripts/deploy-azure.sh --release-id <release-id>
+
+  # 3. 查看线上所有保留的历史版本与发布日志
+  ./scripts/rollback-azure.sh --list
+
+  # 4. 秒级原子回滚至任意历史版本（自动校验首页、JS/CSS 静态资源与 sing-box 8443 状态）
+  ./scripts/rollback-azure.sh hotfix-1d18475
+  ```
+- **分级缓存策略**：
+  - `/index.html` 与 `/.release-meta.json`：`Cache-Control: no-cache, no-store, must-revalidate`（确保原子切换软链接后立即生效）。
+  - `/assets/*`（Vite 带内容 Hash 的 JS/CSS 分包）：`Cache-Control: public, max-age=31536000, immutable`（1 年强缓存）。
+  - `/artworks/*`（未来可能同名替换的作品图片）：`Cache-Control: public, max-age=300, must-revalidate` + `ETag`（避免同名替换作品图片后长期命中陈旧缓存）。

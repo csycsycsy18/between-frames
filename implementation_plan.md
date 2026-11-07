@@ -707,80 +707,43 @@ sudo ufw status verbose
 ```
 *(同时结合代理客户端实际连通性检查与 Azure Portal **Network Security Group (NSG)** 规则核实)*。
 
-### 10.3 版本化目录结构与 Nginx 站点配置
-采用**时间戳版本目录 + 软链接（Symlink）**结构，配合配置校验与重载实现可验证的静态版本发布与回滚流程：
+### 10.3 版本化目录结构与 Nginx 站点配置（`[2026-11-07 实况校准]`）
+采用**语义化版本目录 + `flock` 并发锁 + 同目录临时软链接 `mv -Tf` 原子切换**结构，配合配置备份、校验与平滑重载实现零停机发布与秒级回滚：
 
 ```text
 /var/www/between-frames/
 ├── releases/
-│   ├── 20261101-180000/     # 历史版本静态文件
-│   └── 20261102-193000/     # 当前版本静态文件 (如 batch-d-approved)
-└── current -> /var/www/between-frames/releases/20261102-193000
+│   ├── batch-d-05b8b4e/      # Batch D 稳定验收版
+│   ├── hotfix-1d18475/       # Batch D 移动端真机 Hotfix 版
+│   └── batch-e-1a18c05/      # Batch E 候选发布版（含 .release-meta.json 与 SHA256SUMS）
+├── current -> /var/www/between-frames/releases/batch-e-1a18c05
+└── deploy-history.log        # 每次发布与回滚的审计台账
 ```
 
-建议的 `/etc/nginx/sites-available/between-frames.conf` 初始 HTTP 验证配置（先通过 80 端口验证 HTTP 静态服务，证书配置成功后再补充 `listen 443 ssl;` 启用 HTTPS）：
+线上 `/etc/nginx/sites-available/between-frames`（仓库模板 [`scripts/nginx-between-frames.conf`](file:///home/csy/projects/personal_website/scripts/nginx-between-frames.conf)）配置要点：
+- **域名与 TLS**：托管 `csyverse.dev` 与 `www.csyverse.dev`（Let's Encrypt / Certbot ECDSA 证书自动续期，80 端口 301 重定向至 443 HTTPS）。
+- **避免重复 `Cache-Control` 与安全头丢失**：不使用 `expires` 与 `add_header Cache-Control` 混用（防止输出双 `Cache-Control` 头），并在每个含 `add_header` 的 `location` 块中显式声明 `X-Frame-Options`、`X-Content-Type-Options`、`Referrer-Policy`：
+  - `location = /index.html` 与 `location = /.release-meta.json`：`Cache-Control: no-cache, no-store, must-revalidate`
+  - `location ^~ /assets/`（带内容 Hash 的 JS/CSS 分包）：`Cache-Control: public, max-age=31536000, immutable`
+  - `location ^~ /artworks/`（可能同名替换的作品图）：`Cache-Control: public, max-age=300, must-revalidate` + `ETag`
 
-```nginx
-server {
-    listen 80;
-    listen [::]:80;
-    server_name _; # 尚无域名时匹配公网 IP 访问，后续有域名可无缝补充
-
-    root /var/www/between-frames/current;
-    index index.html;
-
-    # 安全响应头
-    add_header X-Frame-Options "SAMEORIGIN" always;
-    add_header X-Content-Type-Options "nosniff" always;
-    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
-
-    # 1. HTML 入口不强缓存，确保每次发版立即生效
-    location = /index.html {
-        add_header Cache-Control "no-cache, no-store, must-revalidate";
-    }
-
-    # 2. Vite 带 Hash 的编译资源 (assets/*) 永久强缓存 1 年
-    location ^~ /assets/ {
-        expires 1y;
-        add_header Cache-Control "public, max-age=31536000, immutable";
-        access_log off;
-    }
-
-    # 3. 艺术馆图片资源 (/artworks/*) 缓存 30 天
-    location ^~ /artworks/ {
-        expires 30d;
-        add_header Cache-Control "public, max-age=2592000";
-        access_log off;
-    }
-
-    # 4. 单页应用路由兜底
-    location / {
-        try_files $uri $uri/ /index.html;
-    }
-}
-```
-
-### 10.4 标准发布与一键回滚流程
-1. **本地构建与打包（WSL2）**：
+### 10.4 标准原子发布与一键回滚流程
+1. **一键本地构建、打包、上传与原子发布（`scripts/deploy-azure.sh`）**：
    ```bash
-   npm run lint && npm run build
-   tar -czf dist-release.tar.gz -C dist .
+   ./scripts/deploy-azure.sh --release-id <release-id>
    ```
-2. **上传并切换软链接（Azure）**：
+   - 在本地 WSL2 执行 `tsc -b`、`npm run lint`、`npm run build`、`npm audit --omit=dev`，写入 `dist/.release-meta.json` 与 `SHA256SUMS`。
+   - 上传至远程 `/tmp/` 并校验 SHA256，解压至 `/var/www/between-frames/releases/<release-id>`（绝不覆盖已有目录）。
+   - 在 `flock` 锁保护下创建同目录临时软链接 `.current.tmp.$$` 并通过 `sudo mv -Tf` 原子替换 `/var/www/between-frames/current`（不使用存在短暂空窗期的 `ln -sfn`）。
+   - 自动校验 `https://csyverse.dev`、`https://www.csyverse.dev`、所有 `/assets/*` 静态文件 HTTP 200 以及 `sing-box`（`8443`）进程 PID 未变。
+2. **一键原子回滚方案（`scripts/rollback-azure.sh`）**：
    ```bash
-   # 上传压缩包至 /tmp，解压至新版本目录，更新 current 软链接
-   sudo ln -sfn /var/www/between-frames/releases/$NEW_TAG /var/www/between-frames/current
-   # 测试并平滑重载 Nginx 配置，完全不触碰 sing-box (8443)
-   sudo nginx -t && sudo systemctl reload nginx
+   # 查看所有保留的历史版本与发布记录
+   ./scripts/rollback-azure.sh --list
+
+   # 秒级原子回滚至指定历史版本并校验全部资源与 sing-box 状态
+   ./scripts/rollback-azure.sh hotfix-1d18475
    ```
-3. **软链接版本回滚方案（Rollback）**：
-   若新版本发现任何视觉或资源异常，将 `current` 软链接切回上一个已验证的时间戳目录，并执行 `sudo nginx -t && sudo systemctl reload nginx` 及 HTTP/HTTPS 状态核验：
-   ```bash
-   sudo ln -sfn /var/www/between-frames/releases/$PREV_TAG /var/www/between-frames/current
-   sudo nginx -t && sudo systemctl reload nginx
-   ```
-4. **分步启用 HTTPS 路径（先 HTTP 后 HTTPS）**：
-   由于 `sing-box` 已迁移至 `8443`（需先经 `ss -tlnp` 与代理连通性实测确认 `443` 空闲且代理正常），可先在 `80` 端口完成 HTTP 站点验证，待域名与 TLS 证书配置验证成功后再在 Nginx 中启用 `443` HTTPS。
 
 ---
 
@@ -837,7 +800,7 @@ server {
 | **交付 C**<br/>AI Art 与 Photography 双展区<br/>*(Stage 1.3 · 强制视觉关卡 · `[2026-11-02 更新]`)* | 1. **动态作品集合与背面数据结构预留**：在 `gallery.ts` 与 `artworks.ts` 中扩展 `published`、`order`、稳定 `id`、动态过滤/排序选择器，以及可选 `aiMeta`（Prompt/Negative Prompt/Seed/Steps/Sampler/Model/选择性公开）与 `photoMeta`（拍摄时间/公开地点/背后故事/相机/镜头/焦段/光圈/快门/ISO）；**不提前实现背面翻转动画**<br/>2. 实现 `AiArtWing`（12 列非对称沙龙网格，支持动态数量 0 / 1 / 少量 / 20+ 幅自适应排布）<br/>3. 实现 `PhotographyWing`（桌面端 `ScrollTrigger` 动态宽度横向平滑走廊 + **手机端原生横向触摸滑动 `scroll-snap-type: x mandatory` 摄影长廊**；备选回退为纵向分段吸附） | - `src/types/gallery.ts`<br/>- `src/data/artworks.ts`<br/>- `src/components/sections/AiArtWing.tsx` (+ `.module.css`)<br/>- `src/components/sections/PhotographyWing.tsx` (+ `.module.css`)<br/>- `src/components/sections/AtriumHall.tsx` (动态读取已发布作品计数)<br/>- `src/App.tsx` | 可从首屏/Atrium/顶栏顺畅游览、支持动态增删/隐藏/排序作品的 **AI Art 插画馆** 与 **Photography 摄影长廊（含手机端横向滑动吸附长廊）** | **自动化**：`tsc -b`、`npm run lint`、`npm run build`、`npm audit --omit=dev` 通过。<br/>**人工（强制视觉关卡）**：AI Art 错落有致；Photography 桌面端横向推进与手机端横向触控滑动吸附均自然顺畅且不卡死纵向滚动；修改 `artworks.ts` 的 `published` / `order` 可实时改变展厅展示而无需改组件代码。 | - 提交：`feat(batch-c): build dynamic AI Art wing, horizontal Photography corridor, and backface metadata schema`<br/>- 稳定 Tag（验收批准后）：`batch-c-approved`<br/>- 安全回滚：`git revert <batch-c-sha>` 或 `git switch -c rollback/batch-c <batch-b-sha>` |
 | **交付 D**<br/>双面画框翻转、Artwork Viewer 与 About<br/>*(Stage 1.4 · `[2026-11-02 更新]`)* | 1. **实现双面画框 3D 翻转（`ArtworkFrame` Backface Flip）**：点击画框主体原位 `rotateY(180deg)` 翻转展示珍珠白背面档案卡（NovelAI 参数或摄影故事/EXIF，支持内部滚动、`inert` 焦点管理、`Reduced Motion` 无旋转淡入切换、缺省数据优雅兜底）；翻转时暂停 `±4.8°` 悬停倾角<br/>2. **实现专属放大按钮与 `ArtworkViewer`（GSAP `Flip`）**：点击画框角落放大按钮从外层非旋转几何锚点无缝展开至全屏检视器，支持上下张切换、键盘 `Esc`/`←`/`→`、URL Hash 同步与相邻大图预加载<br/>3. 实现 `AboutSpace` 与 `GalleryFooter`（策展人个人空间、技术栈、GitHub/联系入口与 Creative Lab 预留位） | - `src/components/frame/ArtworkFrame.tsx` (+ `.module.css`)<br/>- `src/hooks/useArtworkNavigation.ts`<br/>- `src/components/viewer/ArtworkViewer.tsx` (+ `.module.css`)<br/>- `src/components/sections/AboutSpace.tsx` (+ `.module.css`)<br/>- `src/components/layout/GalleryFooter.tsx` (+ `.module.css`)<br/>- `src/utils/imageAssets.ts`<br/>- `src/App.tsx` | **点击画框主体原位 180° 翻转看背面档案 + 点击放大按钮无缝展开全屏大图检视器**的双重交互闭环，以及融入艺术馆美学的 About 个人空间 | **自动化**：`tsc -b`、`npm run lint`、`npm run build`、`npm audit --omit=dev` 通过。<br/>**人工**：点击画框主体 3D 翻转平滑、背面文字正立不反字、长文可框内滚动；点击放大按钮全屏展开与关闭缩回自然，两者零冲突；键盘与触控完备；About 无简历模板感。 | - 提交：`feat(batch-d): add dual-sided ArtworkFrame 3D flip, FLIP ArtworkViewer modal, and curator About space`<br/>- 稳定 Tag（验收批准后）：`batch-d-approved`<br/>- 安全回滚：`git revert <batch-d-sha>` 或 `git switch -c rollback/batch-d <batch-c-sha>` |
 | **交付 E**<br/>性能、响应式、无障碍与完整验收<br/>*(Stage 1.5)* | 1. 全站桌面/平板/手机多断点精细调优<br/>2. 键盘 `Tab` 焦点环、双面画框 `inert` 焦点隔离、模态框焦点陷阱、`aria-*` 语义及 `prefers-reduced-motion` 全面核查<br/>3. 结合实际测试环境测量帧率表现、LCP、CLS 与包体积，修复潜在重渲染或未释放监听器 | - 各组件 `.module.css` 与无障碍属性微调<br/>- `src/styles/animations.css`<br/>- `README.md`（更新项目运行与动态增删/替换作品及背面元数据说明） | 达到生产上线标准的 **Between Frames V1.0 完整候选发布版（RC）** 及实测质量报告 | **自动化**：`tsc -b`、`npm run lint`、`npm run build`、`npm audit --omit=dev` 全部通过。<br/>**人工**：桌面与移动端视口无溢出；纯键盘可完整浏览；开启减少动画后立即静态化；输出真实构建体积与性能测量数据。 | - 提交：`perf(batch-e): polish responsive layout, accessibility focus, and animation cleanup`<br/>- 稳定 Tag（验收批准后）：`batch-e-approved`<br/>- 安全回滚：`git revert <batch-e-sha>` 或 `git switch -c rollback/batch-e <batch-d-sha>` |
-| **交付 F**<br/>Azure Nginx 正式部署<br/>*(Stage 1.6 · `[2026-11-02 更新]`)* | 1. 编写本地构建与远程发布/回滚脚本 `scripts/deploy-azure.sh`<br/>2. 只读核实 Azure Ubuntu 24.04 内存、磁盘、UFW、NSG、Nginx 及 `sing-box`（`8443`）实际监听状态与代理连通性<br/>3. 将本地 `dist/` 发布至 `/var/www/between-frames/releases/<timestamp>` 并切换 `current` 软链接，先配置并验证 Nginx 80 端口 HTTP，证书配置成功后再启用 443 HTTPS | - `scripts/deploy-azure.sh`<br/>- `scripts/nginx-between-frames.conf`<br/>- *(经用户确认后)* 远程 `/var/www/between-frames/` 与 `/etc/nginx/sites-available/between-frames.conf` | 线上公网（80/443 端口）可正式访问的 **Between Frames** 网站，且 `sing-box`（`8443`）代理服务零受影响 | **自动化**：`sudo nginx -t` 通过，HTTP（及启用证书后的 HTTPS）返回 `200 OK`。<br/>**人工**：公网浏览器访问正常；验证 `sing-box` 进程 PID、8443 端口监听与代理连通性前后完全一致；验证软链接回滚有效。 | - 提交：`ops(batch-f): add Azure Nginx static deployment config and release script`<br/>- 稳定 Tag（验收批准后）：`batch-f-approved`<br/>- 线上回滚：`ln -sfn <prev-release> current && sudo nginx -t && sudo systemctl reload nginx` |
+| **交付 F**<br/>Azure Nginx 正式部署工程化<br/>*(Stage 1.6 · `[2026-11-07 更新]`)* | 1. 编写本地构建打包上传与远程 `flock` + `mv -Tf` 原子切换脚本 `scripts/deploy-azure.sh` 及回滚脚本 `scripts/rollback-azure.sh`<br/>2. 备份并优化线上 `/etc/nginx/sites-available/between-frames` 分级缓存策略（`scripts/nginx-between-frames.conf`），验证 Certbot 自动续期<br/>3. 在完整保留 `batch-d-05b8b4e` 与 `hotfix-1d18475` 的前提下将 `batch-e-1a18c05` 候选版原子发布至 `https://csyverse.dev` 并完成回滚演练 | - `scripts/deploy-azure.sh`<br/>- `scripts/rollback-azure.sh`<br/>- `scripts/nginx-between-frames.conf`<br/>- 远程 `/var/www/between-frames/releases/batch-e-1a18c05` 与 `/etc/nginx/sites-available/between-frames` | 线上公网（`https://csyverse.dev` / `https://www.csyverse.dev`）可正式访问的候选版及可审计发布/回滚工具链，且 `sing-box`（`8443`）代理服务零受影响 | **自动化**：`sudo nginx -t` 通过，HTTPS 首页与全部 `/assets/*` 返回 `200 OK`。<br/>**人工**：真机访问验证陀螺仪视差与整站交互；验证 `sing-box` 进程 PID、8443 端口监听前后完全一致；验证 `mv -Tf` 原子回滚有效。 | - 提交：`ops(batch-f): add atomic Azure deployment/rollback scripts, Nginx cache config, and release verification`<br/>- 稳定 Tag（验收批准后）：`batch-f-approved`<br/>- 线上回滚：`./scripts/rollback-azure.sh hotfix-1d18475` |
 
 ### 13.2 各批次之间的依赖关系与核心风险管控
 

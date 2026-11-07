@@ -160,7 +160,7 @@ The v1.0 roadmap is fixed into six sequential batches defined in [`implementatio
 | **Batch C** | Stage 1.3: AI Art & Photography Dual Exhibition Wings | Mandatory Visual Gate 2 | Dynamic collection schema (`published`, `order`) + reserved backface metadata (`aiMeta`/`photoMeta`), `AiArtWing` (12-col asymmetric salon grid), `PhotographyWing` (desktop `ScrollTrigger` horizontal corridor + mobile horizontal touch-swipe scroll-snap corridor; vertical snap fallback) |
 | **Batch D** | Stage 1.4: Dual-Sided Frame Flip, FLIP Artwork Viewer & Curator About Space | Functional Closure Gate | Dual-sided `ArtworkFrame` 3D Y-axis flip (front artwork / back archive card) + dedicated expand control, `useArtworkNavigation`, `ArtworkViewer` (GSAP `Flip` shared transition + keyboard/touch controls), `AboutSpace`, `GalleryFooter` |
 | **Batch E** | Stage 1.5: Performance, Responsive, Accessibility & Mobile Gyroscope Parallax Polish | Release Candidate Gate | Multi-viewport tuning (`360px`–`1440px`), optional mobile `DeviceOrientationEvent` spatial parallax, SVG expand icon, focus trap & reduced-motion audit, bundle/FPS/LCP/CLS verification, updated `README.md` |
-| **Batch F** | Stage 1.6: Azure Nginx Static Deployment | Production Safety Gate | `scripts/deploy-azure.sh`, `scripts/nginx-between-frames.conf`, Nginx 80/443 progressive release (`https://csyverse.dev`, HTTP first, HTTPS after cert verification), verified symlink switch & rollback, strict `sing-box` (`8443`) service protection |
+| **Batch F** | Stage 1.6: Azure Nginx Static Deployment | Production Safety Gate | `scripts/deploy-azure.sh`, `scripts/rollback-azure.sh`, `scripts/nginx-between-frames.conf`, Nginx 80/443 release (`https://csyverse.dev` / `https://www.csyverse.dev`), atomic `flock` + `mv -Tf` symlink switch & rollback, 3-tier cache policy, strict `sing-box` (`8443`) service protection |
 
 ### Mandatory Automated Verification Commands (Per Batch)
 ```bash
@@ -176,16 +176,17 @@ npm audit --omit=dev
 ## 6. Deployment & Server Safety Redlines (Azure Ubuntu 24.04)
 
 1. **Local WSL2 Build Only (Azure Static Serving Only)**:
-   - The target Azure VM has only ~836 MiB physical RAM. All dependency installation, TypeScript compilation, and Vite bundling must execute locally in WSL2.
-   - Azure runs exclusively the Nginx static site serving compiled `dist/` files for production domain `https://csyverse.dev`.
+   - The target Azure VM (`csyfreemachine`, `20.78.103.30`) has only ~836 MiB physical RAM. All dependency installation, TypeScript compilation, and Vite bundling must execute locally in WSL2.
+   - Azure runs exclusively the Nginx static site (`/etc/nginx/sites-available/between-frames`) serving compiled `dist/` files for `https://csyverse.dev` and `https://www.csyverse.dev`.
 2. **Port Allocation (`sing-box` on `8443`, Nginx on `80/443`) & Live State Verification**:
-   - The existing `sing-box` proxy node operates on TCP `8443`, and Nginx serves `https://csyverse.dev` on TCP `80` (HTTP → HTTPS redirect) and `443` (HTTPS/TLS).
-   - **Mandatory Pre-flight Verification**: Port migration status and availability must always be verified against the Azure server's actual listening state (e.g., `sudo ss -tlnp`) and live proxy connectivity checks before applying Nginx port changes.
+   - The existing `sing-box` proxy node operates on TCP `8443`, and Nginx serves `https://csyverse.dev` / `https://www.csyverse.dev` on TCP `80` (HTTP → HTTPS 301 redirect) and `443` (HTTPS/TLS via Let's Encrypt / Certbot).
+   - **Mandatory Pre-flight Verification**: Port status and service health must always be verified against the Azure server's actual listening state (`sudo ss -tlnp`) before any deployment or Nginx change.
 3. **Strict `sing-box` Service Protection**:
    - Never modify, restart, stop, or disrupt the existing `sing-box` service or its `/etc/sing-box/` configurations.
-4. **Progressive HTTP → HTTPS Activation**:
-   - Deploy and verify HTTP (`port 80`) first; enable HTTPS (`port 443`) only after TLS certificates are successfully configured and verified.
-5. **Verified Versioned-Directory & Symlink Release / Rollback Workflow**:
-   - Deploy static builds to versioned directories under `/var/www/between-frames/releases/<timestamp>`, switch `/var/www/between-frames/current` via `ln -sfn`, and validate with `sudo nginx -t`, Nginx reload, and HTTP/HTTPS response checks; for rollback, repoint `current` to the previous verified release directory and re-verify HTTP/HTTPS status.
-6. **Stage Gate Boundary for Early `Batch D` Stable Deployment**:
-   - Early deployment of the user-approved `Batch D` stable version (`batch-d-approved`) is an interim milestone release and **does not** automatically count as completion of `Batch E` (Stage 1.5) or `Batch F` (Stage 1.6).
+4. **Nginx Backup, Cache Discipline & Certbot Preservation**:
+   - Always back up `/etc/nginx/sites-available/between-frames` to `/etc/nginx/backups/` before modifying it, preserve Certbot's TLS directives and renewal capability, avoid duplicate `Cache-Control` headers (do not combine `expires` with `add_header Cache-Control`), and repeat security headers in every `location` block that uses `add_header`.
+5. **Verified Semantic Release Directory & Atomic `mv -Tf` Symlink Workflow**:
+   - Deploy static builds to immutable release directories under `/var/www/between-frames/releases/<release-id>` (e.g., `batch-d-05b8b4e`, `hotfix-1d18475`, `batch-e-1a18c05`) with `.release-meta.json` and `SHA256SUMS`; never overwrite or delete existing release directories.
+   - Switch `/var/www/between-frames/current` atomically under an exclusive `flock` lock by creating a temporary symlink in `/var/www/between-frames/.current.tmp.$$` and executing `sudo mv -Tf` (never `ln -sfn`). Validate with `sudo nginx -t`, Nginx reload, HTTPS 200 checks on `/` and all referenced `/assets/*` files, and `sing-box` PID verification.
+6. **Stage Gate Boundary for Interim / Release Candidate Deployments**:
+   - Deploying `batch-d-approved`, `hotfix-1d18475`, or the `batch-e-1a18c05` Release Candidate for real-device testing does **not** automatically count as final user approval of `Batch E` (`batch-e-approved`) or `Batch F` (`batch-f-approved`).
