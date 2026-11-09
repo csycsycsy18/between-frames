@@ -47,6 +47,23 @@ At the completion of every delivery batch (`Batch A` through `Batch F`) or any r
      - Never create public repositories, push private raw photography/unapproved personal assets, upload API keys/credentials/secrets, or execute destructive Git commands (`git push --force`, `git reset --hard`) without authorization.
      - High-resolution original artworks and photography RAW files must be backed up separately offline/cloud; GitHub is strictly for source code, configurations, lightweight web assets, and version history.
 
+### 1.5 Post-V1.0 Handover & Scheme C Workflow (Codex Takeover)
+- **V1.0 Baseline Archive**: Batches A through F (`batch-a-approved` to `batch-f-approved`) were completed and archived under the Gemini (Developer) + Claude Opus (Reviewer) protocol documented in Sections 1.1–1.4. Those historical rules and stage tags remain preserved.
+- **Post-V1.0 Architecture (Scheme C)**:
+  - **Primary Developer Agent**: OpenAI **Codex** takes over ongoing maintenance and post-V1.0 iterations (`ISSUE-1` through `ISSUE-4`, `FEAT-1`, `FEAT-2`, and future batches).
+  - **Single Source of Truth (SSOT)**: The private GitHub repository (`https://github.com/csycsycsy18/between-frames`, default branch `master` + short-lived feature/fix branches) is the sole authoritative source code repository.
+  - **Independent Test Environment**: **Codex Sites** is used exclusively for isolated branch preview, staging, and functional/mobile acceptance testing.
+  - **Official Production Environment**: **Microsoft Azure** (`https://csyverse.dev` / `https://www.csyverse.dev`, managed via [`scripts/deploy-azure.sh`](./scripts/deploy-azure.sh) and [`scripts/rollback-azure.sh`](./scripts/rollback-azure.sh)) remains the sole official production site.
+- **Production & Server Authorization Redlines**:
+  - Without explicit user approval, **never** execute production deployments, rollbacks, DNS modifications, or any SSH/server operations against the Azure production host (`20.78.103.30`).
+  - All V1.0 visual design standards (Section 3), TypeScript/GSAP/CSS engineering constraints (Section 4), stage gates (Section 5), and Azure server safety redlines (Section 6, including strict `sing-box` `8443` protection) remain in full force.
+- **Mandatory Onboarding Reading for Codex**:
+  - Upon first takeover, Codex MUST read the four handover documents in `docs/handover/` before performing any task:
+    1. [`docs/handover/CODEX_HANDOVER.md`](./docs/handover/CODEX_HANDOVER.md)
+    2. [`docs/handover/CODEX_SITES_MIGRATION.md`](./docs/handover/CODEX_SITES_MIGRATION.md)
+    3. [`docs/handover/KNOWN_ISSUES_AND_BACKLOG.md`](./docs/handover/KNOWN_ISSUES_AND_BACKLOG.md)
+    4. [`docs/handover/CODEX_FIRST_STEPS.md`](./docs/handover/CODEX_FIRST_STEPS.md)
+
 ---
 
 ## 2. Rule Precedence & Conflict Resolution
