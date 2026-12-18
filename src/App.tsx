@@ -34,11 +34,25 @@ import { AboutSpace } from './components/sections/AboutSpace';
 import { ArtworkViewer } from './components/viewer/ArtworkViewer';
 import styles from './App.module.css';
 
-const LazyDesignSystemShowcase = lazy(() =>
-  import('./components/atelier/DesignSystemShowcase').then((module) => ({
-    default: module.DesignSystemShowcase,
-  }))
-);
+function AtelierLoadError() {
+  return (
+    <main className={styles.atelierError} role="alert">
+      <h1>暂时无法打开 Design Atelier</h1>
+      <p>网站可能已更新，或网络连接中断。请检查连接后刷新页面，再打开样板间。</p>
+      <button type="button" onClick={() => window.location.reload()}>刷新页面</button>
+    </main>
+  );
+}
+
+const LazyDesignSystemShowcase = lazy(async () => {
+  try {
+    const module = await import('./components/atelier/DesignSystemShowcase');
+    return { default: module.DesignSystemShowcase };
+  } catch {
+    // A stale document may reference a retired asset. Retry only on user action.
+    return { default: AtelierLoadError };
+  }
+});
 
 /**
  * Compute layout-true document top offset by walking the offsetParent chain.

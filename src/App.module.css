@@ -8,3 +8,16 @@
   display: flex;
   flex-direction: column;
 }
+
+.atelierError {
+  padding: var(--space-3xl) var(--gutter-page);
+  color: var(--text-charcoal);
+}
+
+.atelierError button {
+  margin-top: var(--space-md);
+  padding: var(--space-xs) var(--space-md);
+  border: 1px solid var(--accent-active-ink);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
