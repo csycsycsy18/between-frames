@@ -1,4 +1,5 @@
 .aiWingSection {
+  background: radial-gradient(ellipse 95% 44rem at 14% 0%, color-mix(in srgb, var(--space-soft-fog) 68%, transparent), transparent 94%);
   position: relative;
   width: 100%;
   padding: clamp(4.5rem, 8vw, 7.5rem) var(--space-gutter) clamp(4rem, 7vw, 6.5rem);

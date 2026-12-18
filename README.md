@@ -5,6 +5,8 @@
 
 **Between Frames**（线上访问：[`https://csyverse.dev`](https://csyverse.dev)）是一座融合晨雾建筑空间叙事与触感器物微交互的个人交互式数字艺术馆与摄影档案库。网站确立了 **「奶油白艺术馆（`#F7F3EC`）+ 雾蓝玻璃展厅（`#DCE7F2`）+ 珍珠白立体画框（`#F8F9FB`）」** 的明亮视觉系统，陈列 **NovelAI 生成式插画（Wing I · AI Art）** 与 **个人光学纪实摄影（Wing II · Photography）**。
 
+维护与交付请查看[项目维护与验收](docs/maintenance.md)和[当前进度](docs/progress.md)。
+
 ---
 
 ## 1. 核心空间叙事与交互特性
@@ -44,7 +46,7 @@
 
 | 维度 | 技术选型 | 说明 |
 | :--- | :--- | :--- |
-| **前端框架** | React `19.3.x` + TypeScript `5.9.x` | 严格模式（`strict: true`、`erasableSyntaxOnly: true`、`verbatimModuleSyntax: true`） |
+| **前端框架** | React `19.3.x` + TypeScript `5.9.x` | 类型检查启用 `erasableSyntaxOnly`、`verbatimModuleSyntax` 与未使用变量和参数检查 |
 | **构建工具** | Vite `8.3.x` | 按需拆包（`react-vendor`、`gsap-vendor`、主应用包与懒加载 `DesignSystemShowcase`） |
 | **样式架构** | CSS Modules (`*.module.css`) + Design Tokens | 统一收口于 [`src/styles/tokens.css`](file:///home/csy/projects/personal_website/src/styles/tokens.css) 与 [`src/styles/animations.css`](file:///home/csy/projects/personal_website/src/styles/animations.css) |
 | **动画引擎** | GSAP `3.15.x` + `@gsap/react` | 统一注册 `ScrollTrigger`、`Flip`、`ScrollToPlugin`，通过 `useGSAP` 自动管理生命周期 |
@@ -83,7 +85,7 @@ npm audit --omit=dev
 1. **放入图片资源**：
    - 将 AI 插画放入 `public/artworks/ai-art/`，摄影作品放入 `public/artworks/photography/`（建议提供展示用 `display` WebP 与全屏高清 `full` WebP/PNG）。
 2. **在 `ARTWORKS_COLLECTION` 中新增或修改条目**：
-   - `id`：稳定唯一标识（如 `'ai-07'`、`'photo-07'`），用于 URL Hash 深度链接（`#artwork=ai-07`）与 GSAP `Flip` 锚点。
+   - `id`：稳定唯一标识（如 `'ai-07'`、`'photo-07'`），用于作品检视器导航与 GSAP `Flip` 锚点。
    - `published`：设为 `true`（默认）公开展示；设为 `false` 即可一键隐藏下架。
    - `order`：数字越小越靠前，自动应用于展厅陈列与全屏检视器上下张切换顺序。
    - `isPlaceholder`：正式作品请设为 `false`（隐藏画框上沿的 `Placeholder` 标记）。

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import {
-  ARTWORKS_COLLECTION,
   GALLERY_COLOR_SWATCHES,
+  getAtelierArtworks,
+  resolveArtworkSpatialLayout,
 } from '../../data/artworks';
 import { CURATOR_PROFILE } from '../../data/profile';
 import type { ArtworkItem } from '../../types/gallery';
@@ -32,8 +33,7 @@ export function DesignSystemShowcase({
     null
   );
 
-  const heroSample = ARTWORKS_COLLECTION[0];
-  const frameSpecimens = ARTWORKS_COLLECTION.slice(1, 5);
+  const [heroSample, ...frameSpecimens] = getAtelierArtworks().slice(0, 5);
 
   return (
     <main className={styles.atelierMain}>
@@ -81,13 +81,17 @@ export function DesignSystemShowcase({
         </div>
 
         <div className={styles.overviewHeroFrame}>
-          <ArtworkFrame
-            artwork={heroSample}
-            priority
-            isReducedMotion={isReducedMotion}
-            simulateImageError={simulateError}
-            onSelect={(art) => setSelectedSample(art)}
-          />
+          {heroSample ? (
+            <ArtworkFrame
+              artwork={heroSample}
+              priority
+              isReducedMotion={isReducedMotion}
+              simulateImageError={simulateError}
+              onSelect={(art) => setSelectedSample(art)}
+            />
+          ) : (
+            <p role="status">No public artwork is available for this preview.</p>
+          )}
         </div>
       </section>
 
@@ -285,7 +289,7 @@ export function DesignSystemShowcase({
             </div>
             <div className={styles.typePreviewCaption}>
               <span>ARC · I-01</span>
-              <span>Sanctuary of Morning Glass (晨雾拱廊)</span>
+              <span>{heroSample ? [heroSample.title, heroSample.subtitle].filter(Boolean).join(' · ') : 'Artwork title'}</span>
               <span>2026.03 · 900 × 1200 · NovelAI Diffusion</span>
             </div>
           </div>
@@ -340,11 +344,11 @@ export function DesignSystemShowcase({
         )}
 
         <div className={styles.specimenGrid}>
-          {frameSpecimens.map((item) => (
+          {frameSpecimens.map((item, index) => (
             <div
               key={item.id}
               className={styles.specimenColumn}
-              data-span={item.spatialLayout.colSpan}
+              data-span={resolveArtworkSpatialLayout(item, index).colSpan}
             >
               <div className={styles.variantSpecHeader}>
                 <span className={styles.variantTag}>

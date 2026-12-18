@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { ArtworkItem } from '../types/gallery';
-import { preloadArtworkNeighbors } from '../utils/imageAssets';
+import type { ArtworkItem } from '../types/gallery.ts';
+import { preloadArtworkNeighbors } from '../utils/imageAssets.ts';
 
 /**
  * Finds the best matching `.frameViewportAnchor` element in the document for a given artwork ID.
@@ -45,6 +45,7 @@ export function findBestFrameAnchorForId(artworkId: string): HTMLElement | null 
 
 export interface UseArtworkNavigationResult {
   activeArtwork: ArtworkItem | null;
+  isCover: boolean;
   activeIndex: number;
   totalCount: number;
   navigationList: readonly ArtworkItem[];
@@ -56,11 +57,12 @@ export interface UseArtworkNavigationResult {
   closeArtwork: () => void;
   selectNextArtwork: () => void;
   selectPreviousArtwork: () => void;
-  getSourceAnchorElement: (artworkId: string) => HTMLElement | null;
+  getSourceAnchorElement: () => HTMLElement | null;
 }
 
 export function useArtworkNavigation(
-  defaultCollection: readonly ArtworkItem[]
+  defaultCollection: readonly ArtworkItem[],
+  entranceCover?: ArtworkItem | null
 ): UseArtworkNavigationResult {
   const [activeArtworkId, setActiveArtworkId] = useState<string | null>(null);
   const [scopedCollection, setScopedCollection] = useState<
@@ -68,8 +70,8 @@ export function useArtworkNavigation(
   >(null);
 
   const triggerElementRef = useRef<HTMLElement | null>(null);
-  const explicitAnchorRef = useRef<HTMLElement | null>(null);
-  const explicitAnchorArtworkIdRef = useRef<string | null>(null);
+  const openingAnchorRef = useRef<HTMLElement | null>(null);
+  const openingArtworkIdRef = useRef<string | null>(null);
 
   const navigationList = useMemo(() => {
     if (scopedCollection && scopedCollection.length > 0) {
@@ -123,17 +125,14 @@ export function useArtworkNavigation(
         resolvedTrigger?.closest<HTMLElement>('[data-artwork-frame-id]') ??
         findBestFrameAnchorForId(artwork.id);
 
-      explicitAnchorRef.current = anchorFromTrigger;
-      explicitAnchorArtworkIdRef.current = artwork.id;
+      openingAnchorRef.current = anchorFromTrigger;
+      openingArtworkIdRef.current = artwork.id;
 
-      setScopedCollection(
-        contextCollection && contextCollection.length > 0
-          ? contextCollection
-          : null
-      );
+      // The independent cover has no neighbors, even when opened from the global entrance.
+      setScopedCollection(artwork === entranceCover ? [artwork] : contextCollection ?? null);
       setActiveArtworkId(artwork.id);
     },
-    []
+    [entranceCover]
   );
 
   const closeArtwork = useCallback(() => {
@@ -158,8 +157,6 @@ export function useArtworkNavigation(
       currentIdx >= 0 ? (currentIdx + 1) % navigationList.length : 0;
     const nextArtwork = navigationList[nextIdx];
     if (nextArtwork) {
-      explicitAnchorRef.current = findBestFrameAnchorForId(nextArtwork.id);
-      explicitAnchorArtworkIdRef.current = nextArtwork.id;
       setActiveArtworkId(nextArtwork.id);
     }
   }, [activeArtworkId, navigationList]);
@@ -177,25 +174,22 @@ export function useArtworkNavigation(
         : 0;
     const prevArtwork = navigationList[prevIdx];
     if (prevArtwork) {
-      explicitAnchorRef.current = findBestFrameAnchorForId(prevArtwork.id);
-      explicitAnchorArtworkIdRef.current = prevArtwork.id;
       setActiveArtworkId(prevArtwork.id);
     }
   }, [activeArtworkId, navigationList]);
 
-  const getSourceAnchorElement = useCallback((artworkId: string) => {
-    if (
-      explicitAnchorArtworkIdRef.current === artworkId &&
-      explicitAnchorRef.current &&
-      document.body.contains(explicitAnchorRef.current)
-    ) {
-      return explicitAnchorRef.current;
-    }
-    return findBestFrameAnchorForId(artworkId);
+  // The same artwork may have a frame in several rooms. Keep the opening
+  // instance for the whole viewing session, including when browsing other plates.
+  const getSourceAnchorElement = useCallback(() => {
+    const opening = openingAnchorRef.current;
+    const id = openingArtworkIdRef.current;
+    if (opening?.isConnected && opening.dataset.artworkFrameId === id) return opening;
+    return id ? findBestFrameAnchorForId(id) : null;
   }, []);
 
   return {
     activeArtwork,
+    isCover: !!entranceCover && activeArtwork === entranceCover,
     activeIndex: activeIndex >= 0 ? activeIndex : 0,
     totalCount: navigationList.length,
     navigationList,

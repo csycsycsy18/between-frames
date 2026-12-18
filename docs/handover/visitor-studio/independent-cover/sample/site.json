@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 2,
+  "profile": {
+    "siteTitle": "Synthetic gallery",
+    "tagline": "Cover integration sample",
+    "introLead": "Synthetic sample",
+    "curatorName": "Test curator",
+    "curatorRole": "Curator",
+    "philosophy": "Sample",
+    "dualPracticeEssay": "Sample",
+    "interests": [],
+    "techStack": [],
+    "links": []
+  },
+  "portfolio": {
+    "projects": [],
+    "experiences": []
+  },
+  "artworks": [
+    {
+      "id": "sample-one",
+      "catalogNumber": "DEMO-01",
+      "title": "Amber I",
+      "subtitle": "",
+      "category": "photography",
+      "categoryBadge": "Photography",
+      "published": true,
+      "order": 1,
+      "createdAt": "—",
+      "aspectRatio": "3:2",
+      "frameVariant": "collector-mat",
+      "description": "Synthetic reference for the visitor integration.",
+      "isPlaceholder": false,
+      "featuredInEntrance": false,
+      "featuredInAtrium": false,
+      "image": {
+        "display": "/media/studio/3b4472bea253889f2b5604c1ca870205ccd33cd65b5bec082305d5ad7eff9615.webp",
+        "full": "/media/studio/db416fa294358f6baab5ebeb128bab199b6c2b0083bdf2fdaf39dc39d0ff6c23.webp",
+        "srcSet": "/media/studio/3b4472bea253889f2b5604c1ca870205ccd33cd65b5bec082305d5ad7eff9615.webp 240w",
+        "width": 240,
+        "height": 160,
+        "dominantTint": "#555555",
+        "alt": "Synthetic amber gallery swatch"
+      }
+    },
+    {
+      "id": "sample-two",
+      "catalogNumber": "DEMO-02",
+      "title": "Amber II",
+      "subtitle": "",
+      "category": "photography",
+      "categoryBadge": "Photography",
+      "published": true,
+      "order": 2,
+      "createdAt": "—",
+      "aspectRatio": "3:2",
+      "frameVariant": "collector-mat",
+      "description": "Synthetic reference for the visitor integration.",
+      "isPlaceholder": false,
+      "featuredInEntrance": false,
+      "featuredInAtrium": false,
+      "image": {
+        "display": "/media/studio/3b4472bea253889f2b5604c1ca870205ccd33cd65b5bec082305d5ad7eff9615.webp",
+        "full": "/media/studio/db416fa294358f6baab5ebeb128bab199b6c2b0083bdf2fdaf39dc39d0ff6c23.webp",
+        "srcSet": "/media/studio/3b4472bea253889f2b5604c1ca870205ccd33cd65b5bec082305d5ad7eff9615.webp 240w",
+        "width": 240,
+        "height": 160,
+        "dominantTint": "#555555",
+        "alt": "Synthetic amber gallery swatch"
+      }
+    }
+  ],
+  "entranceCover": {
+    "id": "entrance-cover",
+    "catalogNumber": "COVER · 01",
+    "title": "Synthetic blue entrance",
+    "subtitle": "",
+    "category": "ai-art",
+    "categoryBadge": "首页封面",
+    "published": true,
+    "createdAt": "—",
+    "aspectRatio": "3:2",
+    "frameVariant": "hero-museum",
+    "description": "",
+    "isPlaceholder": false,
+    "image": {
+      "display": "/media/studio/d17c9196cf145a936da3a595f96d7364ac5a8129a341c041b3936ce8962652ad.webp",
+      "full": "/media/studio/9ee33f351699410b8471f3ca81dcb1e84b2bdf8ede7bd2eee045ad03e7d18ab6.webp",
+      "srcSet": "/media/studio/d17c9196cf145a936da3a595f96d7364ac5a8129a341c041b3936ce8962652ad.webp 240w",
+      "width": 240,
+      "height": 160,
+      "dominantTint": "#555555",
+      "alt": "Synthetic color swatch"
+    }
+  }
+}

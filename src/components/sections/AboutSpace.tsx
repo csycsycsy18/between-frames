@@ -1,3 +1,4 @@
+import { siteCopy } from '../../content/visitor-site.ts';
 import { useRef } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
@@ -81,17 +82,11 @@ export function AboutSpace({
         <div className={styles.pavilionGrid}>
           <div className={styles.essayColumn} data-about-reveal>
             <div className={styles.eyebrowRow}>
-              <span className={styles.roomIndexBadge}>
-                ROOM 05 · CURATOR PAVILION
-              </span>
-              <span className={styles.roomSubtleTag}>
-                PERSONAL EXPRESSION & ARCHIVE STATEMENT
-              </span>
+              <span className={styles.roomIndexBadge}>{siteCopy.about.eyebrow}</span>
+              <span className={styles.roomSubtleTag}>{siteCopy.about.tag}</span>
             </div>
 
-            <h2 id="about-pavilion-title" className={styles.pavilionTitle}>
-              Curator &amp; Creative Space
-              <span className={styles.pavilionTitleSub}>{profile.tagline}</span>
+            <h2 id="about-pavilion-title" className={styles.pavilionTitle}>{siteCopy.about.title}<span className={styles.pavilionTitleSub}>{profile.tagline}</span>
             </h2>
 
             <blockquote className={styles.philosophyQuote}>
@@ -110,14 +105,8 @@ export function AboutSpace({
                 <span className={styles.mediumCardEyebrow}>
                   PRACTICE I · NOVELAI ILLUSTRATION
                 </span>
-                <h3 className={styles.mediumCardHeading}>
-                  Latent Light &amp; Atmospheric Prompt Craft
-                </h3>
-                <p className={styles.mediumCardBody}>
-                  Exploring how structured linguistic cues, color temperature
-                  harmonies, and quiet architectural framing shape poetic scenes
-                  beyond literal depiction.
-                </p>
+                <h3 className={styles.mediumCardHeading}>{siteCopy.about.aiTitle}</h3>
+                <p className={styles.mediumCardBody}>{siteCopy.about.aiIntro}</p>
               </article>
 
               <article
@@ -126,14 +115,8 @@ export function AboutSpace({
                 <span className={styles.mediumCardEyebrow}>
                   PRACTICE II · OPTICAL PHOTOGRAPHY
                 </span>
-                <h3 className={styles.mediumCardHeading}>
-                  Observed Geometry &amp; Temporal Stillness
-                </h3>
-                <p className={styles.mediumCardBody}>
-                  Capturing unscripted morning mist, architectural thresholds,
-                  and natural tonal transitions that ground the digital gallery
-                  in physical perception.
-                </p>
+                <h3 className={styles.mediumCardHeading}>{siteCopy.about.photoTitle}</h3>
+                <p className={styles.mediumCardBody}>{siteCopy.about.photoIntro}</p>
               </article>
             </div>
           </div>
@@ -181,9 +164,7 @@ export function AboutSpace({
 
                 {/* Creative Interests */}
                 <div className={styles.interestsBlock}>
-                  <span className={styles.blockHeading}>
-                    Creative Focus &amp; Curatorial Interests
-                  </span>
+                  <span className={styles.blockHeading}>{siteCopy.about.interests}</span>
                   <ul className={styles.interestList}>
                     {profile.interests.map((interest) => (
                       <li key={interest} className={styles.interestItem}>
@@ -253,12 +234,8 @@ export function AboutSpace({
         {/* 3. Architectural & Creative Craft Matrix */}
         <div className={styles.craftMatrixBlock} data-about-reveal>
           <div className={styles.craftHeaderRow}>
-            <h3 className={styles.craftSectionTitle}>
-              Exhibition Craft &amp; Technical Architecture
-            </h3>
-            <span className={styles.craftSectionHint}>
-              BUILT AS AN INTERACTIVE DIGITAL MUSEUM
-            </span>
+            <h3 className={styles.craftSectionTitle}>{siteCopy.about.craft}</h3>
+            <span className={styles.craftSectionHint}>{siteCopy.about.craftHint}</span>
           </div>
 
           <div className={styles.craftCardsGrid}>
@@ -280,43 +257,32 @@ export function AboutSpace({
         {/* 4. Phase 2 Spatial Roadmap Banner (Room 06 · Creative Lab) */}
         <div className={styles.creativeLabBanner} data-about-reveal>
           <div className={styles.labCopyGroup}>
-            <span className={styles.labEyebrow}>
-              PHASE 2 ARCHITECTURAL HORIZON · ROOM 06 PREVIEW
-            </span>
-            <h3 className={styles.labTitle}>
-              Creative Lab — WebGL Shaders &amp; 3D Spatial Camera Choreography
-            </h3>
-            <p className={styles.labDesc}>
-              While v1.0 focuses on tactile pearl-white frames, dual-sided
-              archive cards, and GSAP Flip transitions, Room 06 is reserved for
-              upcoming custom GLSL refraction shaders and interactive 3D atrium
-              lighting studies.
-            </p>
+            <span className={styles.labEyebrow}>{siteCopy.about.labEyebrow}</span>
+            <h3 className={styles.labTitle}>{siteCopy.about.labTitle}</h3>
+            <p className={styles.labDesc}>{siteCopy.about.labIntro}</p>
           </div>
 
           <div className={styles.labActions}>
-            <button
-              type="button"
-              className={styles.labBtn}
-              onClick={() => onNavigateZone('ai-art')}
-            >
-              ↑ Wing I · AI Art
-            </button>
-            <button
-              type="button"
-              className={styles.labBtn}
-              onClick={() => onNavigateZone('photography')}
-            >
-              ↑ Wing II · Photography
-            </button>
+            {siteCopy.visible['ai-art'] && (
+              <button
+                type="button"
+                className={styles.labBtn}
+                onClick={() => onNavigateZone('ai-art')}
+              >{siteCopy.about.aiJump}</button>
+            )}
+            {siteCopy.visible.photography && (
+              <button
+                type="button"
+                className={styles.labBtn}
+                onClick={() => onNavigateZone('photography')}
+              >{siteCopy.about.photoJump}</button>
+            )}
             {onOpenAtelier && (
               <button
                 type="button"
                 className={styles.labBtn}
                 onClick={onOpenAtelier}
-              >
-                Inspect Design System Atelier →
-              </button>
+              >{siteCopy.about.atelier}</button>
             )}
           </div>
         </div>

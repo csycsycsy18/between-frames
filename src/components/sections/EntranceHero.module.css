@@ -31,6 +31,11 @@
   padding-right: var(--space-lg);
 }
 
+.editorialColumn:only-child {
+  grid-column: 1 / -1;
+  padding-right: 0;
+}
+
 .eyebrowRow {
   display: inline-flex;
   align-items: center;

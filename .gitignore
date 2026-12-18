@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Studio public transaction
+/.studio-public-transaction/
+/.studio-public-stage-*/
+/.studio-public-finished-*/

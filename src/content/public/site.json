@@ -1,0 +1,459 @@
+{
+  "schemaVersion": 2,
+  "profile": {
+    "siteTitle": "Between Frames",
+    "tagline": "An archive of imagination, light, and memory.",
+    "introLead": "A personal digital art museum and photography archive exploring the quiet threshold between latent synthesis and optical observation.",
+    "curatorName": "CSY · Curator & Creative Developer",
+    "curatorRole": "AI Illustration · Photography · Interactive Web Architecture",
+    "philosophy": "Website as an artwork, browsing as a spatial experience — pairing warm cream limestone surfaces, mist-blue skylight refraction, and tactile pearl-white frames that invite unhurried contemplation.",
+    "dualPracticeEssay": "In this archive, NovelAI illustration and optical photography are treated not as opposing media, but as two lenses on light and stillness. Observing natural dawn mist, architectural proportion, and exposure cadence through a camera informs how prompts and atmospheric palettes are shaped in latent space; in turn, generative composition sharpens the eye for quiet geometry in the physical world.",
+    "interests": [
+      "NovelAI Generative Illustration & Prompt Craft",
+      "Atmospheric & Architectural Photography",
+      "Spatial Web Typography & Tactile Micro-Interactions",
+      "Real-Time Shaders & 3D Camera Choreography"
+    ],
+    "techStack": [
+      {
+        "category": "Frontend & Spatial UI",
+        "items": [
+          "React 19",
+          "TypeScript 5.9",
+          "Vite 8",
+          "CSS Modules & Design Tokens"
+        ]
+      },
+      {
+        "category": "Motion & Visual Computing",
+        "items": [
+          "GSAP 3 (ScrollTrigger & Flip)",
+          "CSS 3D Perspective & Backface Architecture",
+          "WebGL / Three.js / GLSL (Phase 2 Lab)"
+        ]
+      },
+      {
+        "category": "Creative & Infrastructure",
+        "items": [
+          "NovelAI Diffusion Workflow",
+          "Digital Optical Photography",
+          "Linux / WSL2 / Nginx Static Architecture"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "label": "个人github",
+        "href": "https://github.com/csycsycsy18",
+        "note": "Codebase & visual experiments (Editable in src/data/profile.ts)",
+        "isPlaceholder": false
+      },
+      {
+        "label": "Curatorial Contact (Placeholder)",
+        "href": "",
+        "note": "Editable contact channel — replace href, label & set isPlaceholder: false in src/data/profile.ts when ready",
+        "isPlaceholder": true
+      }
+    ]
+  },
+  "portfolio": {
+    "projects": [],
+    "experiences": []
+  },
+  "artworks": [
+    {
+      "id": "ai-02",
+      "catalogNumber": "ARC · I-02",
+      "title": "Botanical Refraction No. 4",
+      "subtitle": "雾蓝折射中的静物标本",
+      "category": "ai-art",
+      "categoryBadge": "AI Art · NovelAI",
+      "published": true,
+      "order": 2,
+      "createdAt": "2026.11.23",
+      "aspectRatio": "2:3",
+      "frameVariant": "salon-compact",
+      "description": "Layered frosted glass panes casting warm ivory and pale gold silhouettes across a suspended botanical study.",
+      "isPlaceholder": false,
+      "featuredInEntrance": false,
+      "featuredInAtrium": true,
+      "spatialLayout": {
+        "colSpan": "medium",
+        "offsetY": "down-sm",
+        "depthLayer": 2
+      },
+      "image": {
+        "display": "/media/studio/a7eaaff96e5d4b68e38a2f10689577d13a32fce5f1daf561d23e490f4ec2a2f8.webp",
+        "full": "/media/studio/aa39f39ddee42b36306788103ed99ebf4509189434a5d37e903b3206525bbb1d.webp",
+        "srcSet": "/media/studio/a7eaaff96e5d4b68e38a2f10689577d13a32fce5f1daf561d23e490f4ec2a2f8.webp 907w, /media/studio/aa39f39ddee42b36306788103ed99ebf4509189434a5d37e903b3206525bbb1d.webp 1088w",
+        "width": 907,
+        "height": 1600,
+        "dominantTint": "#EAF2F8",
+        "alt": "Botanical Refraction No. 4"
+      },
+      "aiMeta": {
+        "generator": "NovelAI Diffusion",
+        "model": "NAI Diffusion V4 Curated (Sample Placeholder)",
+        "themeTag": "Light & Stillness",
+        "aspectSpec": "960 × 1200 (4:5)",
+        "prompt": "suspended botanical stem behind ribbed museum glass, pale sky refraction, warm ivory studio ground, delicate gold rim lighting, quiet editorial composition",
+        "negativePrompt": "heavy shadows, dark room, artificial plastic texture",
+        "publicPromptVisible": true,
+        "seed": 2026021804,
+        "steps": 28,
+        "sampler": "DPM++ 2M SDE",
+        "cfgScale": 5,
+        "generatedAt": "2026.02",
+        "curatorNote": "Explores how layered translucent planes soften organic contours into painterly silhouettes."
+      }
+    },
+    {
+      "id": "ai-03",
+      "catalogNumber": "ARC · I-03",
+      "title": "Solstice Astrolabe",
+      "subtitle": "白昼天球仪与薄雾轨迹",
+      "category": "ai-art",
+      "categoryBadge": "AI Art · NovelAI",
+      "published": true,
+      "order": 3,
+      "createdAt": "2026.11.23",
+      "aspectRatio": "3:2",
+      "frameVariant": "salon-compact",
+      "description": "Harmonic concentric orbits rendered on warm ivory vellum, balancing precision linework with soft atmospheric haze.",
+      "isPlaceholder": false,
+      "featuredInEntrance": false,
+      "featuredInAtrium": false,
+      "spatialLayout": {
+        "colSpan": "compact",
+        "offsetY": "up-sm",
+        "depthLayer": 3
+      },
+      "image": {
+        "display": "/media/studio/430c8bd83fb61ed69b9e53eff733150968d33e03cd5a98e4c59ec26aca6287fd.webp",
+        "full": "/media/studio/5179b7d9a70bdd083186e280ba5bb4ed6685c4df003db8c70eecf7075f47bd25.webp",
+        "srcSet": "/media/studio/430c8bd83fb61ed69b9e53eff733150968d33e03cd5a98e4c59ec26aca6287fd.webp 832w",
+        "width": 832,
+        "height": 1216,
+        "dominantTint": "#F3EEE6",
+        "alt": "Solstice Astrolabe"
+      },
+      "aiMeta": {
+        "generator": "NovelAI Diffusion",
+        "model": "NAI Diffusion V4 Curated (Sample Placeholder)",
+        "themeTag": "Celestial Geometry",
+        "aspectSpec": "1000 × 1000 (1:1)",
+        "prompt": "celestial astrolabe diagram on warm ivory vellum, fine silver-blue and pale gold geometric arcs, soft morning fog gradient, square archival plate",
+        "negativePrompt": "dark night sky, sci-fi HUD, harsh black ink",
+        "publicPromptVisible": true,
+        "seed": 2026010912,
+        "steps": 26,
+        "sampler": "Euler Ancestral",
+        "cfgScale": 6,
+        "generatedAt": "2026.01",
+        "curatorNote": "Square-format geometric equilibrium study bridging classical cartography and light-filled minimalism."
+      }
+    },
+    {
+      "id": "ai-04",
+      "catalogNumber": "ARC · I-04",
+      "title": "Vesper Colonnade in Mist",
+      "subtitle": "长廊暮雾与浮光天穹",
+      "category": "ai-art",
+      "categoryBadge": "AI Art · NovelAI",
+      "published": true,
+      "order": 4,
+      "createdAt": "2026.11.23",
+      "aspectRatio": "3:2",
+      "frameVariant": "salon-compact",
+      "description": "Wide panoramic study of three vaulted colonnades emerging from pale sky mist and warm ivory reflections.",
+      "isPlaceholder": false,
+      "featuredInEntrance": false,
+      "featuredInAtrium": false,
+      "spatialLayout": {
+        "colSpan": "wide",
+        "offsetY": "none",
+        "depthLayer": 1
+      },
+      "image": {
+        "display": "/media/studio/12ad29de5b3984c0c870761a815f29f0148f97337bfa9389acc6c5a212ee2411.webp",
+        "full": "/media/studio/f5ec55bc39dde5f4c7b100806642e53993f6036c50679fbaa5e8d50cccd5e53e.webp",
+        "srcSet": "/media/studio/12ad29de5b3984c0c870761a815f29f0148f97337bfa9389acc6c5a212ee2411.webp 832w",
+        "width": 832,
+        "height": 1216,
+        "dominantTint": "#DCE7F2",
+        "alt": "Vesper Colonnade in Mist"
+      },
+      "aiMeta": {
+        "generator": "NovelAI Diffusion",
+        "model": "NAI Diffusion V4 Curated (Sample Placeholder)",
+        "themeTag": "Panoramic Vaults",
+        "aspectSpec": "1600 × 900 (16:9)",
+        "prompt": "panoramic 16:9 architectural colonnade, three vaulted arches receding into soft mist blue horizon, mirror water reflection on cream stone, tranquil daylight",
+        "negativePrompt": "crowds, text watermark, gloomy weather, heavy vignette",
+        "publicPromptVisible": true,
+        "seed": 2025122108,
+        "steps": 30,
+        "sampler": "DPM++ 2M SDE",
+        "cfgScale": 5.2,
+        "generatedAt": "2025.12",
+        "curatorNote": "Wide-span horizontal anchor in the AI Art salon matrix, providing visual breathing room between vertical portraits."
+      }
+    },
+    {
+      "id": "ai-05",
+      "catalogNumber": "ARC · I-05",
+      "title": "Cloister of Quiet Echoes",
+      "subtitle": "回声修道院与晨光垂线",
+      "category": "ai-art",
+      "categoryBadge": "AI Art · NovelAI",
+      "published": true,
+      "order": 5,
+      "createdAt": "2026.11.23",
+      "aspectRatio": "3:2",
+      "frameVariant": "salon-compact",
+      "description": "Slender vertical arches framing an inner sanctuary of mist blue air and delicate gold geometry.",
+      "isPlaceholder": false,
+      "featuredInEntrance": false,
+      "featuredInAtrium": false,
+      "spatialLayout": {
+        "colSpan": "compact",
+        "offsetY": "down-md",
+        "depthLayer": 2
+      },
+      "image": {
+        "display": "/media/studio/1d58c887e080008b7ef4c621947c640fc442ddb1bcef2b9722ef695453dfdc36.webp",
+        "full": "/media/studio/bf42478af0dce99cbdfb70c5c95cb0434187533b3563dd3d64dfac66ec8f886b.webp",
+        "srcSet": "/media/studio/1d58c887e080008b7ef4c621947c640fc442ddb1bcef2b9722ef695453dfdc36.webp 832w",
+        "width": 832,
+        "height": 1216,
+        "dominantTint": "#EAF2F8",
+        "alt": "Cloister of Quiet Echoes"
+      },
+      "aiMeta": {
+        "generator": "NovelAI Diffusion",
+        "model": "NAI Diffusion V4 Curated (Sample Placeholder)",
+        "themeTag": "Vertical Sanctuary",
+        "aspectSpec": "800 × 1200 (2:3)",
+        "publicPromptVisible": false,
+        "steps": 28,
+        "sampler": "Euler Ancestral",
+        "cfgScale": 5.5,
+        "generatedAt": "2025.11",
+        "curatorNote": "Demonstrates selective prompt disclosure (publicPromptVisible: false): technical parameters are shown while the full prompt string remains private."
+      }
+    },
+    {
+      "id": "ai-06",
+      "catalogNumber": "ARC · I-06",
+      "title": "Celadon Horizon Study",
+      "subtitle": "青瓷天际与柔雾曲面",
+      "category": "ai-art",
+      "categoryBadge": "AI Art · NovelAI",
+      "published": true,
+      "order": 6,
+      "createdAt": "2026.11.23",
+      "aspectRatio": "3:2",
+      "frameVariant": "salon-compact",
+      "description": "Softly curved horizon lines and suspended pearl spheres poised within a calm fog-blue frame.",
+      "isPlaceholder": false,
+      "featuredInEntrance": false,
+      "featuredInAtrium": false,
+      "spatialLayout": {
+        "colSpan": "medium",
+        "offsetY": "up-sm",
+        "depthLayer": 3
+      },
+      "image": {
+        "display": "/media/studio/60216703bad3cc058af8d3fdcb8896549867bcd0524f6c78e465a1d74e7b6722.webp",
+        "full": "/media/studio/5d8a775ca18bce93c5baf01dbe6ccdfa5abf9eab8e4f35651d4d1f6686da7ed5.webp",
+        "srcSet": "/media/studio/60216703bad3cc058af8d3fdcb8896549867bcd0524f6c78e465a1d74e7b6722.webp 443w",
+        "width": 443,
+        "height": 647,
+        "dominantTint": "#C9D7E6",
+        "alt": "Celadon Horizon Study"
+      },
+      "aiMeta": {
+        "generator": "NovelAI Diffusion",
+        "model": "NAI Diffusion V4 Curated (Sample Placeholder)",
+        "themeTag": "Harmonic Horizon",
+        "aspectSpec": "900 × 1200 (3:4)",
+        "prompt": "minimalist celadon and mist blue horizon study, floating pearl spheres, gentle architectural curves, diffused skylight, gallery print quality",
+        "publicPromptVisible": true,
+        "seed": 2025101506,
+        "steps": 28,
+        "sampler": "Euler Ancestral",
+        "cfgScale": 5.4,
+        "generatedAt": "2025.10",
+        "curatorNote": "Closing plate of the initial Wing I sequence, echoing the soft fog-blue tone of the central atrium."
+      }
+    },
+    {
+      "id": "photo-01",
+      "catalogNumber": "ARC · II-01",
+      "title": "First Light Over Silent Water",
+      "subtitle": "神圣的邮宝港sai",
+      "category": "photography",
+      "categoryBadge": "Photography · Still Frame",
+      "published": true,
+      "order": 1,
+      "createdAt": "2026.11.23",
+      "aspectRatio": "1:1",
+      "frameVariant": "collector-mat",
+      "description": "Pale sky reflections meeting stillness at dawn, framed with a generous museum matboard to preserve quiet breathing room.",
+      "isPlaceholder": false,
+      "featuredInEntrance": false,
+      "featuredInAtrium": true,
+      "spatialLayout": {
+        "colSpan": "wide",
+        "offsetY": "none",
+        "depthLayer": 1
+      },
+      "image": {
+        "display": "/media/studio/48926cbe3280b179f3f08a414640a18978eab0c7e6e47688a9368391aea9934d.webp",
+        "full": "/media/studio/cee7327fa9d6393346c0435188bb9ce106429041ead7a4e05118fc0b4f41964a.webp",
+        "srcSet": "/media/studio/48926cbe3280b179f3f08a414640a18978eab0c7e6e47688a9368391aea9934d.webp 1072w",
+        "width": 1072,
+        "height": 1088,
+        "dominantTint": "#C9D7E6",
+        "alt": "First Light Over Silent Water"
+      },
+      "photoMeta": {
+        "capturedAt": "2025.11 · 06:18 Dawn",
+        "location": "Northern Coastline",
+        "story": "Captured twenty minutes before sunrise when the wind dropped completely, turning the inlet into a sheet of pale mist-blue glass.",
+        "camera": "Digital Full-Frame",
+        "lens": "35mm F1.4 Prime",
+        "focalLength": "35mm",
+        "aperture": "f/4.0",
+        "shutterSpeed": "1/250s",
+        "iso": "ISO 100",
+        "lensOrFocal": "35mm · f/4.0 · 1/250s",
+        "photographerNote": "Sample placeholder EXIF & narrative. Framed with wide ivory matboard to emphasize horizontal stillness."
+      }
+    },
+    {
+      "id": "photo-02",
+      "catalogNumber": "ARC · II-02",
+      "title": "Afternoon Slant in the West Wing",
+      "subtitle": "西展厅的斜阳与窗棂",
+      "category": "photography",
+      "categoryBadge": "Photography · Still Frame",
+      "published": true,
+      "order": 2,
+      "createdAt": "2026.11.23",
+      "aspectRatio": "3:2",
+      "frameVariant": "collector-mat",
+      "description": "Natural daylight cutting across limestone plaster and pale glass mullions in a quiet gallery corridor.",
+      "isPlaceholder": false,
+      "featuredInEntrance": false,
+      "featuredInAtrium": false,
+      "spatialLayout": {
+        "colSpan": "medium",
+        "offsetY": "down-sm",
+        "depthLayer": 2
+      },
+      "image": {
+        "display": "/media/studio/adfe35dbbaf2035c87032c89c446c398447da3b694a8f2f5bc824a1ee0a5563e.webp",
+        "full": "/media/studio/9d0f062546df61b9e948f7c42c00f700ebd3dc9e026203d16ed2b459b7103abf.webp",
+        "srcSet": "/media/studio/adfe35dbbaf2035c87032c89c446c398447da3b694a8f2f5bc824a1ee0a5563e.webp 1280w",
+        "width": 1280,
+        "height": 720,
+        "dominantTint": "#F3EEE6",
+        "alt": "Afternoon Slant in the West Wing"
+      },
+      "photoMeta": {
+        "capturedAt": "2025.10 · Late Afternoon",
+        "location": "Museum Atrium",
+        "story": "Low autumn sunlight grazing the warm plaster wall at a 32-degree angle, turning structural window mullions into a temporary sundial.",
+        "camera": "Digital Full-Frame",
+        "lens": "50mm F1.2 Standard",
+        "focalLength": "50mm",
+        "aperture": "f/2.8",
+        "shutterSpeed": "1/500s",
+        "iso": "ISO 160",
+        "lensOrFocal": "50mm · f/2.8 · 1/500s"
+      }
+    },
+    {
+      "id": "photo-03",
+      "catalogNumber": "ARC · II-03",
+      "title": "Limestone Arch & Horizon",
+      "subtitle": "白石拱门与晨光刻度",
+      "category": "photography",
+      "categoryBadge": "Photography · Still Frame",
+      "published": true,
+      "order": 3,
+      "createdAt": "2026.11.23",
+      "aspectRatio": "2:3",
+      "frameVariant": "collector-mat",
+      "description": "Vertical architectural study emphasizing proportion, pale stone texture, and serene negative space.",
+      "isPlaceholder": false,
+      "featuredInEntrance": false,
+      "featuredInAtrium": false,
+      "spatialLayout": {
+        "colSpan": "compact",
+        "offsetY": "up-sm",
+        "depthLayer": 2
+      },
+      "image": {
+        "display": "/media/studio/8474d6d0a1e2df0ac96f66a1ffb82ddddcf58a28c3c8b2bfb104ad1f2195023e.webp",
+        "full": "/media/studio/4dad2218a69e41f5603093c1b589e26b918cb2d243c4c0480744e52be9ae0330.webp",
+        "srcSet": "/media/studio/8474d6d0a1e2df0ac96f66a1ffb82ddddcf58a28c3c8b2bfb104ad1f2195023e.webp 960w",
+        "width": 960,
+        "height": 540,
+        "dominantTint": "#EAF2F8",
+        "alt": "Limestone Arch & Horizon"
+      },
+      "photoMeta": {
+        "capturedAt": "2025.09 · Morning",
+        "location": "Observatory Courtyard",
+        "story": "Looking through a carved travertine arch toward a distant sea fog bank, isolating the transition from warm stone to cool sky.",
+        "camera": "Digital Full-Frame",
+        "lens": "85mm F1.8 Telephoto",
+        "focalLength": "85mm",
+        "aperture": "f/4.0",
+        "shutterSpeed": "1/640s",
+        "iso": "ISO 100",
+        "lensOrFocal": "85mm · f/4.0 · 1/640s"
+      }
+    }
+  ],
+  "entranceCover": {
+    "id": "entrance-cover",
+    "catalogNumber": "COVER · 01",
+    "title": "Sanctuary of Morning Glass",
+    "subtitle": "神圣的邮宝港sai",
+    "category": "ai-art",
+    "categoryBadge": "首页封面",
+    "published": true,
+    "createdAt": "2026.11.23",
+    "aspectRatio": "3:4",
+    "frameVariant": "hero-museum",
+    "description": "Translucent architectural arches bathed in early morning mist, exploring weightless spatial geometry and pearl-tinted refraction.",
+    "isPlaceholder": false,
+    "image": {
+      "display": "/media/studio/c47e2e1d3165d3173688a488fce38091dce141f6f11d8479aaa75aae516f75f5.webp",
+      "full": "/media/studio/7f9acb14cfb5fd02577195afdb17b7d0ccf676a013e031d59cca9ff4d449344c.webp",
+      "srcSet": "/media/studio/c47e2e1d3165d3173688a488fce38091dce141f6f11d8479aaa75aae516f75f5.webp 960w",
+      "width": 960,
+      "height": 960,
+      "dominantTint": "#555555",
+      "alt": "Sanctuary of Morning Glass"
+    },
+    "aiMeta": {
+      "generator": "NovelAI Diffusion",
+      "model": "NAI Diffusion V4 Curated (Sample Placeholder)",
+      "themeTag": "Atmospheric Architecture",
+      "aspectSpec": "900 × 1200 (3:4)",
+      "prompt": "architectural sanctuary, translucent frosted glass arches, morning mist blue skylight, warm cream limestone floor, soft volumetric refraction, minimalist museum atrium, serene atmosphere",
+      "negativePrompt": "dark background, neon lights, harsh contrast, cluttered furniture, oversaturated, blurry details",
+      "publicPromptVisible": true,
+      "seed": 2026031401,
+      "steps": 28,
+      "sampler": "Euler Ancestral",
+      "cfgScale": 5.5,
+      "generatedAt": "2026.03",
+      "curatorNote": "Sample archive metadata for Batch D frame-back inspection. Replace with actual generation parameters when substituting real NovelAI work."
+    }
+  }
+}

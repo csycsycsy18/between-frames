@@ -1,3 +1,4 @@
+import { siteCopy, siteNavigation } from '../../content/visitor-site.ts';
 import styles from './GalleryFooter.module.css';
 
 export interface GalleryFooterProps {
@@ -7,14 +8,6 @@ export interface GalleryFooterProps {
   isReducedMotion: boolean;
   onSelectZone: (zoneId: string) => void;
 }
-
-const FOOTER_ROOMS = [
-  { id: 'entrance', label: '01 · Entrance' },
-  { id: 'atrium', label: '02 · Atrium Hall' },
-  { id: 'ai-art', label: '03 · Wing I (AI Art)' },
-  { id: 'photography', label: '04 · Wing II (Photography)' },
-  { id: 'about', label: '05 · Curator Pavilion' },
-] as const;
 
 export function GalleryFooter({
   siteTitle,
@@ -41,14 +34,14 @@ export function GalleryFooter({
             className={styles.navGroup}
             aria-label="Footer Spatial Room Index"
           >
-            {FOOTER_ROOMS.map((room) => (
+            {siteNavigation.map((room) => (
               <button
                 key={room.id}
                 type="button"
                 className={styles.footerNavBtn}
                 onClick={() => onSelectZone(room.id)}
               >
-                {room.label}
+                {room.footerLabel}
               </button>
             ))}
 
@@ -57,7 +50,7 @@ export function GalleryFooter({
               className={styles.returnTopBtn}
               onClick={() => onSelectZone('entrance')}
             >
-              ↑ Return to Entrance
+              {siteCopy.footer.returnTop}
             </button>
           </nav>
         </div>
@@ -65,7 +58,7 @@ export function GalleryFooter({
         <div className={styles.bottomLedgerRow}>
           <div className={styles.ledgerMeta}>
             <span>
-              © {currentYear} {siteTitle} · Personal Digital Art Museum
+              © {currentYear} {siteTitle} · {siteCopy.footer.subtitle}
             </span>
             <span className={styles.ledgerDot} aria-hidden="true">
               ·
@@ -81,7 +74,7 @@ export function GalleryFooter({
           </div>
 
           <span>
-            Warm Cream Limestone · Mist Blue Glass · Tactile Pearl Frames
+            {siteCopy.footer.materials}
           </span>
         </div>
       </div>

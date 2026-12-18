@@ -1,3 +1,4 @@
+import { siteCopy } from '../../content/visitor-site.ts';
 import { useRef } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
@@ -238,200 +239,186 @@ export function AtriumHall({
         {/* Atrium Header & Architectural Axis */}
         <div ref={headerRef} className={styles.atriumHeader}>
           <div className={styles.axisConnector} aria-hidden="true" />
-          <span className={styles.roomIndexBadge}>
-            ROOM 02 · THE CENTRAL GLASS ATRIUM
-          </span>
-          <h2 id="atrium-hall-title" className={styles.atriumTitle}>
-            Two Curated Wings of Light &amp; Stillness
-          </h2>
-          <p className={styles.atriumSubtitle}>
-            步入雾蓝天光与奶油白拱廊交汇的中央分流展厅。在这里，空间向左右两翼延展：左翼呈献
-            NovelAI 幻境插画沙龙，右翼通往克制留白的个人纪实与光影摄影长廊。
-          </p>
+          <span className={styles.roomIndexBadge}>{siteCopy.atrium.eyebrow}</span>
+          <h2 id="atrium-hall-title" className={styles.atriumTitle}>{siteCopy.atrium.title}</h2>
+          <p className={styles.atriumSubtitle}>{siteCopy.atrium.intro}</p>
         </div>
 
         {/* CSS 3D Colonnade Vault & Dual Wing Portals */}
-        <div ref={vaultStageRef} className={styles.atriumVaultStage}>
-          <div className={styles.vaultColonnadeArch}>
-            <div className={styles.vaultTopHorizon}>
-              <span>ARCHITECTURAL PERSPECTIVE VAULT · 1.00 → 1.08 DEPTH</span>
-              <span>SELECT AN EXHIBITION WING OR CONTINUE SCROLLING</span>
-            </div>
+        {(siteCopy.visible['ai-art'] || siteCopy.visible.photography) && (
+          <div ref={vaultStageRef} className={styles.atriumVaultStage}>
+            <div className={styles.vaultColonnadeArch}>
+              <div className={styles.vaultTopHorizon}>
+                <span>ARCHITECTURAL PERSPECTIVE VAULT · 1.00 → 1.08 DEPTH</span>
+                <span>SELECT AN EXHIBITION WING OR CONTINUE SCROLLING</span>
+              </div>
 
-            <div className={styles.portalsGrid}>
-              {/* ============================================================
-                  LEFT PORTAL: WING I — AI ART (NovelAI)
-                  ============================================================ */}
-              <article
-                id="wing-portal-ai"
-                ref={leftPortalRef}
-                className={`${styles.wingPortalCard} ${styles.wingPortalAi}`}
-                aria-labelledby="portal-ai-title"
-              >
-                <div className={styles.portalTopMeta}>
-                  <span className={`${styles.wingBadge} ${styles.wingBadgeAi}`}>
-                    WING I · SALON OF IMAGINED REALMS
-                  </span>
-                  <span className={styles.wingCountTag}>
-                    {formatArchiveNumber(aiArtworks.length)}{' '}
-                    {aiArtworks.length === 1 ? 'PLATE' : 'PLATES'} · NOVELAI
-                  </span>
-                </div>
-
-                <div className={styles.portalHeaderBlock}>
-                  <span className={styles.portalWingSub}>
-                    Asymmetric Salon Matrix · 幻境插画馆
-                  </span>
-                  <h3 id="portal-ai-title" className={styles.portalWingTitle}>
-                    AI Art — Ethereal Architecture &amp; Light
-                  </h3>
-                  <p className={styles.portalCuratorNote}>
-                    以非对称沙龙画框矩阵陈列 NovelAI
-                    生成作品。通过紧凑珍珠白内衬、悬停微倾角与银蓝环境色晕，展现超现实建筑与晨光静物的呼吸感。
-                  </p>
-                </div>
-
-                {aiPortalArtwork && (
-                  <div className={styles.portalFrameShowcase}>
-                    <div className={styles.portalFrameInnerAi}>
-                      <ArtworkFrame
-                        artwork={aiPortalArtwork}
-                        isReducedMotion={isReducedMotion}
-                        onSelect={onSelectArtwork}
-                      />
+              <div className={styles.portalsGrid}>
+                {/* ============================================================
+                    LEFT PORTAL: WING I — AI ART (NovelAI)
+                    ============================================================ */}
+                {siteCopy.visible['ai-art'] && (
+                  <article
+                    id="wing-portal-ai"
+                    ref={leftPortalRef}
+                    className={`${styles.wingPortalCard} ${styles.wingPortalAi}`}
+                    aria-labelledby="portal-ai-title"
+                  >
+                    <div className={styles.portalTopMeta}>
+                      <span className={`${styles.wingBadge} ${styles.wingBadgeAi}`}>
+                        WING I · SALON OF IMAGINED REALMS
+                      </span>
+                      <span className={styles.wingCountTag}>
+                        {formatArchiveNumber(aiArtworks.length)}{' '}
+                        {aiArtworks.length === 1 ? 'PLATE' : 'PLATES'} · NOVELAI
+                      </span>
                     </div>
-                  </div>
+
+                    <div className={styles.portalHeaderBlock}>
+                      <span className={styles.portalWingSub}>{siteCopy.atrium.aiSubtitle}</span>
+                      <h3 id="portal-ai-title" className={styles.portalWingTitle}>{siteCopy.atrium.aiTitle}</h3>
+                      <p className={styles.portalCuratorNote}>{siteCopy.atrium.aiIntro}</p>
+                    </div>
+
+                    {aiPortalArtwork && (
+                      <div className={styles.portalFrameShowcase}>
+                        <div className={styles.portalFrameInnerAi}>
+                          <ArtworkFrame
+                            artwork={aiPortalArtwork}
+                            isReducedMotion={isReducedMotion}
+                            onSelect={onSelectArtwork}
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    <div className={styles.collectionRoster}>
+                      <div className={styles.rosterHeader}>
+                        <span>WING I ARCHIVE ROSTER</span>
+                        <span>
+                          {aiArtworks.length > 0
+                            ? Array.from(
+                                new Set(aiArtworks.map((item) => item.aspectRatio))
+                              ).join(' · ')
+                            : 'CURATION IN PREPARATION'}
+                        </span>
+                      </div>
+                      <div className={styles.rosterChips}>
+                        {aiArtworks.map((item) => (
+                          <span key={item.id} className={styles.rosterChip}>
+                            <span className={styles.rosterChipCode}>
+                              {item.catalogNumber.replace('ARC · ', '')}
+                            </span>
+                            <span>{item.title}</span>
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className={styles.portalFooter}>
+                      <span className={styles.portalSpatialSpec}>
+                        12-Column Asymmetric Salon Layout
+                      </span>
+                      <button
+                        type="button"
+                        className={styles.enterWingBtn}
+                        onClick={() => onEnterWing('ai-art')}
+                      >
+                        <span>{siteCopy.atrium.aiEnter}</span>
+                        <span aria-hidden="true">→</span>
+                      </button>
+                    </div>
+                  </article>
                 )}
 
-                <div className={styles.collectionRoster}>
-                  <div className={styles.rosterHeader}>
-                    <span>WING I ARCHIVE ROSTER</span>
-                    <span>
-                      {aiArtworks.length > 0
-                        ? Array.from(
-                            new Set(aiArtworks.map((item) => item.aspectRatio))
-                          ).join(' · ')
-                        : 'CURATION IN PREPARATION'}
-                    </span>
-                  </div>
-                  <div className={styles.rosterChips}>
-                    {aiArtworks.map((item) => (
-                      <span key={item.id} className={styles.rosterChip}>
-                        <span className={styles.rosterChipCode}>
-                          {item.catalogNumber.replace('ARC · ', '')}
-                        </span>
-                        <span>{item.title}</span>
+                {/* ============================================================
+                    RIGHT PORTAL: WING II — PHOTOGRAPHY
+                    ============================================================ */}
+                {siteCopy.visible.photography && (
+                  <article
+                    id="wing-portal-photo"
+                    ref={rightPortalRef}
+                    className={`${styles.wingPortalCard} ${styles.wingPortalPhoto}`}
+                    aria-labelledby="portal-photo-title"
+                  >
+                    <div className={styles.portalTopMeta}>
+                      <span
+                        className={`${styles.wingBadge} ${styles.wingBadgePhoto}`}
+                      >
+                        WING II · CORRIDOR OF CAPTURED LIGHT
                       </span>
-                    ))}
-                  </div>
-                </div>
-
-                <div className={styles.portalFooter}>
-                  <span className={styles.portalSpatialSpec}>
-                    12-Column Asymmetric Salon Layout
-                  </span>
-                  <button
-                    type="button"
-                    className={styles.enterWingBtn}
-                    onClick={() => onEnterWing('ai-art')}
-                  >
-                    <span>Enter AI Art Wing</span>
-                    <span aria-hidden="true">→</span>
-                  </button>
-                </div>
-              </article>
-
-              {/* ============================================================
-                  RIGHT PORTAL: WING II — PHOTOGRAPHY
-                  ============================================================ */}
-              <article
-                id="wing-portal-photo"
-                ref={rightPortalRef}
-                className={`${styles.wingPortalCard} ${styles.wingPortalPhoto}`}
-                aria-labelledby="portal-photo-title"
-              >
-                <div className={styles.portalTopMeta}>
-                  <span
-                    className={`${styles.wingBadge} ${styles.wingBadgePhoto}`}
-                  >
-                    WING II · CORRIDOR OF CAPTURED LIGHT
-                  </span>
-                  <span className={styles.wingCountTag}>
-                    {formatArchiveNumber(photoArtworks.length)}{' '}
-                    {photoArtworks.length === 1 ? 'PLATE' : 'PLATES'} · STILL
-                    FRAME
-                  </span>
-                </div>
-
-                <div className={styles.portalHeaderBlock}>
-                  <span className={styles.portalWingSub}>
-                    Editorial Collector Corridor · 光影摄影廊
-                  </span>
-                  <h3
-                    id="portal-photo-title"
-                    className={styles.portalWingTitle}
-                  >
-                    Photography — Quiet Horizon &amp; Stone
-                  </h3>
-                  <p className={styles.portalCuratorNote}>
-                    采用加宽象牙白典藏卡纸与充裕留白，构建杂志式横向浏览长廊。记录破晓水境、建筑几何切光与静谧的自然时刻。
-                  </p>
-                </div>
-
-                {photoPortalArtwork && (
-                  <div className={styles.portalFrameShowcase}>
-                    <div className={styles.portalFrameInnerPhoto}>
-                      <ArtworkFrame
-                        artwork={photoPortalArtwork}
-                        isReducedMotion={isReducedMotion}
-                        onSelect={onSelectArtwork}
-                      />
+                      <span className={styles.wingCountTag}>
+                        {formatArchiveNumber(photoArtworks.length)}{' '}
+                        {photoArtworks.length === 1 ? 'PLATE' : 'PLATES'} · STILL
+                        FRAME
+                      </span>
                     </div>
-                  </div>
-                )}
 
-                <div className={styles.collectionRoster}>
-                  <div className={styles.rosterHeader}>
-                    <span>WING II ARCHIVE ROSTER</span>
-                    <span>
-                      {photoArtworks.length > 0
-                        ? Array.from(
-                            new Set(
-                              photoArtworks.map((item) => item.aspectRatio)
-                            )
-                          ).join(' · ')
-                        : 'CURATION IN PREPARATION'}
-                    </span>
-                  </div>
-                  <div className={styles.rosterChips}>
-                    {photoArtworks.map((item) => (
-                      <span key={item.id} className={styles.rosterChip}>
-                        <span className={styles.rosterChipCode}>
-                          {item.catalogNumber.replace('ARC · ', '')}
+                    <div className={styles.portalHeaderBlock}>
+                      <span className={styles.portalWingSub}>{siteCopy.atrium.photoSubtitle}</span>
+                      <h3
+                        id="portal-photo-title"
+                        className={styles.portalWingTitle}
+                      >{siteCopy.atrium.photoTitle}</h3>
+                      <p className={styles.portalCuratorNote}>{siteCopy.atrium.photoIntro}</p>
+                    </div>
+
+                    {photoPortalArtwork && (
+                      <div className={styles.portalFrameShowcase}>
+                        <div className={styles.portalFrameInnerPhoto}>
+                          <ArtworkFrame
+                            artwork={photoPortalArtwork}
+                            isReducedMotion={isReducedMotion}
+                            onSelect={onSelectArtwork}
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    <div className={styles.collectionRoster}>
+                      <div className={styles.rosterHeader}>
+                        <span>WING II ARCHIVE ROSTER</span>
+                        <span>
+                          {photoArtworks.length > 0
+                            ? Array.from(
+                                new Set(
+                                  photoArtworks.map((item) => item.aspectRatio)
+                                )
+                              ).join(' · ')
+                            : 'CURATION IN PREPARATION'}
                         </span>
-                        <span>{item.title}</span>
-                      </span>
-                    ))}
-                  </div>
-                </div>
+                      </div>
+                      <div className={styles.rosterChips}>
+                        {photoArtworks.map((item) => (
+                          <span key={item.id} className={styles.rosterChip}>
+                            <span className={styles.rosterChipCode}>
+                              {item.catalogNumber.replace('ARC · ', '')}
+                            </span>
+                            <span>{item.title}</span>
+                          </span>
+                        ))}
+                      </div>
+                    </div>
 
-                <div className={styles.portalFooter}>
-                  <span className={styles.portalSpatialSpec}>
-                    Desktop Scroll Corridor · Mobile Touch Snap
-                  </span>
-                  <button
-                    type="button"
-                    className={styles.enterWingBtn}
-                    onClick={() => onEnterWing('photography')}
-                  >
-                    <span>Enter Photography Wing</span>
-                    <span aria-hidden="true">→</span>
-                  </button>
-                </div>
-              </article>
+                    <div className={styles.portalFooter}>
+                      <span className={styles.portalSpatialSpec}>
+                        Desktop Scroll Corridor · Mobile Touch Snap
+                      </span>
+                      <button
+                        type="button"
+                        className={styles.enterWingBtn}
+                        onClick={() => onEnterWing('photography')}
+                      >
+                        <span>{siteCopy.atrium.photoEnter}</span>
+                        <span aria-hidden="true">→</span>
+                      </button>
+                    </div>
+                  </article>
+                )}
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </div>
     </section>
   );

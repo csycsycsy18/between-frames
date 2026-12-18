@@ -324,7 +324,8 @@
 /* Layer 3: Canvas Viewport with locked aspect-ratio (Zero CLS, 100% Unobstructed) */
 .canvasViewport {
   position: relative;
-  width: 100%;
+  width: var(--artwork-canvas-width, 100%);
+  margin-inline: auto;
   aspect-ratio: var(--artwork-aspect, 3 / 4);
   border-radius: var(--radius-frame-inner);
   overflow: hidden;
@@ -693,3 +694,36 @@
     font-size: 0.64rem;
   }
 }
+
+/* Moving highlights are confined to the bevel. The image viewport keeps its original color. */
+.frameFaceFront::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset calc(var(--rim-x, 0) * 1px) calc(var(--rim-y, 0) * 1px) 2px var(--border-pearl-spec),
+    inset calc(var(--rim-x, 0) * -0.65px) calc(var(--rim-y, 0) * -0.65px) 2px var(--border-arch-strong);
+  transition: box-shadow 180ms var(--ease-out-quart);
+}
+.matboardPassepartout {
+  box-shadow: inset calc(var(--rim-x, 0) * -0.65px) calc(var(--rim-y, 0) * -0.65px) 3px -1px var(--border-arch-strong);
+  transition: box-shadow 180ms var(--ease-out-quart);
+}
+.wallShadow {
+  position: absolute;
+  inset: 12% 5% 1%;
+  border-radius: var(--radius-frame-inner);
+  background: var(--text-stone-muted);
+  filter: blur(12px);
+  opacity: .17;
+  transform: translateY(7px);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .frameFaceFront::after, .matboardPassepartout { transition: none; }
+}
+:global(html[data-motion='reduced']) .frameFaceFront::after,
+:global(html[data-motion='reduced']) .matboardPassepartout { transition: none; }

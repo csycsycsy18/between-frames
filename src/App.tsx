@@ -1,3 +1,6 @@
+import { siteAnchor, siteZoneVisible, type SiteZone } from './content/site-copy.ts';
+import { portfolio, siteCopy, siteNavigation } from './content/visitor-site.ts';
+import { ExperienceSection, ProjectsSection } from './components/sections/PortfolioSections.tsx';
 import {
   lazy,
   Suspense,
@@ -11,7 +14,8 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ARTWORK_CATEGORIES, type ArtworkItem } from './types/gallery';
 import {
-  ARTWORKS_COLLECTION,
+  ENTRANCE_COVER,
+  getEntranceArtwork,
   getPublishedArtworks,
   getPublishedArtworksByCategory,
 } from './data/artworks';
@@ -51,6 +55,11 @@ function getLayoutOffsetTop(element: HTMLElement): number {
   return top;
 }
 
+const scrollOffsets: Record<SiteZone, number> = {
+  entrance: 0, atrium: 0.45, 'ai-art': 0.38, photography: 0.38,
+  projects: 0.38, experience: 0.38, about: 0.42,
+};
+
 export function App() {
   const { isReducedMotion, isAmbientReduced, toggleReducedMotion } =
     useReducedMotion();
@@ -63,6 +72,8 @@ export function App() {
     'subtle' | 'balanced' | 'luminous'
   >('balanced');
 
+  const navigationDestination = useRef<number | null>(null);
+  const lastGalleryHash = useRef<string | undefined>(undefined);
   const isProgrammaticScrollRef = useRef<boolean>(false);
   const abortCleanupRef = useRef<(() => void) | null>(null);
 
@@ -74,23 +85,21 @@ export function App() {
     };
   }, []);
 
-  const publishedArtworks = useMemo(() => getPublishedArtworks(), []);
+  const publishedArtworks = useMemo(() => getPublishedArtworks().filter(({ category }) =>
+    siteZoneVisible(siteCopy, category)), []);
 
   const aiArtworks = useMemo(
-    () => getPublishedArtworksByCategory(ARTWORK_CATEGORIES.AI_ART),
-    []
+    () => getPublishedArtworksByCategory(ARTWORK_CATEGORIES.AI_ART, publishedArtworks),
+    [publishedArtworks]
   );
 
   const photoArtworks = useMemo(
-    () => getPublishedArtworksByCategory(ARTWORK_CATEGORIES.PHOTOGRAPHY),
-    []
+    () => getPublishedArtworksByCategory(ARTWORK_CATEGORIES.PHOTOGRAPHY, publishedArtworks),
+    [publishedArtworks]
   );
 
   const entranceArtwork = useMemo(
-    () =>
-      publishedArtworks.find((item) => item.featuredInEntrance) ??
-      publishedArtworks[0] ??
-      ARTWORKS_COLLECTION[0],
+    () => ENTRANCE_COVER === undefined ? getEntranceArtwork(publishedArtworks) : ENTRANCE_COVER,
     [publishedArtworks]
   );
 
@@ -110,14 +119,15 @@ export function App() {
 
   const {
     activeArtwork,
+    isCover,
     activeIndex,
     totalCount,
-    openArtwork,
+    openArtwork: showArtwork,
     closeArtwork,
     selectNextArtwork,
     selectPreviousArtwork,
     getSourceAnchorElement,
-  } = useArtworkNavigation(publishedArtworks);
+  } = useArtworkNavigation(publishedArtworks, ENTRANCE_COVER);
 
   const { gyroStatus, toggleGyroscope } = useGyroscopeController({
     isReducedMotion,
@@ -125,7 +135,7 @@ export function App() {
   });
 
   const scrollToElementById = useCallback(
-    (targetId: string) => {
+    (targetId: string, immediate = false) => {
       const target = document.getElementById(targetId);
       if (!target) {
         return;
@@ -151,8 +161,9 @@ export function App() {
         document.documentElement.scrollHeight - window.innerHeight
       );
       const destinationY = Math.min(rawTargetY, maxScrollY);
+      navigationDestination.current = destinationY;
 
-      if (isReducedMotion) {
+      if (isReducedMotion || immediate) {
         isProgrammaticScrollRef.current = false;
         window.scrollTo({ top: destinationY, behavior: 'auto' });
         ScrollTrigger.update();
@@ -212,11 +223,33 @@ export function App() {
 
   const handleSelectZone = useCallback(
     (zoneId: string) => {
+      if (!document.getElementById(zoneId)) return;
       setActiveZone(zoneId);
       scrollToElementById(zoneId);
     },
     [scrollToElementById]
   );
+
+  useEffect(() => {
+    if (isAtelierOpen) return;
+    const followHash = () => {
+      const hash = window.location.hash;
+      const zone = siteAnchor(siteCopy, hash, portfolio);
+      lastGalleryHash.current = zone ? '#' + zone : hash;
+      if (!zone) return;
+      if (hash !== '#' + zone) window.history.replaceState(window.history.state, '', '#' + zone);
+      setActiveZone(zone);
+      scrollToElementById(zone, true);
+    };
+    const frame = window.requestAnimationFrame(() => {
+      if (window.location.hash !== lastGalleryHash.current) followHash();
+    });
+    window.addEventListener('hashchange', followHash);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener('hashchange', followHash);
+    };
+  }, [isAtelierOpen, scrollToElementById]);
 
   const handleToggleAtelier = () => {
     abortCleanupRef.current?.();
@@ -229,6 +262,7 @@ export function App() {
     setIsAtelierOpen((prev) => {
       const next = !prev;
       setActiveZone(next ? 'overview' : 'entrance');
+      navigationDestination.current = null;
       window.scrollTo({ top: 0, behavior: 'auto' });
       return next;
     });
@@ -240,6 +274,13 @@ export function App() {
     },
     [handleSelectZone]
   );
+
+  const openArtwork = useCallback<typeof showArtwork>((artwork, trigger, collection) => {
+    // Keep the opening position even if the visitor opens a frame during wing navigation.
+    if (isProgrammaticScrollRef.current) gsap.killTweensOf(window);
+    showArtwork(artwork, trigger, collection);
+  }, [showArtwork]);
+
 
   const handleSelectGlobalArtwork = useCallback(
     (artwork: ArtworkItem, triggerEl?: HTMLElement | null) => {
@@ -273,26 +314,12 @@ export function App() {
     }
 
     let rafId: number | null = null;
-    let cachedOffsets = {
-      atrium: 0,
-      aiArt: 0,
-      photo: 0,
-      about: 0,
-      viewportH: window.innerHeight || 900,
-    };
-
+    let offsets: { id: SiteZone; top: number }[] = [];
     const refreshOffsets = () => {
-      const atriumEl = document.getElementById('atrium');
-      const aiArtEl = document.getElementById('ai-art');
-      const photoEl = document.getElementById('photography');
-      const aboutEl = document.getElementById('about');
-      cachedOffsets = {
-        atrium: atriumEl ? getLayoutOffsetTop(atriumEl) : 0,
-        aiArt: aiArtEl ? getLayoutOffsetTop(aiArtEl) : 0,
-        photo: photoEl ? getLayoutOffsetTop(photoEl) : 0,
-        about: aboutEl ? getLayoutOffsetTop(aboutEl) : 0,
-        viewportH: window.innerHeight || 900,
-      };
+      offsets = siteNavigation.flatMap(({ id }) => {
+        const element = document.getElementById(id);
+        return id !== 'entrance' && element ? [{ id, top: getLayoutOffsetTop(element) }] : [];
+      });
     };
 
     refreshOffsets();
@@ -304,17 +331,14 @@ export function App() {
       }
 
       const scrollY = window.scrollY;
-      const { atrium, aiArt, photo, about, viewportH } = cachedOffsets;
-
-      let nextZone = 'entrance';
-      if (about > 0 && scrollY >= about - viewportH * 0.42) {
-        nextZone = 'about';
-      } else if (photo > 0 && scrollY >= photo - viewportH * 0.38) {
-        nextZone = 'photography';
-      } else if (aiArt > 0 && scrollY >= aiArt - viewportH * 0.38) {
-        nextZone = 'ai-art';
-      } else if (atrium > 0 && scrollY >= atrium - viewportH * 0.45) {
-        nextZone = 'atrium';
+      if (navigationDestination.current !== null) {
+        if (Math.abs(scrollY - navigationDestination.current) < 2) return;
+        navigationDestination.current = null;
+      }
+      const viewport = window.innerHeight || 900;
+      let nextZone: SiteZone = 'entrance';
+      for (const { id, top } of offsets) {
+        if (top > 0 && scrollY >= top - viewport * scrollOffsets[id]) nextZone = id;
       }
 
       setActiveZone((prev) => (prev === nextZone ? prev : nextZone));
@@ -378,6 +402,7 @@ export function App() {
             {/* 5.1 Entrance — Immersive Hero & Layered Pointer Parallax */}
             <EntranceHero
               featuredArtwork={entranceArtwork}
+              isIndependentCover={Boolean(ENTRANCE_COVER)}
               totalPublishedCount={publishedArtworks.length}
               isReducedMotion={isReducedMotion}
               onNavigateSection={handleSelectZone}
@@ -385,41 +410,52 @@ export function App() {
             />
 
             {/* 5.2 Atrium — Central Glass Hall & Dual Wing Portals */}
-            <AtriumHall
-              aiPortalArtwork={aiPortalArtwork}
-              photoPortalArtwork={photoPortalArtwork}
-              aiArtworks={aiArtworks}
-              photoArtworks={photoArtworks}
-              isReducedMotion={isReducedMotion}
-              onEnterWing={handleEnterWing}
-              onSelectArtwork={handleSelectGlobalArtwork}
-            />
+            {siteCopy.visible.atrium && (
+              <AtriumHall
+                aiPortalArtwork={aiPortalArtwork}
+                photoPortalArtwork={photoPortalArtwork}
+                aiArtworks={aiArtworks}
+                photoArtworks={photoArtworks}
+                isReducedMotion={isReducedMotion}
+                onEnterWing={handleEnterWing}
+                onSelectArtwork={handleSelectGlobalArtwork}
+              />
+            )}
 
             {/* 5.3 Wing I — AI Art · NovelAI Asymmetric Salon */}
-            <AiArtWing
-              artworks={aiArtworks}
-              isReducedMotion={isReducedMotion}
-              onSelectArtwork={handleSelectAiArtwork}
-              onNavigateToPhotography={() => handleSelectZone('photography')}
-            />
+            {siteCopy.visible['ai-art'] && (
+              <AiArtWing
+                artworks={aiArtworks}
+                isReducedMotion={isReducedMotion}
+                onSelectArtwork={handleSelectAiArtwork}
+                onNavigateToPhotography={siteCopy.visible.photography ? () => handleSelectZone('photography') : undefined}
+              />
+            )}
 
             {/* 5.4 Wing II — Photography Horizontal Collector Corridor */}
-            <PhotographyWing
-              artworks={photoArtworks}
-              isReducedMotion={isReducedMotion}
-              onSelectArtwork={handleSelectPhotoArtwork}
-            />
+            {siteCopy.visible.photography && (
+              <PhotographyWing
+                artworks={photoArtworks}
+                isReducedMotion={isReducedMotion}
+                onSelectArtwork={handleSelectPhotoArtwork}
+              />
+            )}
+
+            {portfolio && portfolio.projects.length > 0 && <ProjectsSection projects={portfolio.projects} />}
+            {portfolio && portfolio.experiences.length > 0 && <ExperienceSection experiences={portfolio.experiences} />}
 
             {/* 5.5 Room 05 — Curator & Creative Space (About Pavilion) */}
-            <AboutSpace
-              profile={CURATOR_PROFILE}
-              totalArtworksCount={publishedArtworks.length}
-              aiArtworksCount={aiArtworks.length}
-              photoArtworksCount={photoArtworks.length}
-              isReducedMotion={isReducedMotion}
-              onNavigateZone={handleSelectZone}
-              onOpenAtelier={handleToggleAtelier}
-            />
+            {siteCopy.visible.about && (
+              <AboutSpace
+                profile={CURATOR_PROFILE}
+                totalArtworksCount={publishedArtworks.length}
+                aiArtworksCount={aiArtworks.length}
+                photoArtworksCount={photoArtworks.length}
+                isReducedMotion={isReducedMotion}
+                onNavigateZone={handleSelectZone}
+                onOpenAtelier={handleToggleAtelier}
+              />
+            )}
           </main>
 
           <GalleryFooter
@@ -432,6 +468,7 @@ export function App() {
 
           <ArtworkViewer
             artwork={activeArtwork}
+            isCover={isCover}
             activeIndex={activeIndex}
             totalCount={totalCount}
             isReducedMotion={isReducedMotion}

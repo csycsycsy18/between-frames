@@ -12,7 +12,7 @@ import {
   type ArtworkItem,
 } from '../../types/gallery';
 import { useArtworkFrameGyroscope } from '../../hooks/useGyroscopeParallax';
-import { resolveArtworkArchive } from '../../utils/imageAssets';
+import { resolveArtworkAlt, resolveArtworkArchive } from '../../utils/imageAssets';
 import styles from './ArtworkFrame.module.css';
 
 function FrameExpandSvgIcon() {
@@ -79,6 +79,7 @@ export function ArtworkFrame({
   const outerAnchorRef = useRef<HTMLDivElement>(null);
   const perspectiveStageRef = useRef<HTMLDivElement>(null);
   const hoverTiltStageRef = useRef<HTMLDivElement>(null);
+  const shadowRef = useRef<HTMLSpanElement>(null);
   const flipperRef = useRef<HTMLDivElement>(null);
   const frontTriggerRef = useRef<HTMLDivElement>(null);
   const backSurfaceRef = useRef<HTMLDivElement>(null);
@@ -104,15 +105,19 @@ export function ArtworkFrame({
   const [imgFailed, setImgFailed] = useState(false);
   const [imgLoaded, setImgLoaded] = useState(false);
   const [prevArtworkId, setPrevArtworkId] = useState(artwork.id);
-  const [prevDisplayUrl, setPrevDisplayUrl] = useState(artwork.image.display);
+  const imageSources = artwork.image.display + '\0' + (artwork.image.srcSet ?? '');
+  const [prevImageSources, setPrevImageSources] = useState(imageSources);
+  const imageSizes = /[\t\n\f\r ][1-9]\d*w[\t\n\f\r ]*(?:,|$)/u.test(artwork.image.srcSet ?? '')
+    ? (priority ? '' : 'auto, ') + '(max-width: 767px) 100vw, 50vw'
+    : undefined;
 
   if (artwork.id !== prevArtworkId) {
     setPrevArtworkId(artwork.id);
     setIsFlipped(false);
   }
 
-  if (artwork.image.display !== prevDisplayUrl) {
-    setPrevDisplayUrl(artwork.image.display);
+  if (imageSources !== prevImageSources) {
+    setPrevImageSources(imageSources);
     setImgFailed(false);
     setImgLoaded(false);
   }
@@ -300,7 +305,12 @@ export function ArtworkFrame({
         return undefined;
       }
 
+      const resetLight = () => {
+        tiltEl.style.removeProperty('--rim-x');
+        tiltEl.style.removeProperty('--rim-y');
+      };
       const resetTransforms = () => {
+        resetLight();
         gsap.set(tiltEl, {
           rotationX: 0,
           rotationY: 0,
@@ -413,6 +423,8 @@ export function ArtworkFrame({
             );
 
             // Subtle, controlled 3D tilt (clamped within ±4.8 deg to avoid dizziness)
+            tiltEl.style.setProperty('--rim-x', String(-relX * 6));
+            tiltEl.style.setProperty('--rim-y', String(-relY * 6));
             rotYTo(relX * 9.6);
             rotXTo(-relY * 9.6);
             frameYTo(-7);
@@ -428,6 +440,7 @@ export function ArtworkFrame({
 
           const onPointerLeave = () => {
             cachedStageRect = null;
+            resetLight();
             rotYTo(0);
             rotXTo(0);
             frameYTo(0);
@@ -445,6 +458,7 @@ export function ArtworkFrame({
           tiltEl.addEventListener('pointerleave', onPointerLeave);
 
           return () => {
+            resetLight();
             tiltEl.removeEventListener('pointerenter', onPointerEnter);
             tiltEl.removeEventListener('pointermove', onPointerMove);
             tiltEl.removeEventListener('pointerleave', onPointerLeave);
@@ -608,11 +622,14 @@ export function ArtworkFrame({
   useGSAP(
     () => {
       const flipperEl = flipperRef.current;
-      if (!flipperEl) {
+      const shadow = shadowRef.current;
+      if (!flipperEl || !shadow) {
         return;
       }
 
       if (isReducedMotion) {
+        shadow.style.removeProperty('opacity');
+        shadow.style.removeProperty('transform');
         gsap.killTweensOf(flipperEl);
         gsap.set(flipperEl, {
           rotationY: 0,
@@ -622,8 +639,19 @@ export function ArtworkFrame({
         return;
       }
 
+      const targetAngle = isFlipped ? 180 : 0;
+      const angle = () => Number(gsap.getProperty(flipperEl, 'rotationY'));
+      if (angle() === targetAngle) {
+        gsap.killTweensOf(flipperEl, 'rotationY');
+        return;
+      }
       gsap.to(flipperEl, {
-        rotationY: isFlipped ? 180 : 0,
+        rotationY: targetAngle,
+        onUpdate: () => {
+          const breadth = Math.abs(Math.cos(angle() * Math.PI / 180));
+          shadow.style.transform = `translateY(7px) scaleX(${0.09 + 0.91 * breadth})`;
+          shadow.style.opacity = String(0.045 + 0.125 * breadth);
+        },
         duration: 0.58,
         ease: 'power3.out',
         overwrite: true,
@@ -676,6 +704,7 @@ export function ArtworkFrame({
         className={styles.frameViewportAnchor}
         data-artwork-frame-id={artwork.id}
       >
+        <span ref={shadowRef} className={styles.wallShadow} aria-hidden="true" />
         <div ref={perspectiveStageRef} className={styles.perspectiveStage}>
           <div ref={hoverTiltStageRef} className={styles.hoverTiltStage}>
             <div
@@ -746,8 +775,11 @@ export function ArtworkFrame({
                       <div ref={imageWrapRef} className={styles.imageMotionWrap}>
                         {!showFallbackPlate ? (
                           <img
+                            key={imageSources}
                             src={artwork.image.display}
-                            alt={`${artwork.title} — ${artwork.subtitle}`}
+                            srcSet={artwork.image.srcSet}
+                            sizes={imageSizes}
+                            alt={resolveArtworkAlt(artwork)}
                             width={artwork.image.width}
                             height={artwork.image.height}
                             draggable={false}
@@ -951,8 +983,7 @@ export function ArtworkFrame({
 
                     {archive.isPlaceholder && (
                       <p className={styles.backArchivalNotice}>
-                        Sample placeholder record — replace with real work &amp;
-                        metadata in <code>src/data/artworks.ts</code>.
+                        示例作品
                       </p>
                     )}
                   </div>

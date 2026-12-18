@@ -1,3 +1,4 @@
+import { siteCopy } from '../../content/visitor-site.ts';
 import { useRef } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
@@ -8,10 +9,11 @@ import { ArtworkFrame } from '../frame/ArtworkFrame';
 import styles from './EntranceHero.module.css';
 
 export interface EntranceHeroProps {
-  /** Featured focal artwork for the Entrance room (`ai-01`) */
-  featuredArtwork: ArtworkItem;
+  /** Null explicitly clears the frame; undefined is the empty legacy collection. */
+  featuredArtwork: ArtworkItem | null | undefined;
+  isIndependentCover: boolean;
   /** Total published artworks across all wings (dynamically computed, never hardcoded) */
-  totalPublishedCount?: number;
+  totalPublishedCount: number;
   /** Effective reduced-motion flag */
   isReducedMotion: boolean;
   /** Smooth navigation handler to Atrium or exhibition wings */
@@ -25,7 +27,8 @@ export interface EntranceHeroProps {
 
 export function EntranceHero({
   featuredArtwork,
-  totalPublishedCount = 12,
+  isIndependentCover,
+  totalPublishedCount,
   isReducedMotion,
   onNavigateSection,
   onSelectArtwork,
@@ -253,65 +256,68 @@ export function EntranceHero({
         >
           <div className={styles.eyebrowRow} data-entrance-reveal="line">
             <span className={styles.eyebrowDot} aria-hidden="true" />
-            <span className={styles.eyebrowText}>
-              PRIVATE DIGITAL ART MUSEUM · EDITION I
-            </span>
+            <span className={styles.eyebrowText}>{siteCopy.entrance.eyebrow}</span>
           </div>
 
           <div className={styles.titleBlock} data-entrance-reveal="line">
             <h1 id="entrance-hero-title" className={styles.heroTitle}>
-              <span className={styles.titleLinePrimary}>Between</span>
+              <span className={styles.titleLinePrimary}>{siteCopy.entrance.titleFirst}</span>
               <span className={styles.titleLineOffset}>
                 <span className={styles.titleRule} aria-hidden="true" />
-                <span className={styles.titleItalicWord}>Frames</span>
-                <span className={styles.titleChineseSub}>光影与画框之间</span>
+                <span className={styles.titleItalicWord}>{siteCopy.entrance.titleSecond}</span>
+                <span className={styles.titleChineseSub}>{siteCopy.entrance.titleChinese}</span>
               </span>
             </h1>
-            <p className={styles.poeticLead}>
-              An archive of imagination, light, and memory.
-            </p>
+            <p className={styles.poeticLead}>{siteCopy.entrance.lead}</p>
           </div>
 
-          <p className={styles.curatorialIntro} data-entrance-reveal="line">
-            一座融合晨雾建筑空间与触感器物的私人数字艺术馆。在这里，NovelAI
-            构建的浮光幻境与个人纪实摄影陈列于奶油白展墙、雾蓝天光穹顶与珍珠白立体画框之间，让每一次驻足与凝视都成为安静的空间漫游。
-          </p>
+          <p className={styles.curatorialIntro} data-entrance-reveal="line">{siteCopy.entrance.intro}</p>
 
-          <div className={styles.actionsRow} data-entrance-reveal="line">
-            <button
-              type="button"
-              className={styles.enterGalleryBtn}
-              onClick={() => onNavigateSection('atrium')}
-            >
-              <span>Enter Gallery</span>
-              <span className={styles.enterBtnArrow} aria-hidden="true">
-                ↓
-              </span>
-            </button>
+          {(siteCopy.visible.atrium || siteCopy.visible['ai-art'] || siteCopy.visible.photography) && (
+            <div className={styles.actionsRow} data-entrance-reveal="line">
+              {siteCopy.visible.atrium && (
+                <button
+                  type="button"
+                  className={styles.enterGalleryBtn}
+                  onClick={() => onNavigateSection('atrium')}
+                >
+                  <span>{siteCopy.entrance.enter}</span>
+                  <span className={styles.enterBtnArrow} aria-hidden="true">
+                    ↓
+                  </span>
+                </button>
+              )}
 
-            <div
-              className={styles.wingQuickGroup}
-              role="group"
-              aria-label="Direct Exhibition Wing Shortcuts"
-            >
-              <button
-                type="button"
-                className={styles.wingQuickBtn}
-                onClick={() => onNavigateSection('ai-art')}
-              >
-                <span className={styles.wingQuickIndex}>WING I</span>
-                <span>AI Art · NovelAI</span>
-              </button>
-              <button
-                type="button"
-                className={styles.wingQuickBtn}
-                onClick={() => onNavigateSection('photography')}
-              >
-                <span className={styles.wingQuickIndex}>WING II</span>
-                <span>Photography</span>
-              </button>
+              {(siteCopy.visible['ai-art'] || siteCopy.visible.photography) && (
+                <div
+                  className={styles.wingQuickGroup}
+                  role="group"
+                  aria-label="Direct Exhibition Wing Shortcuts"
+                >
+                  {siteCopy.visible['ai-art'] && (
+                    <button
+                      type="button"
+                      className={styles.wingQuickBtn}
+                      onClick={() => onNavigateSection('ai-art')}
+                    >
+                      <span className={styles.wingQuickIndex}>WING I</span>
+                      <span>{siteCopy.entrance.ai}</span>
+                    </button>
+                  )}
+                  {siteCopy.visible.photography && (
+                    <button
+                      type="button"
+                      className={styles.wingQuickBtn}
+                      onClick={() => onNavigateSection('photography')}
+                    >
+                      <span className={styles.wingQuickIndex}>WING II</span>
+                      <span>{siteCopy.entrance.photo}</span>
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
-          </div>
+          )}
 
           <div className={styles.datumLedger} data-entrance-reveal="line">
             <div className={styles.datumItem}>
@@ -321,10 +327,18 @@ export function EntranceHero({
               </span>
               <span className={styles.datumLabel}>Curated Archive</span>
             </div>
-            <div className={styles.datumItem}>
-              <span className={styles.datumValue}>02 Wings</span>
-              <span className={styles.datumLabel}>AI Art &amp; Still Frame</span>
-            </div>
+            {(siteCopy.visible['ai-art'] || siteCopy.visible.photography) && (
+              <div className={styles.datumItem}>
+                <span className={styles.datumValue}>
+                  {formatArchiveNumber(Number(siteCopy.visible['ai-art']) + Number(siteCopy.visible.photography))}{' '}
+                  {siteCopy.visible['ai-art'] === siteCopy.visible.photography ? 'Wings' : 'Wing'}
+                </span>
+                <span className={styles.datumLabel}>
+                  {siteCopy.visible['ai-art'] && siteCopy.visible.photography ? 'AI Art & Still Frame'
+                    : siteCopy.visible['ai-art'] ? siteCopy.nav['ai-art'] : siteCopy.nav.photography}
+                </span>
+              </div>
+            )}
             <div className={styles.datumItem}>
               <span className={styles.datumValue}>Room 01</span>
               <span className={styles.datumLabel}>Morning Skylight Hall</span>
@@ -333,53 +347,63 @@ export function EntranceHero({
         </div>
 
         {/* Right Column: Floating Focal Pearl ArtworkFrame with Layered Parallax */}
-        <div className={styles.focalStageColumn}>
-          <div ref={haloRef} className={styles.heroHalo} aria-hidden="true" />
-          <div
-            className={styles.architecturalArchBackdrop}
-            aria-hidden="true"
-          />
+        {featuredArtwork !== null && (
+          <div className={styles.focalStageColumn}>
+            <div ref={haloRef} className={styles.heroHalo} aria-hidden="true" />
+            <div
+              className={styles.architecturalArchBackdrop}
+              aria-hidden="true"
+            />
 
-          <div ref={heroFrameLayerRef} className={styles.heroParallaxWrapper}>
-            <div ref={heroRevealRef} className={styles.heroRevealWrapper}>
-              <ArtworkFrame
-                artwork={featuredArtwork}
-                priority={true}
-                isReducedMotion={isReducedMotion}
-                onSelect={onSelectArtwork}
-              />
+            <div ref={heroFrameLayerRef} className={styles.heroParallaxWrapper}>
+              <div ref={heroRevealRef} className={styles.heroRevealWrapper}>
+                {featuredArtwork && (
+                  <ArtworkFrame
+                    artwork={featuredArtwork}
+                    priority={true}
+                    isReducedMotion={isReducedMotion}
+                    onSelect={onSelectArtwork}
+                  />
+                )}
+              </div>
+            </div>
+
+            <div
+              className={styles.frameCoordinatePlaque}
+              data-entrance-reveal="line"
+            >
+              {featuredArtwork ? (
+                <>
+                  <span>{isIndependentCover ? '首页封面' : 'FOCAL PLATE · ' + featuredArtwork.catalogNumber}</span>
+                  <span>
+                    {featuredArtwork.aspectRatio} · {featuredArtwork.createdAt}
+                  </span>
+                </>
+              ) : (
+                <span role="status">No artworks are currently on display.</span>
+              )}
             </div>
           </div>
-
-          <div
-            className={styles.frameCoordinatePlaque}
-            data-entrance-reveal="line"
-          >
-            <span>FOCAL PLATE · {featuredArtwork.catalogNumber}</span>
-            <span>
-              {featuredArtwork.aspectRatio} · {featuredArtwork.createdAt}
-            </span>
-          </div>
-        </div>
+        )}
       </div>
 
       {/* Bottom Scroll Exploration Bar */}
-      <div className={styles.scrollCueRow} data-entrance-reveal="line">
-        <button
-          type="button"
-          className={styles.scrollExploreBtn}
-          onClick={() => onNavigateSection('atrium')}
-        >
-          <span className={styles.scrollStem} aria-hidden="true">
-            <span className={styles.scrollStemPulse} />
-          </span>
-          <span>Scroll to Explore · 向下步入中央展厅</span>
-        </button>
+      {siteCopy.visible.atrium && (
+        <div className={styles.scrollCueRow} data-entrance-reveal="line">
+          <button
+            type="button"
+            className={styles.scrollExploreBtn}
+            onClick={() => onNavigateSection('atrium')}
+          >
+            <span className={styles.scrollStem} aria-hidden="true">
+              <span className={styles.scrollStemPulse} />
+            </span>
+            <span>{siteCopy.entrance.scroll}</span>
+          </button>
 
-        <span className={styles.scrollCueNote}>
-          ATRIUM HALL ↓ · SPATIAL DEPTH TRANSITION
-        </span>
-      </div>
+          <span className={styles.scrollCueNote}>{siteCopy.entrance.scrollNote}</span>
+        </div>
+      )}
     </section>
   );
 }

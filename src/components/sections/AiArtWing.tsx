@@ -1,3 +1,4 @@
+import { siteCopy } from '../../content/visitor-site.ts';
 import { useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import gsap from 'gsap';
@@ -125,26 +126,15 @@ export function AiArtWing({
         <header className={styles.wingHeader}>
           <div className={styles.headerTitleColumn}>
             <div className={styles.eyebrowRow}>
-              <span className={styles.roomIndexBadge}>ROOM 03 · WING I</span>
-              <span className={styles.wingSubtleTag}>
-                NOVELAI LATENT ARCHIVE · ASYMMETRIC SALON
-              </span>
+              <span className={styles.roomIndexBadge}>{siteCopy.ai.eyebrow}</span>
+              <span className={styles.wingSubtleTag}>{siteCopy.ai.tag}</span>
             </div>
-            <h2 id="ai-art-wing-title" className={styles.wingTitle}>
-              Salon of Imagined Realms
-              <span className={styles.wingTitleSub}>
-                AI Art · NovelAI 幻想插画展翼 — 雾蓝天光下的非对称沙龙陈列
-              </span>
+            <h2 id="ai-art-wing-title" className={styles.wingTitle}>{siteCopy.ai.title}<span className={styles.wingTitleSub}>{siteCopy.ai.subtitle}</span>
             </h2>
           </div>
 
           <div className={styles.headerMetaColumn}>
-            <p className={styles.curatorialStatement}>
-              Every synthesis plate is suspended in a 12-column golden-ratio salon
-              matrix with pearl-white passepartout framing and ambient color bleed.
-              Hover on desktop to inspect morning glaze refraction, or filter by
-              canvas proportion.
-            </p>
+            <p className={styles.curatorialStatement}>{siteCopy.ai.intro}</p>
             <div className={styles.wingLedgerStrip} aria-live="polite">
               <span>
                 CURATED PLATES:{' '}
@@ -359,28 +349,25 @@ export function AiArtWing({
         </div>
 
         {/* 4. Transition Footer to Wing II (Photography) */}
-        <footer className={styles.wingTransitionFooter}>
-          <div className={styles.transitionCopy}>
-            <span className={styles.transitionEyebrow}>
-              ARCHITECTURAL PASSAGE · NEXT EXHIBITION WING
-            </span>
-            <p className={styles.transitionText}>
-              Continue from latent light studies into the horizontal collector
-              corridor of optical photography.
-            </p>
-          </div>
+        {siteCopy.visible.photography && (
+          <footer className={styles.wingTransitionFooter}>
+            <div className={styles.transitionCopy}>
+              <span className={styles.transitionEyebrow}>{siteCopy.ai.nextTitle}</span>
+              <p className={styles.transitionText}>{siteCopy.ai.nextIntro}</p>
+            </div>
 
-          {onNavigateToPhotography && (
-            <button
-              type="button"
-              className={styles.proceedWingBtn}
-              onClick={onNavigateToPhotography}
-            >
-              <span>Enter Wing II · Photography Corridor</span>
-              <span aria-hidden="true">→</span>
-            </button>
-          )}
-        </footer>
+            {onNavigateToPhotography && (
+              <button
+                type="button"
+                className={styles.proceedWingBtn}
+                onClick={onNavigateToPhotography}
+              >
+                <span>{siteCopy.ai.next}</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            )}
+          </footer>
+        )}
       </div>
     </section>
   );

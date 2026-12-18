@@ -1,4 +1,8 @@
-import { ARTWORK_CATEGORIES, type ArtworkItem } from '../types/gallery';
+import { ARTWORK_CATEGORIES, type ArtworkItem } from '../types/gallery.ts';
+
+export function resolveArtworkAlt(artwork: ArtworkItem): string {
+  return artwork.image.alt?.trim() || [artwork.title, artwork.subtitle].filter(Boolean).join(' — ');
+}
 
 const preloadedImageUrls = new Set<string>();
 

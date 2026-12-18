@@ -1,3 +1,4 @@
+import { siteCopy } from '../../content/visitor-site.ts';
 import {
   useCallback,
   useEffect,
@@ -56,7 +57,7 @@ export function PhotographyWing({
   onSelectArtwork,
 }: PhotographyWingProps) {
   const sectionRef = useRef<HTMLElement>(null);
-  const pinStageRef = useRef<HTMLDivElement>(null);
+  const introRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const progressFillRef = useRef<HTMLDivElement>(null);
@@ -96,36 +97,55 @@ export function PhotographyWing({
         return;
       }
 
-      const pinStageEl = pinStageRef.current;
+      const sectionEl = sectionRef.current;
+      const introEl = introRef.current;
       const scrollerEl = scrollerRef.current;
       const trackEl = trackRef.current;
-      if (!pinStageEl || !scrollerEl || !trackEl) return;
+      if (!sectionEl || !introEl || !scrollerEl || !trackEl) return;
 
       const getScrollDistance = () => {
         return Math.max(0, trackEl.scrollWidth - scrollerEl.clientWidth);
       };
 
-      if (artworks.length <= 1 || getScrollDistance() <= 0) {
-        gsap.set(trackEl, { clearProps: 'transform' });
-        if (progressFillRef.current) {
+      const headerEl = document.querySelector('header');
+      let lastDistance = -1;
+      let lastHeaderHeight = -1;
+
+      const syncCorridorGeometry = () => {
+        const distance = getScrollDistance();
+        const headerHeight = headerEl?.offsetHeight ?? 0;
+        if (distance === lastDistance && headerHeight === lastHeaderHeight) {
+          return false;
+        }
+
+        lastDistance = distance;
+        lastHeaderHeight = headerHeight;
+        sectionEl.style.setProperty('--corridor-distance', `${distance}px`);
+        if (distance === 0 && progressFillRef.current) {
           progressFillRef.current.style.transform = 'scaleX(1)';
         }
-        return;
-      }
+        if (headerEl) {
+          sectionEl.style.setProperty('--corridor-header-height', `${headerHeight}px`);
+        }
+        return true;
+      };
+
+      syncCorridorGeometry();
 
       const tween = gsap.to(trackEl, {
         x: () => -getScrollDistance(),
         ease: 'none',
         scrollTrigger: {
-          trigger: pinStageEl,
-          pin: true,
-          pinType: 'transform',
-          anticipatePin: 1,
+          // The browser pins the stage. Measure from the static intro above it.
+          trigger: introEl,
           scrub: 0.65,
-          start: 'top top',
+          start: 'bottom top',
           end: () => `+=${getScrollDistance()}`,
           invalidateOnRefresh: true,
+          onRefreshInit: syncCorridorGeometry,
           onUpdate: (self) => {
+            if (lastDistance === 0) return;
+
             const progress = self.progress;
             if (progressFillRef.current) {
               const fillRatio =
@@ -145,13 +165,30 @@ export function PhotographyWing({
 
       scrollTriggerRef.current = tween.scrollTrigger ?? null;
 
+      const refreshCorridor = () => ScrollTrigger.refresh(true);
+      const geometryObserver = new ResizeObserver((entries) => {
+        if (syncCorridorGeometry() || entries.some(({ target }) => target === introEl)) {
+          refreshCorridor();
+        }
+      });
+      geometryObserver.observe(introEl);
+      geometryObserver.observe(scrollerEl);
+      geometryObserver.observe(trackEl);
+      if (headerEl) geometryObserver.observe(headerEl);
+      document.fonts.addEventListener('loadingdone', refreshCorridor);
+
       return () => {
+        document.fonts.removeEventListener('loadingdone', refreshCorridor);
+        geometryObserver.disconnect();
+        sectionEl.style.removeProperty('--corridor-distance');
+        sectionEl.style.removeProperty('--corridor-header-height');
         scrollTriggerRef.current = null;
       };
     },
     {
       scope: sectionRef,
       dependencies: [isScrollTriggerCorridor, artworks.length],
+      revertOnUpdate: true,
     }
   );
 
@@ -252,7 +289,15 @@ export function PhotographyWing({
       );
       setActiveIndex(clampedIndex);
 
-      if (corridorMode === 'scrolltrigger' && scrollTriggerRef.current) {
+      const scrollerEl = scrollerRef.current;
+      const trackEl = trackRef.current;
+      if (
+        corridorMode === 'scrolltrigger' &&
+        scrollTriggerRef.current &&
+        scrollerEl &&
+        trackEl &&
+        trackEl.scrollWidth > scrollerEl.clientWidth
+      ) {
         const st = scrollTriggerRef.current;
         const ratio =
           artworks.length > 1 ? clampedIndex / (artworks.length - 1) : 0;
@@ -266,7 +311,6 @@ export function PhotographyWing({
         return;
       }
 
-      const scrollerEl = scrollerRef.current;
       if (!scrollerEl) return;
       const slideEl = scrollerEl.querySelector<HTMLElement>(
         `[data-slide-index="${clampedIndex}"]`
@@ -306,33 +350,23 @@ export function PhotographyWing({
       id="photography"
       ref={sectionRef}
       className={styles.photoWingSection}
+      data-corridor-mode={corridorMode}
       aria-labelledby="photography-wing-title"
     >
       {/* 1. Static Exhibition Wing Header */}
-      <div className={styles.introContainer}>
+      <div ref={introRef} className={styles.introContainer}>
         <header className={styles.wingHeader}>
           <div className={styles.headerTitleColumn}>
             <div className={styles.eyebrowRow}>
-              <span className={styles.roomIndexBadge}>ROOM 04 · WING II</span>
-              <span className={styles.wingSubtleTag}>
-                OPTICAL ARCHIVE · HORIZONTAL COLLECTOR CORRIDOR
-              </span>
+              <span className={styles.roomIndexBadge}>{siteCopy.photography.eyebrow}</span>
+              <span className={styles.wingSubtleTag}>{siteCopy.photography.tag}</span>
             </div>
-            <h2 id="photography-wing-title" className={styles.wingTitle}>
-              Corridor of Captured Light
-              <span className={styles.wingTitleSub}>
-                Photography · 个人摄影长廊 — 宽幅典藏卡纸与水平空间漫游
-              </span>
+            <h2 id="photography-wing-title" className={styles.wingTitle}>{siteCopy.photography.title}<span className={styles.wingTitleSub}>{siteCopy.photography.subtitle}</span>
             </h2>
           </div>
 
           <div className={styles.headerMetaColumn}>
-            <p className={styles.curatorialStatement}>
-              Framed in generous warm-ivory collector passepartout with pale-gold
-              inner bevels. Scroll vertically on desktop to glide along the
-              horizontal light corridor, or swipe horizontally on mobile and
-              touch devices with precision frame snapping.
-            </p>
+            <p className={styles.curatorialStatement}>{siteCopy.photography.intro}</p>
             <div className={styles.wingLedgerStrip} aria-live="polite">
               <span>
                 ACTIVE PLATE:{' '}
@@ -370,7 +404,6 @@ export function PhotographyWing({
         </div>
       ) : (
         <div
-          ref={pinStageRef}
           className={styles.corridorPinStage}
           data-corridor-mode={corridorMode}
           onKeyDown={handleCorridorKeyDown}
@@ -469,6 +502,7 @@ export function PhotographyWing({
 
                 const slideStyle = {
                   '--slide-tint': artwork.image.dominantTint,
+                  '--slide-aspect': numericRatio,
                 } as CSSProperties;
 
                 const exposureTokens = [

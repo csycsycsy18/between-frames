@@ -16,6 +16,19 @@ Both agents must coordinate through workspace files rather than relying on conve
 2. **[`implementation_plan.md`](file:///home/csy/projects/personal_website/implementation_plan.md)**: Official 6-stage (`Batch A` – `Batch F`) development plan, architecture specifications, and acceptance criteria.
 3. **[`docs/progress.md`](file:///home/csy/projects/personal_website/docs/progress.md)**: Live project progress tracker containing the current active stage, stage gate status, completed tasks, latest stage delivery report, open issues, recent Git commits, and next steps.
 
+### 1.1.1 访客端与 Studio 跨工作树交接（Post-V1.0）
+
+本项目的新对话和恢复的对话先读主工作树的 `docs/handover/visitor-studio/README.md`，再读与任务有关的事项。下面两行可以在本仓库任一 WSL 工作树内运行：
+
+```bash
+primary_tree=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
+cat "$primary_tree/docs/handover/visitor-studio/README.md"
+```
+
+- 访客端向 Studio 发起交接的条件是：用户明确批准该版应用，且改动已实际写入访客站主工作区并核对。满足两项后，只有确实需要 Studio 配合的改动才写入共享交接目录并告知 Studio。这里的主版本指本地主工作区的网站文件，提交、推送和上线各按原有授权处理。
+- 预览、讨论和“已批准但尚未应用”的改动只在访客端留存。此时不建或更新面向 Studio 的事项，不通知 Studio，也不请其评估或实施。已有事项的后续修订同样按版本判断。
+- 正式交接由访客端写 `visitor.md`，注明批准范围、主工作区应用凭据和待配合事项；Studio 核对后按授权在 `studio.md` 回填契约、样例和结果。纯展示改动在访客端交付说明中注明即可。Studio 主动发起的事项按共享说明办理。
+
 ### 1.2 Reviewer Agent Pre-Review Protocol (Claude Opus)
 Before conducting any review, the Reviewer Agent MUST:
 1. Always read [`AGENTS.md`](file:///home/csy/projects/personal_website/AGENTS.md) and [`docs/progress.md`](file:///home/csy/projects/personal_website/docs/progress.md) first, without relying on Gemini's chat context. For [`implementation_plan.md`](file:///home/csy/projects/personal_website/implementation_plan.md), prioritize reading the sections relevant to the current active stage (e.g., Section 13 delivery matrix and the current stage's specification), reading the full document only when necessary to minimize redundant context consumption.
@@ -63,6 +76,23 @@ At the completion of every delivery batch (`Batch A` through `Batch F`) or any r
     2. [`docs/handover/CODEX_SITES_MIGRATION.md`](./docs/handover/CODEX_SITES_MIGRATION.md)
     3. [`docs/handover/KNOWN_ISSUES_AND_BACKLOG.md`](./docs/handover/KNOWN_ISSUES_AND_BACKLOG.md)
     4. [`docs/handover/CODEX_FIRST_STEPS.md`](./docs/handover/CODEX_FIRST_STEPS.md)
+
+### 1.6 Post-V1.0 Maintenance and Delivery
+- Start with [project progress](./docs/progress.md) for the latest task state and [the maintenance guide](./docs/maintenance.md) for the product scope, module contracts, Git workflow, and acceptance checks. Historical onboarding documents preserve the original takeover snapshot.
+- Check branch, HEAD, working-tree changes, and any existing task worktree before starting or resuming. One writer owns overlapping files. Record the exact revision and verification scope in the [task handoff](./docs/handover/TASK_HANDOFF_TEMPLATE.md) and link substantive handoffs from project progress.
+- Use the checks in [CI](./.github/workflows/ci.yml) for type, lint, build, and production dependency audit. Apply the relevant browser, device, data, or release checks from the maintenance guide. Record unverified checks and the reason. Preview acceptance and Azure release authorization remain separate steps.
+- Preserve approved tags and historical release evidence. Commits, remote writes, worktree creation and cleanup, and Azure operations follow the applicable user authorization.
+
+- Keep visitor presentation independent of Between Frames Studio. Use the existing public content adapters for artwork, copy, visibility, order and media. Check pending Studio changes in overlapping visitor files before editing. Changes to the shared content format must support existing content or include a scoped migration and compatibility checks. See [Studio compatibility](./docs/maintenance.md#studio-兼容约定).
+
+### 1.7 Between Frames — 跨对话集成与发布
+
+- 仅适用于 GitHub 仓库 csycsycsy18/between-frames 及其关联工作树和明确指定的 Between Frames 运维任务。开始前核对仓库身份、工作树路径、分支、HEAD、未提交和未跟踪改动，按需检查忽略文件，读取当前交接和项目进度。
+- 用户明确指定的「01 · Between Frames｜集成与发布中心」是唯一的集成与发布协调对话。以用户的角色指派为准，不凭标题自行取得权限。角色不明确时按普通开发对话处理。首次接管或移交先只读核验当前版本、负责人和待集成差异。
+- 开发对话只在分配的独立工作树和分支内完成模块开发与测试。每个工作树同一时间只设一个主写入者。涉及共享文件或跨模块契约时先协调归属。保留其他对话的工作，不直接修改 master、集成候选、统一测试站或生产环境。
+- 开发任务结束时提供交接记录，列明任务、对话、工作树、分支、基线、提交或未提交差异指纹、修改与新增文件、验证证据、用户验收状态、跨模块影响、风险及集成和回退方式。沿用仓库现有交接约定。用户授权后才向其他对话发送消息。
+- 集成中心负责核对实际差异、维护工作树和版本台账、整合冲突、统一回归、管理私有 Sites 预览及协调 Azure 访客站与 Oracle Studio 的独立发布和回滚。GitHub 私有仓库是权威源码库。分开记录代码 SHA、内容修订、预览版本、生产版本、验收和回滚依据。当前状态写入项目交接文件。
+- 创建工作树或分支、提交、推送、合并、标签操作、清理、服务器操作、部署、回滚及 DNS、Tunnel、Access 变更均须用户明确授权。已批准的完整工作单元按批准范围执行。正式发布前说明目标、影响、备份、验收与回滚方案，取得该次发布批准。测试站验收不自动授权生产发布。
 
 ---
 
@@ -132,7 +162,7 @@ Every artwork frame must maintain the three-layer physical structure and (from B
 - **Version Precedence**: Actual technology and dependency versions are governed by the current [`package.json`](file:///home/csy/projects/personal_website/package.json), [`package-lock.json`](file:///home/csy/projects/personal_website/package-lock.json), and live runtime environment checks; fixed version numbers in documentation serve only to record the verified baseline.
 
 ### 4.2 TypeScript Strictness (`tsconfig.app.json`)
-- `strict: true`, `noUnusedLocals: true`, `noUnusedParameters: true`, `verbatimModuleSyntax: true`, and `erasableSyntaxOnly: true` are enforced.
+- `noUnusedLocals: true`, `noUnusedParameters: true`, `verbatimModuleSyntax: true`, and `erasableSyntaxOnly: true` are enforced. The full `strict: true` setting is a documented target and is currently absent from the checked-in config. Treat enabling it as a separately scoped change.
 - **Forbidden Syntax**: Never use TypeScript `enum` or namespaces. Use `as const` objects with derived union types.
 - **Type Imports**: Always use explicit `import type { ... }` for type-only imports.
 

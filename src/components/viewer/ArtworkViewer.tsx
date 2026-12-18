@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type {
   CSSProperties,
   KeyboardEvent,
@@ -16,6 +16,7 @@ import {
 } from '../../types/gallery';
 import { formatArchiveNumber } from '../../data/artworks';
 import { resolveArtworkArchive } from '../../utils/imageAssets';
+import { ViewerImage } from './ViewerImage';
 import styles from './ArtworkViewer.module.css';
 
 const MIN_ZOOM = 1;
@@ -24,18 +25,20 @@ const ZOOM_STEP = 0.5;
 
 export interface ArtworkViewerProps {
   artwork: ArtworkItem | null;
+  isCover: boolean;
   activeIndex: number;
   totalCount: number;
   isReducedMotion: boolean;
   onClose: () => void;
   onNext: () => void;
   onPrevious: () => void;
-  getSourceAnchorElement: (artworkId: string) => HTMLElement | null;
+  getSourceAnchorElement: () => HTMLElement | null;
 }
 
 export function ArtworkViewer({
-  artwork,
-  activeIndex,
+  isCover = false,
+  artwork: requested,
+  activeIndex: requestedIndex,
   totalCount,
   isReducedMotion,
   onClose,
@@ -43,6 +46,7 @@ export function ArtworkViewer({
   onPrevious,
   getSourceAnchorElement,
 }: ArtworkViewerProps) {
+  const canPage = !isCover && totalCount > 1;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const viewerFrameRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -50,6 +54,35 @@ export function ArtworkViewer({
   const bottomBarRef = useRef<HTMLElement>(null);
   const dossierRef = useRef<HTMLElement>(null);
   const isClosingRef = useRef(false);
+  const [presented, setPresented] = useState<{ artwork: ArtworkItem; index: number } | null>(null);
+  if (!requested && presented) setPresented(null);
+  if (requested && !presented) setPresented({ artwork: requested, index: requestedIndex });
+  const artwork = requested ? presented?.artwork ?? requested : null;
+  const activeIndex = artwork === requested ? requestedIndex : presented?.index ?? -1;
+
+  // Keep the current plate, title and index together while preparing a new one.
+  // A new selection or closing the dialog invalidates any late decode.
+  useLayoutEffect(() => {
+    if (!requested || requested === artwork) return;
+    let current = true;
+    async function prepare(next: ArtworkItem) {
+      const urls = new Set([next.image.display, next.image.full].filter(Boolean));
+      for (const url of urls) {
+        if (!current) return;
+        const image = new Image();
+        image.src = url;
+        try {
+          await image.decode();
+          break;
+        } catch {
+          // Try the other rendition. ViewerImage also handles an unavailable pair.
+        }
+      }
+      if (current && !isClosingRef.current) setPresented({ artwork: next, index: requestedIndex });
+    }
+    void prepare(requested);
+    return () => { current = false; };
+  }, [requested, requestedIndex, artwork]);
 
   // Suppress backdrop click immediately after a drag gesture that crossed frame boundaries
   const suppressBackdropClickRef = useRef(false);
@@ -77,7 +110,6 @@ export function ArtworkViewer({
   });
 
   const [isDossierOpen, setIsDossierOpen] = useState(false);
-  const [imgFailed, setImgFailed] = useState(false);
   const [zoomScale, setZoomScale] = useState<number>(MIN_ZOOM);
   const [panOffset, setPanOffset] = useState<{ x: number; y: number }>({
     x: 0,
@@ -92,7 +124,6 @@ export function ArtworkViewer({
 
   if ((artwork?.id ?? null) !== prevArtworkId) {
     setPrevArtworkId(artwork?.id ?? null);
-    setImgFailed(false);
     setZoomScale(MIN_ZOOM);
     setPanOffset({ x: 0, y: 0 });
     setIsDragging(false);
@@ -258,7 +289,7 @@ export function ArtworkViewer({
     }
 
     const stageFrameEl = viewerFrameRef.current;
-    const sourceAnchorEl = getSourceAnchorElement(artwork.id);
+    const sourceAnchorEl = getSourceAnchorElement();
     const chromeNodes = [
       topBarRef.current,
       bottomBarRef.current,
@@ -284,14 +315,32 @@ export function ArtworkViewer({
         rect.top < window.innerHeight - 32;
 
       if (isVisibleInViewport) {
-        const tween = Flip.fit(stageFrameEl, sourceAnchorEl, {
-          duration: 0.42,
-          ease: 'power3.inOut',
-          scale: true,
-          onComplete: finalizeClose,
-        });
-        if (!tween) {
-          finalizeClose();
+        if (sourceAnchorEl.dataset.artworkFrameId !== artwork.id) {
+          // A different aspect ratio and a perspective-transformed opener need
+          // the actual screen bounds. Keep the first frame of this animation
+          // continuous even when the previous navigation tween is still running.
+          const visible = stageFrameEl.getBoundingClientRect();
+          Flip.killFlipsOf(stageFrameEl, false);
+          gsap.killTweensOf(stageFrameEl);
+          gsap.set(stageFrameEl, { clearProps: 'transform' });
+          const rest = stageFrameEl.getBoundingClientRect();
+          if (!rest.width || !rest.height) {
+            finalizeClose();
+            return;
+          }
+          const fit = (box: DOMRect) => ({
+            x: box.left - rest.left, y: box.top - rest.top,
+            scaleX: box.width / rest.width, scaleY: box.height / rest.height,
+          });
+          gsap.timeline({ onComplete: finalizeClose })
+            .fromTo(stageFrameEl, { transformOrigin: '0 0', ...fit(visible) },
+              { ...fit(rect), duration: 0.42, ease: 'power3.inOut' }, 0)
+            .to(stageFrameEl, { opacity: 0, duration: 0.18 }, 0.24);
+        } else {
+          const tween = Flip.fit(stageFrameEl, sourceAnchorEl, {
+            duration: 0.42, ease: 'power3.inOut', scale: true, onComplete: finalizeClose,
+          });
+          if (!tween) finalizeClose();
         }
         return;
       }
@@ -331,7 +380,7 @@ export function ArtworkViewer({
       const wasAlreadyOpen = dialogEl.open;
 
       if (!wasAlreadyOpen) {
-        const sourceAnchorEl = getSourceAnchorElement(artwork.id);
+        const sourceAnchorEl = getSourceAnchorElement();
 
         if (!isReducedMotion && sourceAnchorEl && stageFrameEl) {
           const sharedFlipId = `viewer-shared-${artwork.id}`;
@@ -380,13 +429,13 @@ export function ArtworkViewer({
       if (stageFrameEl && !isReducedMotion) {
         gsap.fromTo(
           stageFrameEl,
-          { autoAlpha: 0.28, scale: 0.985 },
+          { autoAlpha: 0.86 },
           {
             autoAlpha: 1,
-            scale: 1,
-            duration: 0.3,
+            duration: 0.14,
             ease: 'power2.out',
-            clearProps: 'transform,opacity,visibility',
+            overwrite: 'auto',
+            clearProps: 'opacity,visibility',
           }
         );
       }
@@ -410,11 +459,11 @@ export function ArtworkViewer({
         return;
       }
       handleRequestClose();
-    } else if (event.key === 'ArrowRight' && totalCount > 1) {
+    } else if (event.key === 'ArrowRight' && canPage) {
       event.preventDefault();
       handleZoomReset();
       onNext();
-    } else if (event.key === 'ArrowLeft' && totalCount > 1) {
+    } else if (event.key === 'ArrowLeft' && canPage) {
       event.preventDefault();
       handleZoomReset();
       onPrevious();
@@ -664,7 +713,7 @@ export function ArtworkViewer({
     if (
       Math.abs(dx) > 48 &&
       Math.abs(dx) > Math.abs(dy) * 1.3 &&
-      totalCount > 1
+      canPage
     ) {
       if (dx < 0) {
         onNext();
@@ -705,7 +754,7 @@ export function ArtworkViewer({
           <header ref={topBarRef} className={styles.viewerTopBar}>
             <div className={styles.topMetaLeft} aria-live="polite">
               <span className={styles.sequenceBadge}>
-                PLATE {sequenceLabel}
+                {isCover ? '首页封面' : 'PLATE ' + sequenceLabel}
               </span>
               <span className={styles.catalogTag}>{artwork.catalogNumber}</span>
               <span
@@ -839,29 +888,10 @@ export function ArtworkViewer({
                         transform: `translate3d(${panOffset.x}px, ${panOffset.y}px, 0) scale(${zoomScale})`,
                       }}
                     >
-                      {!imgFailed ? (
-                        <img
-                          key={artwork.id}
-                          src={artwork.image.full || artwork.image.display}
-                          alt={`${artwork.title} — ${artwork.subtitle}`}
-                          width={artwork.image.width}
-                          height={artwork.image.height}
-                          decoding="async"
-                          draggable={false}
-                          className={styles.viewerFullImage}
-                          onError={() => setImgFailed(true)}
-                        />
-                      ) : (
-                        <div
-                          className={styles.viewerFallbackPlate}
-                          role="img"
-                          aria-label={`${artwork.title} archive placeholder plate`}
-                        >
-                          <span>{artwork.catalogNumber} · ARCHIVE PLATE</span>
-                          <strong>{artwork.title}</strong>
-                          <span>Archive Plate Preparing</span>
-                        </div>
-                      )}
+                      <ViewerImage
+                        key={JSON.stringify([artwork.id, artwork.image.display, artwork.image.full])}
+                        artwork={artwork}
+                      />
                     </div>
 
                     {isZoomed && (
@@ -991,8 +1021,7 @@ export function ArtworkViewer({
 
                   {archive.isPlaceholder && (
                     <p className={styles.dossierFootnote}>
-                      Sample placeholder record — replace in{' '}
-                      <code>src/data/artworks.ts</code>.
+                      示例作品
                     </p>
                   )}
                 </div>
@@ -1016,35 +1045,37 @@ export function ArtworkViewer({
               </p>
             </div>
 
-            <div className={styles.bottomNavControls}>
-              <span className={styles.keyboardHintText}>
-                WHEEL / DBL-CLICK ZOOM · ← / → NAVIGATE · I DOSSIER · ESC CLOSE
-              </span>
-              <button
-                type="button"
-                className={styles.navStepBtn}
-                disabled={totalCount <= 1}
-                aria-label="Previous artwork in exhibition"
-                onClick={() => {
-                  handleZoomReset();
-                  onPrevious();
-                }}
-              >
-                ← Prev Plate
-              </button>
-              <button
-                type="button"
-                className={styles.navStepBtn}
-                disabled={totalCount <= 1}
-                aria-label="Next artwork in exhibition"
-                onClick={() => {
-                  handleZoomReset();
-                  onNext();
-                }}
-              >
-                Next Plate →
-              </button>
-            </div>
+            {!isCover && (
+              <div className={styles.bottomNavControls}>
+                <span className={styles.keyboardHintText}>
+                  WHEEL / DBL-CLICK ZOOM · ← / → NAVIGATE · I DOSSIER · ESC CLOSE
+                </span>
+                <button
+                  type="button"
+                  className={styles.navStepBtn}
+                  disabled={totalCount <= 1}
+                  aria-label="Previous artwork in exhibition"
+                  onClick={() => {
+                    handleZoomReset();
+                    onPrevious();
+                  }}
+                >
+                  ← Prev Plate
+                </button>
+                <button
+                  type="button"
+                  className={styles.navStepBtn}
+                  disabled={totalCount <= 1}
+                  aria-label="Next artwork in exhibition"
+                  onClick={() => {
+                    handleZoomReset();
+                    onNext();
+                  }}
+                >
+                  Next Plate →
+                </button>
+              </div>
+            )}
           </footer>
         </div>
       )}

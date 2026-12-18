@@ -1,3 +1,4 @@
+import { siteCopy, siteNavigation } from '../../content/visitor-site.ts';
 import {
   GYROSCOPE_STATUS,
   type GyroscopeStatus,
@@ -14,14 +15,6 @@ export interface GalleryHeaderProps {
   gyroStatus?: GyroscopeStatus;
   onToggleGyroscope?: () => void;
 }
-
-const GALLERY_ZONES = [
-  { id: 'entrance', label: 'Entrance' },
-  { id: 'atrium', label: 'Atrium Hall' },
-  { id: 'ai-art', label: 'Wing I · AI Art' },
-  { id: 'photography', label: 'Wing II · Photography' },
-  { id: 'about', label: 'Curator · About' },
-] as const;
 
 const ATELIER_ZONES = [
   { id: 'overview', label: '00 · Overview' },
@@ -41,7 +34,7 @@ export function GalleryHeader({
   gyroStatus = GYROSCOPE_STATUS.OFF,
   onToggleGyroscope,
 }: GalleryHeaderProps) {
-  const navItems = isAtelierOpen ? ATELIER_ZONES : GALLERY_ZONES;
+  const navItems = isAtelierOpen ? ATELIER_ZONES : siteNavigation;
   const homeZoneId = isAtelierOpen ? 'overview' : 'entrance';
   const isGyroActive =
     gyroStatus === GYROSCOPE_STATUS.ACTIVE && !isReducedMotion;
@@ -86,9 +79,9 @@ export function GalleryHeader({
           }}
         >
           <span className={styles.brandFrameMark} aria-hidden="true" />
-          <span className={styles.brandWordmark}>BETWEEN FRAMES</span>
+          <span className={styles.brandWordmark}>{siteCopy.header.wordmark}</span>
           <span className={styles.batchTag}>
-            {isAtelierOpen ? 'Design System Atelier' : 'Spatial Exhibition'}
+            {isAtelierOpen ? 'Design System Atelier' : siteCopy.header.label}
           </span>
         </a>
 
@@ -104,6 +97,7 @@ export function GalleryHeader({
             <a
               key={zone.id}
               href={`#${zone.id}`}
+              aria-current={activeZone === zone.id ? 'location' : undefined}
               className={`${styles.navLink} ${
                 activeZone === zone.id ? styles.navLinkActive : ''
               }`}

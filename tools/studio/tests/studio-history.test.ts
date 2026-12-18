@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { createDraftStore } from '../server/draft-store.ts';
+import { CURATOR_PROFILE } from '../../../src/data/profile.ts';
+
+test('D4 keeps several immutable revisions, compares them, and restores as a new revision after restart', async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), 'studio-history-test-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const store = createDraftStore(directory, CURATOR_PROFILE);
+  const first = await store.save({ expectedRevision: '0', profile: { ...CURATOR_PROFILE, tagline: 'Fixture version one' } });
+  assert.ok(first.ok);
+  await store.checkpoint(first.draft.revision);
+  const second = await store.save({ expectedRevision: first.draft.revision, profile: { ...CURATOR_PROFILE, tagline: 'Fixture version two' } });
+  assert.ok(second.ok);
+  const afterRestart = createDraftStore(directory, CURATOR_PROFILE);
+  const index = await afterRestart.history();
+  assert.equal(index.current, second.draft.revision);
+  assert.ok(index.entries.some((entry) => entry.revision === first.draft.revision));
+  assert.ok(index.entries.some((entry) => entry.revision === '0'));
+  const diff = await afterRestart.compare(first.draft.revision, second.draft.revision);
+  assert.ok(diff?.some((item) => item.path === '个人资料 / tagline' && item.before === 'Fixture version one' && item.after === 'Fixture version two'));
+  const conflict = await afterRestart.restoreRevision('0', first.draft.revision);
+  assert.ok(!conflict.ok);
+  const result = await afterRestart.restoreRevision(second.draft.revision, first.draft.revision);
+  assert.ok(result.ok);
+  assert.notEqual(result.draft.revision, first.draft.revision);
+  assert.equal(result.draft.profile.tagline, 'Fixture version one');
+  assert.equal((await afterRestart.read()).revision, result.draft.revision);
+  assert.ok((await afterRestart.history()).entries.some((entry) => entry.revision === second.draft.revision));
+});
