@@ -69,7 +69,7 @@ At the completion of every delivery batch (`Batch A` through `Batch F`) or any r
   - **Official Production Environment**: **Microsoft Azure** (`https://csyverse.dev` / `https://www.csyverse.dev`, managed via [`scripts/deploy-azure.sh`](./scripts/deploy-azure.sh) and [`scripts/rollback-azure.sh`](./scripts/rollback-azure.sh)) remains the sole official production site.
 - **Production & Server Authorization Redlines**:
   - Without explicit user approval, **never** execute production deployments, rollbacks, DNS modifications, or any SSH/server operations against the Azure production host (`20.78.103.30`).
-  - All V1.0 visual design standards (Section 3), TypeScript/GSAP/CSS engineering constraints (Section 4), stage gates (Section 5), and Azure server safety redlines (Section 6, including strict `sing-box` `8443` protection) remain in full force.
+  - All V1.0 visual design standards (Section 3), TypeScript/GSAP/CSS engineering constraints (Section 4), stage gates (Section 5), and Azure server safety redlines (Section 6, including strict `sing-box` `9443` protection) remain in full force.
 - **Mandatory Onboarding Reading for Codex**:
   - Upon first takeover, Codex MUST read the four handover documents in `docs/handover/` before performing any task:
     1. [`docs/handover/CODEX_HANDOVER.md`](./docs/handover/CODEX_HANDOVER.md)
@@ -207,7 +207,7 @@ The v1.0 roadmap is fixed into six sequential batches defined in [`implementatio
 | **Batch C** | Stage 1.3: AI Art & Photography Dual Exhibition Wings | Mandatory Visual Gate 2 | Dynamic collection schema (`published`, `order`) + reserved backface metadata (`aiMeta`/`photoMeta`), `AiArtWing` (12-col asymmetric salon grid), `PhotographyWing` (desktop `ScrollTrigger` horizontal corridor + mobile horizontal touch-swipe scroll-snap corridor; vertical snap fallback) |
 | **Batch D** | Stage 1.4: Dual-Sided Frame Flip, FLIP Artwork Viewer & Curator About Space | Functional Closure Gate | Dual-sided `ArtworkFrame` 3D Y-axis flip (front artwork / back archive card) + dedicated expand control, `useArtworkNavigation`, `ArtworkViewer` (GSAP `Flip` shared transition + keyboard/touch controls), `AboutSpace`, `GalleryFooter` |
 | **Batch E** | Stage 1.5: Performance, Responsive, Accessibility & Mobile Gyroscope Parallax Polish | Release Candidate Gate | Multi-viewport tuning (`360px`–`1440px`), optional mobile `DeviceOrientationEvent` spatial parallax, SVG expand icon, focus trap & reduced-motion audit, bundle/FPS/LCP/CLS verification, updated `README.md` |
-| **Batch F** | Stage 1.6: Azure Nginx Static Deployment | Production Safety Gate | `scripts/deploy-azure.sh`, `scripts/rollback-azure.sh`, `scripts/nginx-between-frames.conf`, Nginx 80/443 release (`https://csyverse.dev` / `https://www.csyverse.dev`), atomic `flock` + `mv -Tf` symlink switch & rollback, 3-tier cache policy, strict `sing-box` (`8443`) service protection |
+| **Batch F** | Stage 1.6: Azure Nginx Static Deployment | Production Safety Gate | `scripts/deploy-azure.sh`, `scripts/rollback-azure.sh`, `scripts/nginx-between-frames.conf`, Nginx 80/443 release (`https://csyverse.dev` / `https://www.csyverse.dev`), atomic `flock` + `mv -Tf` symlink switch & rollback, 3-tier cache policy, strict `sing-box` (`9443`) service protection |
 
 ### Mandatory Automated Verification Commands (Per Batch)
 ```bash
@@ -225,8 +225,8 @@ npm audit --omit=dev
 1. **Local WSL2 Build Only (Azure Static Serving Only)**:
    - The target Azure VM (`csyfreemachine`, `20.78.103.30`) has only ~836 MiB physical RAM. All dependency installation, TypeScript compilation, and Vite bundling must execute locally in WSL2.
    - Azure runs exclusively the Nginx static site (`/etc/nginx/sites-available/between-frames`) serving compiled `dist/` files for `https://csyverse.dev` and `https://www.csyverse.dev`.
-2. **Port Allocation (`sing-box` on `8443`, Nginx on `80/443`) & Live State Verification**:
-   - The existing `sing-box` proxy node operates on TCP `8443`, and Nginx serves `https://csyverse.dev` / `https://www.csyverse.dev` on TCP `80` (HTTP → HTTPS 301 redirect) and `443` (HTTPS/TLS via Let's Encrypt / Certbot).
+2. **Port Allocation (`sing-box` on `9443`, Nginx on `80/443`) & Live State Verification**:
+   - The existing `sing-box` proxy node operates on TCP `9443`, and Nginx serves `https://csyverse.dev` / `https://www.csyverse.dev` on TCP `80` (HTTP → HTTPS 301 redirect) and `443` (HTTPS/TLS via Let's Encrypt / Certbot).
    - **Mandatory Pre-flight Verification**: Port status and service health must always be verified against the Azure server's actual listening state (`sudo ss -tlnp`) before any deployment or Nginx change.
 3. **Strict `sing-box` Service Protection**:
    - Never modify, restart, stop, or disrupt the existing `sing-box` service or its `/etc/sing-box/` configurations.

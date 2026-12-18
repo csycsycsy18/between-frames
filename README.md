@@ -102,7 +102,7 @@ npm audit --omit=dev
 - **构建与运行分离**：Azure 主机（`csyfreemachine`）物理内存约 `836 MiB`，**严禁在服务器上执行 `npm install`、`tsc` 或 `npm run build`**；所有编译构建必须在本地 WSL2 完成。
 - **端口与服务隔离**：
   - Nginx 运行于 TCP `80`（HTTP 301 跳转 HTTPS）与 `443`（HTTPS/TLS），站点配置位于 `/etc/nginx/sites-available/between-frames`（仓库标准模板：[`scripts/nginx-between-frames.conf`](file:///home/csy/projects/personal_website/scripts/nginx-between-frames.conf)）。
-  - 既有 `sing-box` 服务独立运行于 TCP `8443`；任何部署或回滚操作**严禁修改、重启或停止 `sing-box` 服务**。
+  - 既有 `sing-box` 服务独立运行于 TCP `9443`；任何部署或回滚操作**严禁修改、重启或停止 `sing-box` 服务**。
 - **版本目录与原子发布/回滚机制**：
   ```text
   /var/www/between-frames/
@@ -124,7 +124,7 @@ npm audit --omit=dev
   # 3. 查看线上所有保留的历史版本与发布日志
   ./scripts/rollback-azure.sh --list
 
-  # 4. 秒级原子回滚至任意历史版本（自动校验首页、JS/CSS 静态资源与 sing-box 8443 状态）
+  # 4. 秒级原子回滚至任意历史版本（自动校验首页、JS/CSS 静态资源与 sing-box 9443 状态）
   ./scripts/rollback-azure.sh hotfix-1d18475
   ```
 - **分级缓存策略**：
