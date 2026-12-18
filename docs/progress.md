@@ -2,6 +2,12 @@
 
 Codex 维护期间以本页恢复当前任务，以 [AGENTS.md](../AGENTS.md) 和[项目维护与验收](maintenance.md)核对约束与验收。V1.0 的 Gemini 开发与 Claude Opus 审查证据保留在下方历史台账。
 
+## 2026-12-18 · P6 发布准备，等待私有 Sites v4 复验
+
+候选工作树 /home/csy/bf-p2-20261214/candidate，分支 codex/release-azure-p2。P4 已验收 v3，归集 47d22f0。公开快照 SHA256 8ac8e55fa238ae36e50dde023ab1752a7b78a86492d11cd238998f2c5da1708d。ISSUE-2 c0c2085，ISSUE-3 505316b，ISSUE-4 及 9443 保护 e6c7e7d，V1 测试样本 314885b。
+WSL 四项检查退出 0。首次 Studio 114/118，修复旧版数据依赖和中间测试语法错误后 118/118。Windows Chromium 4 组访客、3 组异步加载检查通过。独立 Nginx HTTP 路由与模拟锁测试通过。证据在工作树上级 p6/last-results、p6/sim.py、p6/nginx-test.py。
+[私有 v4](https://between-frames-preview.blitheloon512.chatgpt.site) 对应 Sites 源码 12f0619dc406ce86266331779c808237afcbdc3a，归档 40 文件一致。生产未切换。P5 Azure 回滚基线 batch-e-1a18c05，发布时重新核实 current、9443 与 PID、证书和 Nginx 配置备份。待用户批准 GitHub 同步与正式发布。
+
 ## 2026-11-27 独立封面累计候选已应用
 
 经用户明确批准，独立封面、“示例作品”提示和关闭回 A 已应用到本地访客站主工作区 `/home/csy/projects/personal_website`。独立封面之外有 5 幅 AI 插画和 6 张摄影。9 个应用文件与批准版本一致，22 个主构建产物全部匹配。类型、Lint、构建、生产依赖审计四项通过；桌面与手机仿真两组浏览器检查通过、0 失败、0 跳过。两组均测得关闭返回 A 时滚动位置差为 0。真实内容导入、Studio 编辑与发布端到端尚未验证。此次应用未提交、未发布。
