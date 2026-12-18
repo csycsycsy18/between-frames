@@ -27,13 +27,14 @@ async function fixture(t: TestContext) {
   await mkdir(data, { mode: 0o700 });
   for (const name of ['src', 'public', 'tools/studio', 'index.html', 'vite.config.ts', 'eslint.config.js', 'package.json',
     'package-lock.json', 'tsconfig.json', 'tsconfig.app.json', 'tsconfig.node.json', 'tsconfig.studio.json']) {
-    await cp(join(project, name), join(root, name), { recursive: true });
+    await cp(join(project, name), join(root, name), { recursive: true, filter: path => path !== join(project, 'public/media/studio') });
   }
   const modules = join(root, 'node_modules');
   await mkdir(modules);
   for (const item of await readdir(join(project, 'node_modules'))) {
     if (!item.startsWith('.') || item === '.bin') await symlink(join(project, 'node_modules', item), join(modules, item));
   }
+  await cp(new URL('./fixtures/public-v1.json', import.meta.url), join(root, snapshotPath));
   const snapshot = JSON.parse(await readFile(join(root, snapshotPath), 'utf8')) as PublicContent;
   return { scratch, root, data, snapshot };
 }

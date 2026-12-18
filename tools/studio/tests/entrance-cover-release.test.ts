@@ -27,8 +27,8 @@ test('independent cover publication, withdrawal, V1 inheritance and portable res
   const data = join(temp, 'private');
   await mkdir(join(root, 'src/content/public'), { recursive: true });
   await mkdir(data, { mode: 0o700 });
-  await cp(join(parent, 'public'), join(root, 'public'), { recursive: true });
-  await cp(join(parent, snapshotPath), join(root, snapshotPath));
+  await cp(join(parent, 'public'), join(root, 'public'), { recursive: true, filter: path => path !== join(parent, mediaPath) });
+  await cp(new URL('./fixtures/public-v1.json', import.meta.url), join(root, snapshotPath));
   await symlink(join(parent, 'node_modules'), join(root, 'node_modules'), 'dir');
   const git = (...args: string[]) => execFileSync('git', ['-C', root, ...args], { stdio: 'pipe' });
   git('init', '-q', '-b', 'cover-fixture');

@@ -27,7 +27,7 @@ async function fixture(t: TestContext, name = 'worktree') {
   const dataHome = join(root, 'private');
   const snapshot = join(worktree, 'src/content/public/site.json');
   await mkdir(join(worktree, 'src/content/public'), { recursive: true });
-  await copyFile(new URL('../../../src/content/public/site.json', import.meta.url), snapshot);
+  await copyFile(new URL('./fixtures/public-v1.json', import.meta.url), snapshot);
   execFileSync('git', ['init', '-q', '-b', 'studio-test', worktree]);
   return { worktree, dataHome, port: 0, snapshot };
 }
